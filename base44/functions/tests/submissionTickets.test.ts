@@ -183,6 +183,23 @@ for (const hidden of ['lookup cannot see it', 'write lands after the window'] as
   });
 }
 
+Deno.test(
+  'tickets: a second ticket for an already written submission creates nothing',
+  async () => {
+    const db = database();
+    const first = await reserve(db);
+    await submit(db, first);
+    const second = await reserve(db);
+    const result = await submit(db, second);
+    eq(
+      [result.body.duplicate, result.body.record],
+      [true, { id: db.tables.Location[0].id }],
+      'same',
+    );
+    eq(db.state.creates, 1, 'one create');
+  },
+);
+
 Deno.test('tickets: a reused ticket with different content is refused', async () => {
   const db = database();
   const ticket = await reserve(db);

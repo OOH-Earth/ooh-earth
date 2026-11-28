@@ -123,6 +123,29 @@ export async function submitWithTicket(
     return { kind: 'unconfirmed' };
   }
 
+  // The same submission may already have been written by another route (an earlier ticket, or
+  // a client without tickets). Sequential cases only: two tickets for one submission sending at
+  // the same instant are prevented by the client, which stores one ticket per draft.
+  try {
+    const existing = (
+      await lookup.filter({ client_operation_id: input.operationId }, '-created_date', 1)
+    )?.[0];
+    if (existing) {
+      const owner = existing.created_by_id;
+      if (owner && owner !== 'anonymous' && owner !== input.ownerId)
+        return { kind: 'rejected', status: 409, code: 'CONFLICT' };
+      await swap(
+        tickets,
+        { id: input.ticketId, claim_token: mine },
+        { state: 'completed', record_id: existing.id },
+      );
+      return { kind: 'duplicate', recordId: existing.id };
+    }
+  } catch {
+    // Not written by this attempt, and nothing else will write with this claim.
+    return { kind: 'unknown' };
+  }
+
   let record: any;
   try {
     record = await create(input.payload);
