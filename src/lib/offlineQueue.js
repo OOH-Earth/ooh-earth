@@ -229,8 +229,9 @@ export async function removeCapture(id) {
 
 // The person's explicit decision to submit again although the earlier attempt may have
 // arrived: a new identity, so a new ticket.
-export async function resendAsNew(id) {
+export async function resendAsNew(id, owner) {
   await patchItem(id, (item) => {
+    if (owner) item.owner = owner;
     const operation = randomId();
     item.operation_id = operation;
     item.payload = { ...item.payload, client_operation_id: operation };

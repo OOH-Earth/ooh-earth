@@ -23,7 +23,13 @@ function database({ staleness = 0 } = {}) {
   const tables: Record<string, any[]> = {
     Location: [],
     FieldCheck: [],
-    SubmissionSlot: SLOTS.map((id) => ({ id, version: 0, entries: '{}' })),
+    SubmissionSlot: SLOTS.map((id, position) => ({
+      id,
+      position,
+      total: SLOTS.length,
+      version: 0,
+      entries: '{}',
+    })),
   };
   // Past versions of each table, so a read can be served from any of them.
   const past: Record<string, any[][]> = {};
@@ -308,4 +314,58 @@ Deno.test('a full row evicts only older completed entries, never claims', async 
     eq([result.status === 200, db.state.creates], [ok, ok ? 1 : 0], `${state} ${age}`);
     if (!ok) eq(result.body.code, 'COORDINATOR_FULL', 'says why');
   }
+});
+
+Deno.test('a request carrying only the id reaches no anonymous record', async () => {
+  const db = database();
+  db.tables.Location.push({ ...payload(), id: 'private', created_by_id: 'anonymous' });
+  for (const guess of [{}, { lat: 13.7563 }, { lat: 13.7563, lng: 100.5018 }]) {
+    const r = await call(db, {
+      entity_type: 'Location',
+      payload: { client_operation_id: OP, ...guess },
+    });
+    assert(r.body.record?.id !== 'private', JSON.stringify(guess));
+  }
+});
+
+Deno.test('a changed, reordered or repeated coordinator list writes nothing', async () => {
+  for (const list of [SLOTS.slice(0, 3), [...SLOTS].reverse(), [...SLOTS, SLOTS[0]]]) {
+    const db = database();
+    const r = await call(db, { entity_type: 'Location', payload: payload() }, null, list);
+    eq([r.status, db.state.creates], [503, 0], list.join(','));
+  }
+});
+
+Deno.test('a claim whose update reply is wrong is still recognised as ours', async () => {
+  const db = database();
+  const client = db.client;
+  let lied = false;
+  db.client = (user: string | null) => {
+    const real = client(user);
+    const slots = (real.asServiceRole.entities as any).SubmissionSlot;
+    return {
+      ...real,
+      asServiceRole: {
+        entities: new Proxy(
+          {},
+          {
+            get: (_t, name: string) =>
+              name !== 'SubmissionSlot'
+                ? (real.asServiceRole.entities as any)[name]
+                : {
+                    ...slots,
+                    updateMany: async (q: any, u: any) => {
+                      const out = await slots.updateMany(q, u);
+                      if (lied) return out;
+                      lied = true;
+                      return { updated: 0 };
+                    },
+                  },
+          },
+        ),
+      },
+    };
+  };
+  const r = await submit(db);
+  eq([r.body.ok, db.state.creates], [true, 1], 'created once');
 });

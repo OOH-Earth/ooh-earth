@@ -23,7 +23,9 @@ export default function SavedDrafts({
         kind,
         label: item.payload?.title || 'Saved report',
         note: item.attempted_at
-          ? 'A send was already attempted. Sign in as before to confirm it.'
+          ? item.owner
+            ? 'A send was already attempted. Sign in as before to confirm it.'
+            : 'A send was attempted, so it may have arrived. Check before sending it again.'
           : 'Saved before this sign-in. It is sent only if you choose to.',
       };
     return {
@@ -53,7 +55,8 @@ export default function SavedDrafts({
   const sendAgain = async (item) => {
     if (!window.confirm('Send again as a new report? If the first one arrived, there will be two.'))
       return;
-    await resendAsNew(item.id);
+    // An attempted draft with no usable author is taken over only as a new submission.
+    await resendAsNew(item.id, getQueueIdentity().id);
     onSend();
   };
 
@@ -113,7 +116,8 @@ export default function SavedDrafts({
                       Send now
                     </button>
                   )}
-                  {draft.kind === 'own' && item.failure === 'unconfirmed' && (
+                  {((draft.kind === 'own' && item.failure === 'unconfirmed') ||
+                    (draft.kind === 'adoptable' && item.attempted_at && !item.owner)) && (
                     <button
                       type="button"
                       onClick={() => sendAgain(item)}

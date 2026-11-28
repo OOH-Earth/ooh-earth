@@ -274,6 +274,36 @@ test('a manual retry that ends unconfirmed offers to send as new', async ({ page
   await expect(dialog.getByRole('button', { name: 'Send as new' })).toBeVisible();
 });
 
+test('an attempted draft with no recorded author can still be sent as new', async ({ page }) => {
+  const { calls } = await setup(page);
+  await page.route('**/functions/submitOffline', (route) =>
+    route.fulfill({ status: 503, json: { error: 'mocked' } }),
+  );
+  await submitReport(page);
+  await expect(page.getByText(/Queued offline/i)).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const open = indexedDB.open('ooh_offline');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('captures', 'readwrite');
+          const store = tx.objectStore('captures');
+          const all = store.getAll();
+          all.onsuccess = () => store.put({ ...all.result[0], owner: null, sending_since: 0 });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.unroute('**/functions/submitOffline');
+  await page.reload();
+  await draftsTrigger(page).click();
+  const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
+  page.once('dialog', (confirm) => confirm.accept());
+  await dialog.getByRole('button', { name: 'Send as new' }).click();
+  await expect.poll(async () => (await drafts(page)).length).toBe(0);
+  expect(new Set(calls.map((c) => c.payload.client_operation_id)).size).toBe(2);
+});
+
 test('drafts are sent after a failed settings load once identity can be checked', async ({
   page,
 }) => {

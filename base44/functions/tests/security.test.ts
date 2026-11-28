@@ -356,7 +356,7 @@ Deno.test('fieldStats coalesces and caches aggregate reads', async () => {
 // Wraps a minimal fake with what submitOffline needs to coordinate: an anonymous session, the
 // service role, and one coordinator row.
 function coordinated(client: any) {
-  const row = { id: 'slot-1', version: 0, entries: '{}' };
+  const row = { id: 'slot-1', position: 0, total: 1, version: 0, entries: '{}' };
   const SubmissionSlot = {
     filter: async () => [{ ...row }],
     updateMany: async (query: any, update: any) => {

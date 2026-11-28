@@ -103,14 +103,26 @@ function belongsTo(record: any, ownerId: string) {
   return ownerId === 'anonymous' ? !owner || owner === 'anonymous' : owner === ownerId;
 }
 
-function sameContent(record: any, payload: Record<string, unknown>) {
-  return CONTENT.every(
-    (field) =>
-      payload[field] === undefined ||
-      record[field] === undefined ||
-      stable(record[field]) === stable(payload[field]),
-  );
+const blank = (field: string, value: unknown) =>
+  value === undefined || value === null || value === '' || (field === 'type' && value === 'other');
+const REQUIRED: Record<string, string[]> = {
+  Location: ['lat', 'lng'],
+  FieldCheck: ['location_id'],
+};
+
+// A signed-in caller's record is already theirs; what they sent must agree with it. Anonymous
+// callers are indistinguishable, so they must present the whole content: every field the
+// record holds, not only the fields they chose to send.
+function sameContent(record: any, payload: Record<string, unknown>, exact: boolean) {
+  return CONTENT.every((field) => {
+    const [stored, sent] = [record[field], payload[field]];
+    if (blank(field, stored) && blank(field, sent)) return true;
+    if (!exact && (sent === undefined || stored === undefined)) return true;
+    return stable(stored) === stable(sent);
+  });
 }
+
+class Misconfigured extends Error {}
 
 export async function submitCoordinated(
   deps: Deps,
@@ -138,6 +150,10 @@ export async function submitCoordinated(
     for (let attempt = 0; attempt < WRITE_ATTEMPTS; attempt++) {
       const row = (await slots.filter({ id: slotId }, '-created_date', 1))?.[0];
       if (!row) throw new Error('coordinator row unavailable');
+      // The configured list must be the one the rows were created for: a changed, reordered or
+      // repeated list would send a key to a different row, so nothing is written under it.
+      if (row.position !== slotIds.indexOf(slotId) || row.total !== slotIds.length)
+        throw new Misconfigured();
       const entries: Record<string, Entry> = JSON.parse(row.entries || '{}');
       const decision = change(entries);
       if (decision === false) return { applied: false, settled: true, entry: entries[key] };
@@ -170,10 +186,21 @@ export async function submitCoordinated(
       delete entries[key];
       return true;
     });
-  const written = async () =>
-    (
-      (await lookup.filter({ client_operation_id: input.operationId }, '-created_date', 20)) ?? []
-    ).find((r: any) => belongsTo(r, input.ownerId) && sameContent(r, input.payload));
+  const anonymous = input.ownerId === 'anonymous';
+  const written = async () => {
+    if (
+      anonymous &&
+      !(REQUIRED[input.entityType] ?? []).every((f) => input.payload[f] !== undefined)
+    )
+      return undefined;
+    // Narrowed to the owner where possible, so other people's records cannot crowd it out.
+    const query = anonymous
+      ? { client_operation_id: input.operationId }
+      : { client_operation_id: input.operationId, created_by_id: input.ownerId };
+    return ((await lookup.filter(query, '-created_date', 100)) ?? []).find(
+      (r: any) => belongsTo(r, input.ownerId) && sameContent(r, input.payload, anonymous),
+    );
+  };
 
   let claim;
   try {
@@ -194,19 +221,27 @@ export async function submitCoordinated(
       entries[key] = { s: 'claimed', t: mine, at: now(), h: hash };
       return true;
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof Misconfigured) return { kind: 'unavailable', code: 'MISCONFIGURED' };
     // The claim may have been applied although the reply was lost. Nothing was created.
     await release().catch(() => null);
     return { kind: 'unknown' };
   }
   if (!claim.settled) return { kind: 'pending', retryAfterMs: 5000 };
 
-  if (!claim.applied) {
+  // Our own token in the row means our write applied, whatever the reply said.
+  if (!claim.applied && !(claim.entry?.s === 'claimed' && claim.entry.t === mine)) {
     const held = claim.entry;
     if (!held) return { kind: 'unavailable', code: 'COORDINATOR_FULL' };
     if (held.h !== hash) return { kind: 'rejected', status: 409, code: 'PAYLOAD_MISMATCH' };
     if (held.s === 'done') return { kind: 'duplicate', recordId: held.r! };
-    const found = await written();
+    let found;
+    try {
+      found = await written();
+    } catch {
+      // Says nothing about whether it was written.
+      return { kind: 'pending', retryAfterMs: 5000 };
+    }
     if (found) {
       await complete(found.id, held.t).catch(() => null);
       return { kind: 'duplicate', recordId: found.id };
