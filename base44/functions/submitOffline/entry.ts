@@ -5,6 +5,10 @@ import { recordOperationalHealth } from './operationalState.ts';
 Deno.serve((req) =>
   handleSubmitOffline(req, {
     createClientFromRequest,
+    slotIds: (Deno.env.get('SUBMISSION_SLOTS') ?? '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean),
     recordHealth: (outcome, durationMs, errorCode) =>
       recordOperationalHealth(req, 'submitOffline', outcome, durationMs, {
         createClientFromRequest,

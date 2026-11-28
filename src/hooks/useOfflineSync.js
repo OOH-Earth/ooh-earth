@@ -2,10 +2,14 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   listCaptures,
   removeCapture,
-  incrementRetries,
+  recordDeliveryFailure,
+  resolveQueueIdentity,
   retryCapture,
-  submitQueuedCapture,
+  deliverItem,
+  isSendable,
+  isSendingHere,
 } from '@/lib/offlineQueue';
+import { classifyQueueItem } from '@/lib/queueIdentity';
 
 export function useOfflineSync() {
   const [pending, setPending] = useState([]);
@@ -19,7 +23,7 @@ export function useOfflineSync() {
 
   const refresh = useCallback(async () => {
     try {
-      setPending(await listCaptures());
+      setPending((await listCaptures()).filter((item) => !isSendingHere(item)));
     } catch {
       setPending([]);
     }
@@ -36,17 +40,18 @@ export function useOfflineSync() {
     // render to happen before this function's first await point.
     setSyncing(true);
     try {
+      await resolveQueueIdentity();
       const items = await listCaptures();
       // Automatic retries only ever touch pending items -- a 'failed' item
       // stopped being retried automatically the moment it hit MAX_RETRIES;
       // retryCapture() (via retryFailed below) is the only path back.
-      const retryable = items.filter((item) => item.status !== 'failed');
+      const retryable = items.filter((item) => isSendable(item));
       if (!retryable.length) return;
 
       let changed = false;
       for (const item of retryable) {
         try {
-          await submitQueuedCapture(item.payload, item.entityType);
+          await deliverItem(item);
           await removeCapture(item.id);
           changed = true;
         } catch (err) {
@@ -56,7 +61,7 @@ export function useOfflineSync() {
             // storage-layer error) must not abort the rest of this loop:
             // one item's write failure has nothing to do with whether the
             // NEXT item's own remote submit will succeed.
-            await incrementRetries(item.id); // marks 'failed' at MAX_RETRIES, never deletes
+            await recordDeliveryFailure(item.id, err);
           } catch (dbErr) {
             console.warn('Failed to record retry for item', item.id, dbErr?.message);
           }
@@ -76,8 +81,11 @@ export function useOfflineSync() {
   const retryFailed = useCallback(async () => {
     setSyncing(true);
     try {
+      await resolveQueueIdentity();
       const items = await listCaptures();
-      const failed = items.filter((item) => item.status === 'failed');
+      const failed = items.filter(
+        (item) => item.status === 'failed' && (!item.version || classifyQueueItem(item) === 'own'),
+      );
       if (!failed.length) return;
       for (const item of failed) {
         try {
@@ -100,25 +108,31 @@ export function useOfflineSync() {
     refresh();
     const onChange = () => refresh();
     window.addEventListener('ooh-queue-changed', onChange);
-    return () => window.removeEventListener('ooh-queue-changed', onChange);
+    window.addEventListener('ooh-queue-identity-changed', onChange);
+    return () => {
+      window.removeEventListener('ooh-queue-changed', onChange);
+      window.removeEventListener('ooh-queue-identity-changed', onChange);
+    };
   }, [refresh]);
 
   useEffect(() => {
     const onOnline = () => flush();
     window.addEventListener('online', onOnline);
     const timer = setInterval(() => {
+      refresh();
       if (navigator.onLine) flush();
     }, 30000);
     return () => {
       window.removeEventListener('online', onOnline);
       clearInterval(timer);
     };
-  }, [flush]);
+  }, [flush, refresh]);
 
   const pendingOnly = pending.filter((item) => item.status !== 'failed');
   const failedOnly = pending.filter((item) => item.status === 'failed');
 
   return {
+    items: pending,
     pending: pendingOnly,
     pendingCount: pendingOnly.length,
     failed: failedOnly,

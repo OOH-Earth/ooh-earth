@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { mockBase44, type MockDb } from './fixtures/mockBase44';
 
 // offlineQueue.js / useOfflineSync.js: a capture that fails to sync
@@ -60,6 +60,17 @@ async function mockSubmitOfflineAlwaysFails(page: import('@playwright/test').Pag
   return () => calls;
 }
 
+// Wide screens retry from the badge itself; on phones the badge opens the saved drafts.
+async function tapRetry(page: Page, badge: Locator) {
+  await badge.click();
+  if ((page.viewportSize()?.width ?? 1280) >= 640) return;
+  const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
+  await dialog.getByRole('button', { name: 'Retry now' }).click();
+  await expect(dialog.getByRole('button', { name: 'Sending…' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+}
+
 test.describe('Offline queue — retry exhaustion preserves evidence', () => {
   test('below MAX_RETRIES stays queued/pending, and one failed item does not block others', async ({
     page,
@@ -78,7 +89,7 @@ test.describe('Offline queue — retry exhaustion preserves evidence', () => {
     // each click awaited to completion before the next, so retries aren't
     // double-counted by overlapping flushes.
     for (let i = 0; i < 3; i++) {
-      await badge.click();
+      await tapRetry(page, badge);
       await waitForSyncToSettle(page);
     }
     expect(getCalls()).toBe(4); // 1 initial attempt (online, submitCapture) + 3 manual
@@ -103,7 +114,7 @@ test.describe('Offline queue — retry exhaustion preserves evidence', () => {
     // 5 manual retries (via the badge, each a real flush()) are what
     // actually drives retries 0->5, reaching MAX_RETRIES.
     for (let i = 0; i < 5; i++) {
-      await queuedBadge.click();
+      await tapRetry(page, queuedBadge);
       await waitForSyncToSettle(page);
     }
 
@@ -150,14 +161,14 @@ test.describe('Offline queue — retry exhaustion preserves evidence', () => {
     const queuedBadge = page.getByRole('button', { name: /waiting to sync/i });
     await expect(queuedBadge).toBeVisible({ timeout: 10_000 });
     for (let i = 0; i < 5; i++) {
-      await queuedBadge.click();
+      await tapRetry(page, queuedBadge);
       await waitForSyncToSettle(page);
     }
     const failedBadge = page.getByRole('button', { name: /could not sync/i });
     await expect(failedBadge).toBeVisible();
 
     failNext = false; // backend "recovers"
-    await failedBadge.click();
+    await tapRetry(page, failedBadge);
 
     await expect(page.getByRole('button', { name: /could not sync/i })).toHaveCount(0, {
       timeout: 10_000,
@@ -204,7 +215,7 @@ test.describe('Offline queue — retry exhaustion preserves evidence', () => {
 
     const badge = page.getByRole('button', { name: /waiting to sync/i });
     for (let i = 0; i < 5; i++) {
-      await badge.click();
+      await tapRetry(page, badge);
       await waitForSyncToSettle(page);
     }
 

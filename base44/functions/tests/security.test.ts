@@ -353,6 +353,30 @@ Deno.test('fieldStats coalesces and caches aggregate reads', async () => {
   assertEquals(listCalls, 6, 'fieldStats refreshes after TTL');
 });
 
+// Wraps a minimal fake with what submitOffline needs to coordinate: an anonymous session, the
+// service role, and one coordinator row.
+function coordinated(client: any) {
+  const row = { id: 'slot-1', position: 0, total: 1, version: 0, entries: '{}' };
+  const SubmissionSlot = {
+    filter: async () => [{ ...row }],
+    updateMany: async (query: any, update: any) => {
+      if (query.version !== row.version) return { updated: 0 };
+      Object.assign(row, update.$set);
+      return { updated: 1 };
+    },
+  };
+  const full = {
+    ...client,
+    auth: {
+      me: async () => {
+        throw Object.assign(new Error('unauthenticated'), { status: 401 });
+      },
+    },
+    asServiceRole: { entities: { ...client.entities, SubmissionSlot } },
+  };
+  return { createClientFromRequest: () => full, slotIds: ['slot-1'] };
+}
+
 Deno.test(
   'submitOffline validates operation ids and returns existing records on replay',
   async () => {
@@ -369,7 +393,7 @@ Deno.test(
         },
       },
     };
-    const deps = { createClientFromRequest: () => client };
+    const deps = coordinated(client);
     assertEquals(
       (await handleSubmitOffline(request('GET'), deps)).status,
       405,
@@ -426,7 +450,7 @@ Deno.test(
         },
       },
     };
-    const deps = { createClientFromRequest: () => client };
+    const deps = coordinated(client);
     const payload = {
       client_operation_id: 'capture.status-forge-1',
       title: 'Forged verification attempt',
