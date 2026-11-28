@@ -192,6 +192,40 @@ test('unavailable storage and a failed send are reported, not hidden', async ({ 
   await expect(page.getByText(/could not save a copy/i)).toBeVisible();
 });
 
+// Mocked plain member: no role beyond "user".
+const MEMBER = {
+  id: 'member-1',
+  email: 'member@example.test',
+  full_name: 'Test Member',
+  role: 'user',
+};
+
+test('a plain member keeps their own draft, and it is not sent after sign-out', async ({
+  page,
+}) => {
+  const { db, calls } = await setup(page);
+  db.user = MEMBER as any;
+  await page.route('**/functions/submitOffline', (route) =>
+    route.fulfill({ status: 503, json: { error: 'mocked' } }),
+  );
+  await page.goto('/map?access_token=mock-member-token');
+  await submitReport(page);
+  await expect(page.getByText(/Queued offline/i)).toBeVisible();
+  expect((await drafts(page))[0].owner).toBe(MEMBER.id);
+
+  db.user = null;
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const before = calls.length;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await draftsTrigger(page).click();
+  const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
+  await expect(dialog.getByText('Saved by another account')).toBeVisible();
+  await expect(dialog.getByText(/Test Ave/)).toHaveCount(0);
+  expect(calls).toHaveLength(before);
+  expect((await drafts(page))[0].owner).toBe(MEMBER.id);
+});
+
 // Every visible header control, by position: the queue must not move or cover any of them.
 const headerLayout = (page: Page) =>
   page.evaluate(() => {
