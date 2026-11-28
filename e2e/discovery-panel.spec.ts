@@ -142,7 +142,9 @@ test.describe('FieldReport — Discovery Intelligence panel', () => {
     await page.context().setOffline(true);
     try {
       await submitBtn.click();
-      await expect(page.getByText(/Queued offline/i)).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible({
+        timeout: 10_000,
+      });
       await expect(page.getByText('Discovery Intelligence')).toHaveCount(0);
     } finally {
       await page.context().setOffline(false);

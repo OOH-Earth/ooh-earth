@@ -265,11 +265,11 @@ export default function FieldReport() {
           <Check className="h-7 w-7 text-ozone" />
         )}
         <h3 className="mt-4 font-display text-3xl font-bold tracking-[-0.02em] text-silver">
-          {done.queued ? 'Queued offline' : 'Transmission received'}
+          {done.queued ? 'Saved on this device' : 'Transmission received'}
         </h3>
         <p className="mt-2 font-display text-sm leading-[1.4] text-darkgray">
           {done.queued
-            ? `Offline — saved on this device, transmits when you reconnect. Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
+            ? `Saved on this device and not confirmed as received. Check Saved drafts for its status. Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
             : `Saved and waiting for review. It is not public and will not appear on the map until a moderator verifies it, and review is not guaranteed.`}
         </p>
         {done.brand_name && (

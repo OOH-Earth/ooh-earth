@@ -165,7 +165,7 @@ test.describe('quick capture submission states (mocked backend)', () => {
     );
     const dialog = await fillValidCapture(page);
     await dialog.getByRole('button', { name: 'Transmit capture' }).click();
-    await expect(dialog.getByRole('heading', { name: 'Saved, not sent yet' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Saved on this device' })).toBeVisible();
     expect(submits.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -182,9 +182,12 @@ test.describe('quick capture submission states (mocked backend)', () => {
     const busy = dialog.getByRole('button', { name: 'Transmitting…' });
     await expect(busy).toBeDisabled();
     await busy.click({ force: true });
+    // The draft is saved on the device first, so the one request follows shortly.
+    await expect.poll(() => submits).toEqual(['POST']);
+    await page.waitForTimeout(500);
     expect(submits).toEqual(['POST']);
     release();
-    await expect(dialog.getByRole('heading', { name: 'Saved, not sent yet' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Saved on this device' })).toBeVisible();
   });
 
   test('Escape closes the dialog and leaves the hint and navigation usable', async ({ page }) => {

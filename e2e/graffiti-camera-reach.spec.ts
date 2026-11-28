@@ -155,9 +155,9 @@ test.describe('graffiti camera behaviour (mocked backend)', () => {
     );
     const dialog = await fillValid(page);
     await dialog.getByRole('button', { name: 'Transmit capture' }).click();
-    await expect(dialog.getByRole('heading', { name: 'Saved, not sent yet' })).toBeVisible();
-    await expect(dialog.getByText(/could not send this just now/i)).toBeVisible();
-    await expect(dialog.getByText(/has not been submitted/i)).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Saved on this device' })).toBeVisible();
+    await expect(dialog.getByText(/saved on this device; check saved drafts/i)).toBeVisible();
+    await expect(dialog.getByText(/could not confirm this was received/i)).toBeVisible();
     await expect(dialog.getByText(/you are offline/i)).toHaveCount(0);
   });
 

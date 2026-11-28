@@ -225,11 +225,11 @@ Respond in JSON only.`,
               <Check className="h-7 w-7 text-ozone" />
             )}
             <h3 className="mt-3 font-display text-2xl font-bold tracking-[-0.02em] text-silver">
-              {done.queued ? 'Queued offline' : 'Field check logged'}
+              {done.queued ? 'Saved on this device' : 'Field check logged'}
             </h3>
             <p className="mt-2 font-display text-sm leading-[1.4] text-darkgray">
               {done.queued
-                ? 'Offline — saved on this device. It transmits automatically when you reconnect.'
+                ? 'Saved on this device and not confirmed as received. Check Saved drafts for its status.'
                 : 'Your field check is now on the timeline. A moderator will verify it, and the location record will be updated.'}
             </p>
             <div className="mt-5 flex gap-3">
