@@ -192,26 +192,106 @@ test('unavailable storage and a failed send are reported, not hidden', async ({ 
   await expect(page.getByText(/could not save a copy/i)).toBeVisible();
 });
 
-for (const width of [320, 390]) {
-  test(`draft controls fit the header and dialog at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 700 });
+// Every visible header control, by position: the queue must not move or cover any of them.
+const headerLayout = (page: Page) =>
+  page.evaluate(() => {
+    const header = document.querySelector('header')!;
+    return {
+      height: Math.round(header.getBoundingClientRect().height),
+      controls: [...header.querySelectorAll('button, a[aria-label]')]
+        .filter((el) => !el.closest('[data-queue]'))
+        .map((el) => ({ el, box: el.getBoundingClientRect() }))
+        .filter(({ box }) => box.width > 0)
+        .map(({ el, box }) => ({
+          name: el.getAttribute('aria-label') || el.textContent!.trim().slice(0, 20),
+          x: Math.round(box.x),
+          y: Math.round(box.y),
+          reachable: el.contains(
+            document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2),
+          ),
+        })),
+    };
+  });
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [844, 390],
+  [1366, 768],
+]) {
+  test(`queued drafts leave the header usable at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await setup(page);
     await page.route('**/functions/submitOffline', (route) =>
       route.fulfill({ status: 503, json: { error: 'mocked' } }),
     );
     await submitReport(page);
     await expect(page.getByText(/Queued offline/i)).toBeVisible();
+    const queue = page.locator('[data-queue]');
+    await expect(queue).toBeVisible();
+    // One pending and one failed draft: the widest state.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const open = indexedDB.open('ooh_offline');
+          open.onsuccess = () => {
+            const tx = open.result.transaction('captures', 'readwrite');
+            const store = tx.objectStore('captures');
+            const all = store.getAll();
+            all.onsuccess = () => {
+              const { id: _id, ...copy } = all.result[0];
+              store.add({ ...copy, operation_id: 'second-draft', status: 'failed' });
+            };
+            tx.oncomplete = () => {
+              window.dispatchEvent(new Event('ooh-queue-changed'));
+              resolve();
+            };
+          };
+        }),
+    );
+    await expect(queue.getByRole('button', { name: /could not sync/i })).toBeVisible();
+    await expect(queue.getByRole('button', { name: /waiting to sync/i })).toBeVisible();
+
+    const populated = await headerLayout(page);
+    for (const button of await queue.getByRole('button').all()) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+      expect(
+        await button.evaluate((el) => {
+          const b = el.getBoundingClientRect();
+          return {
+            tall: b.height >= 44,
+            clipped: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+            hit: el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)),
+          };
+        }),
+      ).toEqual({ tall: true, clipped: false, hit: true });
+    }
     const trigger = draftsTrigger(page);
-    await expect(page.getByRole('button', { name: 'Drafts' })).toHaveCount(0);
-    await expect(trigger).toBeInViewport({ ratio: 1 });
     await trigger.click();
-    await expect(
-      page.getByRole('dialog', { name: 'Saved drafts' }).getByRole('button', { name: 'Discard' }),
-    ).toBeInViewport({ ratio: 1 });
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    ).toBe(true);
+    const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
+    await expect(dialog.getByRole('button', { name: 'Discard' }).first()).toBeInViewport({
+      ratio: 1,
+    });
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
+
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const open = indexedDB.open('ooh_offline');
+          open.onsuccess = () => {
+            const tx = open.result.transaction('captures', 'readwrite');
+            tx.objectStore('captures').clear();
+            tx.oncomplete = () => {
+              window.dispatchEvent(new Event('ooh-queue-changed'));
+              resolve();
+            };
+          };
+        }),
+    );
+    await expect(queue).toHaveCount(0);
+    const empty = await headerLayout(page);
+    expect(populated.height).toBe(empty.height);
+    expect(populated.controls).toEqual(empty.controls);
   });
 }
