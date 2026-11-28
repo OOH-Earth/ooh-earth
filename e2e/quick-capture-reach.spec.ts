@@ -182,6 +182,9 @@ test.describe('quick capture submission states (mocked backend)', () => {
     const busy = dialog.getByRole('button', { name: 'Transmitting…' });
     await expect(busy).toBeDisabled();
     await busy.click({ force: true });
+    // The draft is saved on the device first, so the one request follows shortly.
+    await expect.poll(() => submits).toEqual(['POST']);
+    await page.waitForTimeout(500);
     expect(submits).toEqual(['POST']);
     release();
     await expect(dialog.getByRole('heading', { name: 'Saved, not sent yet' })).toBeVisible();
