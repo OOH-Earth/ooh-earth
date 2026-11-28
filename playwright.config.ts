@@ -71,6 +71,8 @@ export default defineConfig({
         'public-space-discovery.spec.ts',
         'public-space-moderation.spec.ts',
         'founding-profile.spec.ts',
+        'submission-recovery.spec.ts',
+        'offline-queue-retry.spec.ts',
       ],
     },
   ],

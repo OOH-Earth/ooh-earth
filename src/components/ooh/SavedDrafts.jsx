@@ -6,7 +6,15 @@ import { classifyQueueItem, getQueueIdentity } from '@/lib/queueIdentity';
  * Reports saved on this device that have not been confirmed as received. Another account's
  * draft is listed without its contents. Discarding removes the local copy only.
  */
-export default function SavedDrafts({ open, onOpenChange, items, onSend, returnFocusRef }) {
+export default function SavedDrafts({
+  open,
+  onOpenChange,
+  items,
+  onSend,
+  onRetry,
+  syncing,
+  returnFocusRef,
+}) {
   const describe = (item) => {
     const kind = item.version ? classifyQueueItem(item) : 'own';
     if (kind === 'foreign') return { kind, label: 'Saved by another account', note: '' };
@@ -65,6 +73,16 @@ export default function SavedDrafts({ open, onOpenChange, items, onSend, returnF
           Kept on this device until the server confirms them or you discard them.
         </DialogDescription>
         {items.length === 0 && <p className="text-sm text-darkgray">No saved drafts.</p>}
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={onRetry}
+            disabled={syncing}
+            className="min-h-11 border border-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ozone disabled:opacity-50"
+          >
+            {syncing ? 'Sending…' : 'Retry now'}
+          </button>
+        )}
         <ul className="grid gap-2">
           {items.map((item) => {
             const draft = describe(item);

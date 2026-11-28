@@ -41,6 +41,24 @@ const drafts = (page: Page) =>
       }),
   );
 
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 640;
+
+// On phones the queued badge is the only header control and opens the drafts.
+const draftsTrigger = (page: Page) =>
+  isPhone(page)
+    ? page.getByRole('button', { name: /waiting to sync|could not sync/i }).first()
+    : page.getByRole('button', { name: 'Drafts' });
+
+async function retry(page: Page) {
+  await page.getByRole('button', { name: /waiting to sync/i }).click();
+  if (!isPhone(page)) return;
+  const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
+  await dialog.getByRole('button', { name: 'Retry now' }).click();
+  await expect(dialog.getByRole('button', { name: 'Sending…' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+}
+
 test('success: one ticket, one send, no draft left behind', async ({ page }) => {
   const { calls } = await setup(page);
   await submitReport(page);
@@ -78,7 +96,7 @@ test('reload during a hung send: the same ticket and id are reused', async ({ pa
         };
       }),
   );
-  await page.getByRole('button', { name: /waiting to sync/i }).click();
+  await retry(page);
   await expect.poll(async () => (await drafts(page)).length).toBe(0);
   expect(calls.filter((c) => c.action === 'reserve')).toHaveLength(1);
   const sends = calls.filter((c) => !c.action);
@@ -96,7 +114,7 @@ test('pending confirmation is kept and does not count as a failed attempt', asyn
   await submitReport(page);
   await expect(page.getByText(/Queued offline/i)).toBeVisible();
   const badge = page.getByRole('button', { name: /waiting to sync/i });
-  await badge.click();
+  await retry(page);
   await expect(badge).toBeEnabled();
   expect((await drafts(page))[0].retries).toBe(0);
 });
@@ -112,11 +130,11 @@ test('an unconfirmed delivery is only resent as new when the person asks', async
   await submitReport(page);
   await expect(page.getByText(/Queued offline/i)).toBeVisible();
   unconfirmed = true;
-  await page.getByRole('button', { name: /waiting to sync/i }).click();
+  await retry(page);
   await expect.poll(async () => (await drafts(page))[0]?.failure).toBe('unconfirmed');
   const sends = () => calls.filter((c) => !c.action);
   const before = sends().length;
-  await page.getByRole('button', { name: 'Drafts' }).click();
+  await draftsTrigger(page).click();
   const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
   await expect(dialog.getByText(/could not confirm this arrived/i)).toBeVisible();
   page.once('dialog', (confirm) => confirm.dismiss());
@@ -150,7 +168,7 @@ test('a draft can be discarded, and another account sees none of its content', a
       }),
   );
   await page.reload();
-  await page.getByRole('button', { name: 'Drafts' }).click();
+  await draftsTrigger(page).click();
   const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
   await expect(dialog.getByText('Saved by another account')).toBeVisible();
   await expect(dialog.getByText(/Private Street/)).toHaveCount(0);
@@ -183,7 +201,8 @@ for (const width of [320, 390]) {
     );
     await submitReport(page);
     await expect(page.getByText(/Queued offline/i)).toBeVisible();
-    const trigger = page.getByRole('button', { name: 'Drafts' });
+    const trigger = draftsTrigger(page);
+    await expect(page.getByRole('button', { name: 'Drafts' })).toHaveCount(0);
     await expect(trigger).toBeInViewport({ ratio: 1 });
     await trigger.click();
     await expect(
