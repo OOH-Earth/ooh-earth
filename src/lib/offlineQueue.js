@@ -59,6 +59,15 @@ export class DeliveryPendingError extends Error {
   }
 }
 
+// The server cannot tell whether an earlier attempt was written, and will not write again.
+export class DeliveryUnconfirmedError extends Error {
+  constructor() {
+    super('Delivery could not be confirmed.');
+    this.name = 'DeliveryUnconfirmedError';
+    this.unconfirmed = true;
+  }
+}
+
 // A refusal that sending again cannot change.
 export function isPermanentRejection(error) {
   const status = error?.status ?? error?.response?.status;
@@ -77,6 +86,7 @@ async function submitRemote(payload, entityType, ticketId) {
   if (ticketId) body.ticket_id = ticketId;
   const result = await invokeSubmit(body);
   if (result?.pending) throw new DeliveryPendingError();
+  if (result?.unconfirmed) throw new DeliveryUnconfirmedError();
   if (!result?.ok || !result.record) throw new Error('Submission unavailable');
   return result.record;
 }
@@ -194,6 +204,22 @@ export async function removeCapture(id) {
     const req = tx.objectStore(STORE).delete(id);
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
+  });
+  notify();
+}
+
+// The person's explicit decision to submit again although the earlier attempt may have
+// arrived: a new identity, so a new ticket.
+export async function resendAsNew(id) {
+  await patchItem(id, (item) => {
+    const operation = randomId();
+    item.operation_id = operation;
+    item.payload = { ...item.payload, client_operation_id: operation };
+    delete item.ticket_id;
+    delete item.sending_since;
+    delete item.status;
+    delete item.failure;
+    item.retries = 0;
   });
   notify();
 }

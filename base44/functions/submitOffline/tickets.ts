@@ -9,9 +9,14 @@
 // the platform then reads first and updates later.
 //
 // A ticket is created ("reserve") before the first send, so there is always an existing row to
-// claim. Losing callers never create anything.
+// claim. A ticket is claimed once and gets at most one create call, ever. Nothing takes a claim
+// over: when an attempt's outcome is unknown, later requests only look for its record, and if
+// there is none they say so. Creating again is left to an explicit new submission by the person,
+// so correctness does not depend on timing or on a lookup seeing a write.
 
-export const LEASE_MS = 6 * 60 * 1000; // longer than the platform's 5 minute function limit
+// How long an unanswered attempt is reported as still in progress (longer than the platform's
+// 5 minute function limit) before it is reported as unconfirmed.
+export const LEASE_MS = 6 * 60 * 1000;
 
 type Deps = {
   tickets: any; // service-role SubmissionTicket
@@ -25,6 +30,7 @@ export type Outcome =
   | { kind: 'created'; record: any }
   | { kind: 'duplicate'; recordId: string }
   | { kind: 'pending'; retryAfterMs: number }
+  | { kind: 'unconfirmed' }
   | { kind: 'rejected'; status: 403 | 404 | 409 | 422; code: string }
   | { kind: 'unknown' };
 
@@ -101,10 +107,6 @@ export async function submitWithTicket(
       return { kind: 'rejected', status: 409, code: 'PAYLOAD_MISMATCH' };
     if (current.state === 'completed') return { kind: 'duplicate', recordId: current.record_id };
     if (current.state !== 'claimed') return { kind: 'pending', retryAfterMs: 5000 };
-    const age = now() - Number(current.claimed_at || 0);
-    if (age < LEASE_MS) return { kind: 'pending', retryAfterMs: LEASE_MS - age };
-
-    // The claiming attempt can no longer be running. Did it write before it stopped?
     const found = (
       await lookup.filter({ client_operation_id: input.operationId }, '-created_date', 1)
     )?.[0];
@@ -116,13 +118,9 @@ export async function submitWithTicket(
       );
       return { kind: 'duplicate', recordId: found.id };
     }
-    // Take the claim over; again only one caller can.
-    won = await swap(
-      tickets,
-      { id: current.id, claim_token: current.claim_token },
-      { claim_token: mine, claimed_at: now() },
-    );
-    if (!won) return { kind: 'pending', retryAfterMs: 5000 };
+    const age = now() - Number(current.claimed_at || 0);
+    if (age < LEASE_MS) return { kind: 'pending', retryAfterMs: LEASE_MS - age };
+    return { kind: 'unconfirmed' };
   }
 
   let record: any;

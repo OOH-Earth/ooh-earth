@@ -63,8 +63,8 @@ export function useOfflineSync() {
               await markWaiting(item.id);
               continue;
             }
-            if (isPermanentRejection(err)) {
-              await markFailed(item.id, 'rejected');
+            if (err?.unconfirmed || isPermanentRejection(err)) {
+              await markFailed(item.id, err?.unconfirmed ? 'unconfirmed' : 'rejected');
               changed = true;
               continue;
             }

@@ -132,36 +132,56 @@ Deno.test('tickets: every transition is a single-id conditional update', async (
   }
 });
 
-Deno.test('tickets: a response lost after commit never creates a second record', async () => {
+Deno.test('tickets: a response lost after commit is recovered as the original', async () => {
   const db = database();
   const ticket = await reserve(db);
   db.state.faults = ['lose-response'];
   const lost = await submit(db, ticket);
   eq([lost.status, lost.body.code], [503, 'OUTCOME_UNKNOWN'], 'unknown, not failed');
-  eq(db.tables.Location.length, 1, 'committed');
-  const early = await submit(db, ticket);
-  eq([early.status, early.body.pending], [202, true], 'held while the claim may be alive');
+  const early = await Promise.all([submit(db, ticket), submit(db, ticket)]);
   db.state.clock += LEASE_MS + 1;
   const late = await Promise.all([submit(db, ticket), submit(db, ticket), submit(db, ticket)]);
-  eq(db.tables.Location.length, 1, 'still one');
-  assert(
-    late.some((r) => r.body.duplicate === true) && late.every((r) => r.status === 200),
-    'reconciled to the original',
-  );
+  eq(db.tables.Location.length, 1, 'one record');
+  eq(db.state.creates, 1, 'one create call');
+  const original = db.tables.Location[0].id;
+  for (const result of [...early, ...late])
+    eq([result.body.duplicate, result.body.record], [true, { id: original }], 'the original');
 });
 
-Deno.test('tickets: a failure before commit is retried once, after the lease', async () => {
+Deno.test('tickets: an unknown outcome is never followed by a second create', async () => {
   const db = database();
   const ticket = await reserve(db);
   db.state.faults = ['timeout-before'];
   eq((await submit(db, ticket)).status, 503, 'unknown');
-  eq((await submit(db, ticket)).status, 202, 'no early retry');
-  eq(db.tables.Location.length, 0, 'nothing yet');
-  db.state.clock += LEASE_MS + 1;
-  const retries = await Promise.all(Array.from({ length: 6 }, () => submit(db, ticket)));
-  eq(db.tables.Location.length, 1, 'one record after takeover');
-  eq(retries.filter((r) => r.status === 200 && r.body.duplicate === false).length, 1, 'one winner');
+  eq((await submit(db, ticket)).status, 202, 'pending inside the window');
+  for (const jump of [LEASE_MS + 1, 24 * 60 * 60 * 1000]) {
+    db.state.clock += jump;
+    const later = await Promise.all(Array.from({ length: 6 }, () => submit(db, ticket)));
+    assert(
+      later.every((r) => r.status === 200 && r.body.unconfirmed === true && !r.body.record),
+      'reported as unconfirmed',
+    );
+  }
+  eq(db.state.creates, 0, 'no further create call');
 });
+
+// The crash window: claimed, written, completion lost, and the lookup cannot see the record
+// (read lag, a moderator removed it, or the write lands late).
+for (const hidden of ['lookup cannot see it', 'write lands after the window'] as const) {
+  Deno.test(`tickets: no second record when the ${hidden}`, async () => {
+    const db = database();
+    const ticket = await reserve(db);
+    db.state.faults = ['lose-response'];
+    await submit(db, ticket);
+    const [written] = db.tables.Location.splice(0);
+    db.state.clock += LEASE_MS + 1;
+    eq((await submit(db, ticket)).body.unconfirmed, true, 'unconfirmed');
+    db.tables.Location.push(written);
+    eq(db.state.creates, 1, 'still one create call');
+    eq(db.tables.Location.length, 1, 'one record');
+    eq((await submit(db, ticket)).body.record, { id: written.id }, 'found once visible');
+  });
+}
 
 Deno.test('tickets: a reused ticket with different content is refused', async () => {
   const db = database();

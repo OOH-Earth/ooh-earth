@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { adoptCapture, removeCapture } from '@/lib/offlineQueue';
+import { adoptCapture, removeCapture, resendAsNew } from '@/lib/offlineQueue';
 import { classifyQueueItem, getQueueIdentity } from '@/lib/queueIdentity';
 
 /**
@@ -22,11 +22,13 @@ export default function SavedDrafts({ open, onOpenChange, items, onSend, returnF
       kind,
       label: item.payload?.title || 'Saved report',
       note:
-        item.status === 'failed'
-          ? 'Needs attention: automatic retries have stopped.'
-          : item.ticket_id
-            ? 'Delivery not confirmed yet.'
-            : 'Waiting to send.',
+        item.failure === 'unconfirmed'
+          ? 'We could not confirm this arrived. Check your reports before sending it again.'
+          : item.status === 'failed'
+            ? 'Needs attention: automatic retries have stopped.'
+            : item.ticket_id
+              ? 'Delivery not confirmed yet.'
+              : 'Waiting to send.',
     };
   };
 
@@ -35,6 +37,13 @@ export default function SavedDrafts({ open, onOpenChange, items, onSend, returnF
       ? 'Discard this saved copy? A send was attempted, so the report may already have arrived.'
       : 'Discard this saved report? It has not been sent.';
     if (window.confirm(warning)) await removeCapture(item.id);
+  };
+
+  const sendAgain = async (item) => {
+    if (!window.confirm('Send again as a new report? If the first one arrived, there will be two.'))
+      return;
+    await resendAsNew(item.id);
+    onSend();
   };
 
   const send = async (item) => {
@@ -76,6 +85,15 @@ export default function SavedDrafts({ open, onOpenChange, items, onSend, returnF
                       className="min-h-11 border border-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ozone"
                     >
                       Send now
+                    </button>
+                  )}
+                  {draft.kind === 'own' && item.failure === 'unconfirmed' && (
+                    <button
+                      type="button"
+                      onClick={() => sendAgain(item)}
+                      className="min-h-11 border border-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ozone"
+                    >
+                      Send as new
                     </button>
                   )}
                   <button

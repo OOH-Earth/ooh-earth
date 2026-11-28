@@ -101,6 +101,34 @@ test('pending confirmation is kept and does not count as a failed attempt', asyn
   expect((await drafts(page))[0].retries).toBe(0);
 });
 
+test('an unconfirmed delivery is only resent as new when the person asks', async ({ page }) => {
+  const { calls } = await setup(page);
+  let unconfirmed = false;
+  await page.route('**/functions/submitOffline', async (route) => {
+    if (route.request().postDataJSON().action) return route.fallback();
+    if (!unconfirmed) return route.fulfill({ status: 503, json: { error: 'mocked' } });
+    return route.fulfill({ json: { ok: false, unconfirmed: true } });
+  });
+  await submitReport(page);
+  await expect(page.getByText(/Queued offline/i)).toBeVisible();
+  unconfirmed = true;
+  await page.getByRole('button', { name: /waiting to sync/i }).click();
+  await expect.poll(async () => (await drafts(page))[0]?.failure).toBe('unconfirmed');
+  const sends = () => calls.filter((c) => !c.action);
+  const before = sends().length;
+  await page.getByRole('button', { name: 'Drafts' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
+  await expect(dialog.getByText(/could not confirm this arrived/i)).toBeVisible();
+  page.once('dialog', (confirm) => confirm.dismiss());
+  await dialog.getByRole('button', { name: 'Send as new' }).click();
+  expect(sends()).toHaveLength(before);
+  unconfirmed = false;
+  await page.unroute('**/functions/submitOffline');
+  page.once('dialog', (confirm) => confirm.accept());
+  await dialog.getByRole('button', { name: 'Send as new' }).click();
+  await expect.poll(async () => (await drafts(page)).length).toBe(0);
+});
+
 test('a draft can be discarded, and another account sees none of its content', async ({ page }) => {
   await setup(page);
   await page.route('**/functions/submitOffline', (route) =>

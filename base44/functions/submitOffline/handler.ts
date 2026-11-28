@@ -172,6 +172,10 @@ export async function handleSubmitOffline(
           { status: 202, headers },
         );
       }
+      if (outcome.kind === 'unconfirmed') {
+        telemetry.finish('success', { operation: 'unconfirmed', entity: entityType });
+        return Response.json({ ok: false, unconfirmed: true }, { headers });
+      }
       if (outcome.kind === 'rejected') {
         telemetry.finish('rejected', { error_code: outcome.code });
         return jsonError('Submission rejected', outcome.status, headers, outcome.code);
