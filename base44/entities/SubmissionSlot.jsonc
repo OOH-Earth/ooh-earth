@@ -1,0 +1,19 @@
+{
+  "name": "SubmissionSlot",
+  "type": "object",
+  "description": "Fixed coordinator rows for submitOffline. Rows are created once by an admin and their ids configured in the SUBMISSION_SLOTS secret; the function never creates or deletes them. Every change is a single-id updateMany conditional on version.",
+  "properties": {
+    "version": { "type": "number" },
+    "entries": {
+      "type": "string",
+      "description": "JSON object: submission key -> claim or completion. Keys are hashes."
+    }
+  },
+  "required": ["version", "entries"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { adoptCapture, removeCapture, resendAsNew } from '@/lib/offlineQueue';
+import { adoptCapture, removeCapture, resendAsNew, tryAgain } from '@/lib/offlineQueue';
 import { classifyQueueItem, getQueueIdentity } from '@/lib/queueIdentity';
 
 /**
@@ -22,7 +22,7 @@ export default function SavedDrafts({
       return {
         kind,
         label: item.payload?.title || 'Saved report',
-        note: item.ticket_id
+        note: item.attempted_at
           ? 'A send was already attempted. Sign in as before to confirm it.'
           : 'Saved before this sign-in. It is sent only if you choose to.',
       };
@@ -32,18 +32,21 @@ export default function SavedDrafts({
       note:
         item.failure === 'unconfirmed'
           ? 'We could not confirm this arrived. Check your reports before sending it again.'
-          : item.status === 'failed'
-            ? 'Needs attention: automatic retries have stopped.'
-            : item.ticket_id
-              ? 'Delivery not confirmed yet.'
-              : 'Waiting to send.',
+          : item.failure === 'rejected'
+            ? 'The server refused this report. Nothing was saved there.'
+            : item.status === 'failed'
+              ? 'Needs attention: automatic retries have stopped.'
+              : item.attempted_at
+                ? 'Delivery not confirmed yet.'
+                : 'Waiting to send.',
     };
   };
 
   const discard = async (item) => {
-    const warning = item.ticket_id
-      ? 'Discard this saved copy? A send was attempted, so the report may already have arrived.'
-      : 'Discard this saved report? It has not been sent.';
+    const warning =
+      item.attempted_at && item.failure !== 'rejected'
+        ? 'Discard this saved copy? A send was attempted, so the report may already have arrived.'
+        : 'Discard this saved report? It has not been sent.';
     if (window.confirm(warning)) await removeCapture(item.id);
   };
 
@@ -51,6 +54,11 @@ export default function SavedDrafts({
     if (!window.confirm('Send again as a new report? If the first one arrived, there will be two.'))
       return;
     await resendAsNew(item.id);
+    onSend();
+  };
+
+  const again = async (item) => {
+    await tryAgain(item.id);
     onSend();
   };
 
@@ -96,7 +104,7 @@ export default function SavedDrafts({
                   {draft.note ? ` · ${draft.note}` : ''}
                 </p>
                 <div className="mt-2 flex gap-2">
-                  {draft.kind === 'adoptable' && !item.ticket_id && (
+                  {draft.kind === 'adoptable' && !item.attempted_at && (
                     <button
                       type="button"
                       onClick={() => send(item)}
@@ -112,6 +120,15 @@ export default function SavedDrafts({
                       className="min-h-11 border border-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ozone"
                     >
                       Send as new
+                    </button>
+                  )}
+                  {draft.kind === 'own' && item.failure === 'rejected' && (
+                    <button
+                      type="button"
+                      onClick={() => again(item)}
+                      className="min-h-11 border border-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ozone"
+                    >
+                      Try again
                     </button>
                   )}
                   <button

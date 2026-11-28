@@ -2,14 +2,12 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   listCaptures,
   removeCapture,
-  incrementRetries,
+  recordDeliveryFailure,
+  resolveQueueIdentity,
   retryCapture,
   deliverItem,
   isSendable,
-  isPermanentRejection,
   isSendingHere,
-  markFailed,
-  markWaiting,
 } from '@/lib/offlineQueue';
 import { classifyQueueItem } from '@/lib/queueIdentity';
 
@@ -42,6 +40,7 @@ export function useOfflineSync() {
     // render to happen before this function's first await point.
     setSyncing(true);
     try {
+      await resolveQueueIdentity();
       const items = await listCaptures();
       // Automatic retries only ever touch pending items -- a 'failed' item
       // stopped being retried automatically the moment it hit MAX_RETRIES;
@@ -58,21 +57,11 @@ export function useOfflineSync() {
         } catch (err) {
           console.warn('Offline sync failed for item', item.id, err?.message);
           try {
-            if (err?.pending) {
-              // Still being confirmed by the server: not a failed attempt.
-              await markWaiting(item.id);
-              continue;
-            }
-            if (err?.unconfirmed || isPermanentRejection(err)) {
-              await markFailed(item.id, err?.unconfirmed ? 'unconfirmed' : 'rejected');
-              changed = true;
-              continue;
-            }
             // A genuine IndexedDB write failure here (rare -- quota, a
             // storage-layer error) must not abort the rest of this loop:
             // one item's write failure has nothing to do with whether the
             // NEXT item's own remote submit will succeed.
-            await incrementRetries(item.id); // marks 'failed' at MAX_RETRIES, never deletes
+            await recordDeliveryFailure(item.id, err);
           } catch (dbErr) {
             console.warn('Failed to record retry for item', item.id, dbErr?.message);
           }
@@ -92,6 +81,7 @@ export function useOfflineSync() {
   const retryFailed = useCallback(async () => {
     setSyncing(true);
     try {
+      await resolveQueueIdentity();
       const items = await listCaptures();
       const failed = items.filter(
         (item) => item.status === 'failed' && (!item.version || classifyQueueItem(item) === 'own'),

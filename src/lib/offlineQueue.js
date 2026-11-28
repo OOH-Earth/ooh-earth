@@ -1,5 +1,12 @@
 import { base44 } from '@/api/base44Client';
-import { classifyQueueItem, ownerForNewItem } from '@/lib/queueIdentity';
+import {
+  canSendNow,
+  classifyQueueItem,
+  getQueueIdentity,
+  IdentityChangedError,
+  ownerForNewItem,
+  setQueueIdentity,
+} from '@/lib/queueIdentity';
 
 const DB_NAME = 'ooh_offline';
 const STORE = 'captures';
@@ -7,7 +14,7 @@ const MAX_RETRIES = 5;
 // A send that has not answered within this window is no longer assumed to be running in
 // another tab, so it may be reconciled. The server decides whether anything is created.
 const IN_FLIGHT_MS = 90 * 1000;
-// Items written by this version carry a server ticket. Older items do not.
+// Items written by this version record their author. Older items do not.
 const DRAFT_VERSION = 2;
 
 function openDB() {
@@ -68,23 +75,28 @@ export class DeliveryUnconfirmedError extends Error {
   }
 }
 
-// A refusal that sending again cannot change.
+const statusOf = (error) => error?.status ?? error?.response?.status;
+const codeOf = (error) => error?.data?.code ?? error?.response?.data?.code;
+
+// A refusal that sending the same thing again cannot change. Nothing was written.
 export function isPermanentRejection(error) {
-  const status = error?.status ?? error?.response?.status;
-  const code = error?.data?.code ?? error?.response?.data?.code;
-  if (status === 422 || status === 403) return true;
-  return status === 409 && code !== 'IDENTITY_MISMATCH';
+  const status = statusOf(error);
+  if ([400, 403, 413, 422].includes(status)) return true;
+  return status === 409 && codeOf(error) !== 'IDENTITY_MISMATCH';
 }
 
-async function invokeSubmit(body) {
-  const response = await base44.functions.invoke('submitOffline', body);
-  return response?.data ?? response;
-}
+// Refusals that wait for something to change (the signed-in account, a rate limit), and
+// answers that are still being confirmed. They do not use up automatic retries.
+const isWaiting = (error) =>
+  Boolean(error?.pending || error?.identityChanged) ||
+  [401, 429].includes(statusOf(error)) ||
+  codeOf(error) === 'IDENTITY_MISMATCH';
 
-async function submitRemote(payload, entityType, ticketId) {
+async function submitRemote(payload, entityType, expectedOwner) {
   const body = { entity_type: entityType, payload };
-  if (ticketId) body.ticket_id = ticketId;
-  const result = await invokeSubmit(body);
+  if (expectedOwner) body.expected_owner = expectedOwner;
+  const response = await base44.functions.invoke('submitOffline', body);
+  const result = response?.data ?? response;
   if (result?.pending) throw new DeliveryPendingError();
   if (result?.unconfirmed) throw new DeliveryUnconfirmedError();
   if (!result?.ok || !result.record) throw new Error('Submission unavailable');
@@ -113,35 +125,42 @@ async function patchItem(id, change) {
   });
 }
 
-// Sends one saved item. A ticket is reserved once and stored before the send; every tab and
-// every later attempt reuses it, and the server creates at most one record for it.
-export async function deliverItem(item) {
-  // Saved by an older version: it may already have been received, and the server's
-  // ticketless path is the one that looks for it.
+// Sends one saved item. The server creates at most one record for its operation id, so every
+// tab and every later attempt sends the same saved item. `live` is the person's own send from
+// an open form; anything sent later must still belong to whoever is signed in at that moment.
+export async function deliverItem(item, { live = false } = {}) {
+  // Saved by an older version: no recorded author to check.
   if (item.version !== DRAFT_VERSION) return submitRemote(item.payload, item.entityType);
-  let ticketId = item.ticket_id;
-  if (!ticketId) {
-    const reserved = await invokeSubmit({
-      action: 'reserve',
-      entity_type: item.entityType,
-      operation_id: item.operation_id,
-    });
-    if (!reserved?.ticket_id) throw new Error('Submission unavailable');
-    if (item.id === undefined) ticketId = reserved.ticket_id;
-    else {
-      const stored = await patchItem(item.id, (current) => {
-        current.ticket_id ??= reserved.ticket_id;
-      });
-      if (!stored) return null; // discarded or already sent by another tab
-      ticketId = stored.ticket_id;
-    }
-    item.ticket_id = ticketId;
-  }
-  if (item.id !== undefined)
-    await patchItem(item.id, (current) => {
+  if (!live && !canSendNow(item, item.owner)) throw new IdentityChangedError();
+  if (item.id !== undefined) {
+    const stored = await patchItem(item.id, (current) => {
       current.sending_since = Date.now();
+      current.attempted_at ??= current.sending_since;
     });
-  return submitRemote(item.payload, item.entityType, ticketId);
+    if (!stored) return null; // discarded or already sent by another tab
+  }
+  // The server refuses the send if the session is no longer this author's.
+  const identity = getQueueIdentity();
+  const expected = !live || identity.confirmed ? item.owner : null;
+  return submitRemote(item.payload, item.entityType, expected);
+}
+
+// Records why a send did not complete. The draft is always kept.
+export async function recordDeliveryFailure(id, error) {
+  if (isWaiting(error)) return markWaiting(id);
+  if (error?.unconfirmed) return markFailed(id, 'unconfirmed');
+  if (isPermanentRejection(error)) return markFailed(id, 'rejected');
+  return incrementRetries(id); // marks 'failed' at MAX_RETRIES, never deletes
+}
+
+// If the identity could not be established when the app loaded, try again before sending.
+export async function resolveQueueIdentity() {
+  if (getQueueIdentity().confirmed) return;
+  try {
+    setQueueIdentity((await base44.auth.me())?.id);
+  } catch (error) {
+    if ([401, 403].includes(statusOf(error))) setQueueIdentity(null);
+  }
 }
 
 // True if the item may be sent automatically right now.
@@ -215,7 +234,7 @@ export async function resendAsNew(id) {
     const operation = randomId();
     item.operation_id = operation;
     item.payload = { ...item.payload, client_operation_id: operation };
-    delete item.ticket_id;
+    delete item.attempted_at;
     delete item.sending_since;
     delete item.status;
     delete item.failure;
@@ -224,11 +243,21 @@ export async function resendAsNew(id) {
   notify();
 }
 
+// The person's decision to send a refused draft again, unchanged.
+export async function tryAgain(id) {
+  await patchItem(id, (item) => {
+    delete item.status;
+    delete item.failure;
+    item.retries = 0;
+  });
+  notify();
+}
+
 // Hands a never-attempted draft to whoever is using the app now, at their explicit request.
-// A draft with a ticket may already have been received under its author, so it is not moved.
+// An attempted draft may already have been received under its author, so it is not moved.
 export async function adoptCapture(id, owner) {
   await patchItem(id, (item) => {
-    if (!item.ticket_id) item.owner = owner;
+    if (!item.attempted_at) item.owner = owner;
   });
   notify();
 }
@@ -300,23 +329,38 @@ export async function retryCapture(id) {
   });
   if (!rec) return { status: 'missing' };
   try {
-    // Safe to resend even if an earlier attempt did arrive: the stored ticket (or, for
-    // older items, the operation id) leads the server to the original record.
+    // Safe to resend even if an earlier attempt did arrive: the operation id leads the
+    // server to the original record.
     await deliverItem(rec);
     await removeCapture(id);
     return { status: 'synced' };
   } catch (err) {
     console.warn('Manual retry failed for item', id, err?.message);
-    await markWaiting(id);
+    await recordDeliveryFailure(id, err);
     // Stays 'failed' -- still visible, still recoverable, no further
     // automatic action taken.
     return { status: 'failed' };
   }
 }
 
+// Submissions that could not be saved on the device keep their identity while the app is
+// open, so sending the same content again cannot become a second record.
+const unsaved = new Map();
+const fingerprint = (payload, entityType) =>
+  JSON.stringify([
+    entityType,
+    Object.keys(payload)
+      .filter((key) => key !== 'client_operation_id')
+      .sort()
+      .map((key) => [key, payload[key]]),
+  ]);
+
 // Saves the draft on the device before the first send, so a reload, a closed tab or a lost
 // response leaves something to reconcile with the same identity.
 async function submitDraft(payload, entityType) {
+  const content = fingerprint(payload, entityType);
+  if (!payload.client_operation_id && unsaved.has(content))
+    payload.client_operation_id = unsaved.get(content);
   const normalized = withOperationId(payload);
   const online = navigator.onLine;
   let item = null;
@@ -330,10 +374,12 @@ async function submitDraft(payload, entityType) {
     // Reported to the person only if the send does not succeed either.
     console.warn('Could not save a draft on this device:', error?.name);
   }
-  const notSaved = () =>
-    new Error(
+  const notSaved = () => {
+    unsaved.set(content, normalized.client_operation_id);
+    return new Error(
       'Not sent, and this device could not save a copy (storage unavailable or full). Keep this open and try again.',
     );
+  };
   if (!online) {
     if (!item) throw notSaved();
     return { status: 'queued' };
@@ -345,7 +391,8 @@ async function submitDraft(payload, entityType) {
     version: DRAFT_VERSION,
   };
   try {
-    const rec = await deliverItem(attempt);
+    const rec = await deliverItem(attempt, { live: true });
+    unsaved.delete(content);
     // A send that arrived is complete even if clearing the draft fails.
     activeSends.delete(normalized.client_operation_id);
     if (item) await removeCapture(item.id).catch(() => {});
@@ -353,8 +400,8 @@ async function submitDraft(payload, entityType) {
   } catch (err) {
     activeSends.delete(normalized.client_operation_id);
     if (isPermanentRejection(err)) {
-      // The form is still open with its contents: report it there instead of keeping a draft.
-      if (item) await removeCapture(item.id).catch(() => {});
+      // Reported on the open form, and kept in drafts until the person discards it.
+      if (item) await markFailed(item.id, 'rejected').catch(() => {});
       throw new Error('The server refused this submission. Check the details and try again.');
     }
     console.warn('Delivery not confirmed, keeping the draft:', err?.message);

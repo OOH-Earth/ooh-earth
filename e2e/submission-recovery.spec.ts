@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mockBase44, type MockDb } from './fixtures/mockBase44';
 
-// A draft and its ticket are saved on the device before the first send, so a reload, a lost
-// response or a second tab reconciles one submission and does not start another.
-// The backend here is a mock; the server guarantee is covered by the Deno ticket tests.
+// A draft is saved on the device before the first send, so a reload, a lost response or a
+// second tab reconciles one submission and does not start another.
+// The backend here is a mock; the server guarantee is covered by the Deno coordinator tests.
 
 async function setup(page: Page) {
   const db: MockDb = { user: null, locations: {}, locationPhotos: [] };
@@ -59,16 +59,16 @@ async function retry(page: Page) {
   await expect(dialog).toHaveCount(0);
 }
 
-test('success: one ticket, one send, no draft left behind', async ({ page }) => {
+test('success: one send, no draft left behind', async ({ page }) => {
   const { calls } = await setup(page);
   await submitReport(page);
   await expect(page.getByText(/Transmission received/i)).toBeVisible();
-  expect(calls.map((c) => c.action ?? 'send')).toEqual(['reserve', 'send']);
-  expect(calls[1].ticket_id).toBeTruthy();
+  expect(calls).toHaveLength(1);
+  expect(calls[0].expected_owner).toBe('anonymous');
   expect(await drafts(page)).toEqual([]);
 });
 
-test('reload during a hung send: the same ticket and id are reused', async ({ page }) => {
+test('reload during a hung send: the same submission id is reused', async ({ page }) => {
   const { calls } = await setup(page);
   let hang = true;
   await page.route('**/functions/submitOffline', async (route) => {
@@ -77,7 +77,7 @@ test('reload during a hung send: the same ticket and id are reused', async ({ pa
     return route.fallback();
   });
   await submitReport(page);
-  await expect.poll(async () => (await drafts(page))[0]?.ticket_id).toBeTruthy();
+  await expect.poll(async () => (await drafts(page))[0]?.attempted_at).toBeTruthy();
   const before = (await drafts(page))[0];
   hang = false;
   await page.reload();
@@ -98,10 +98,8 @@ test('reload during a hung send: the same ticket and id are reused', async ({ pa
   );
   await retry(page);
   await expect.poll(async () => (await drafts(page)).length).toBe(0);
-  expect(calls.filter((c) => c.action === 'reserve')).toHaveLength(1);
   const sends = calls.filter((c) => !c.action);
   expect(sends).toHaveLength(2);
-  expect(new Set(sends.map((c) => c.ticket_id)).size).toBe(1);
   expect(new Set(sends.map((c) => c.payload.client_operation_id)).size).toBe(1);
 });
 
@@ -192,6 +190,120 @@ test('unavailable storage and a failed send are reported, not hidden', async ({ 
   await expect(page.getByText(/could not save a copy/i)).toBeVisible();
 });
 
+test('without storage, sending the same report again keeps its identity', async ({ page }) => {
+  const { calls } = await setup(page);
+  await page.addInitScript(() => {
+    indexedDB.open = () => {
+      throw new DOMException('quota', 'QuotaExceededError');
+    };
+  });
+  await page.route('**/functions/submitOffline', (route) =>
+    route.fulfill({ status: 503, json: { error: 'mocked' } }),
+  );
+  await submitReport(page);
+  await expect(page.getByText(/could not save a copy/i)).toBeVisible();
+  await page.locator('button[type="submit"]').click();
+  await expect.poll(() => calls.length).toBe(2);
+  expect(calls[1].payload.client_operation_id).toBe(calls[0].payload.client_operation_id);
+});
+
+for (const status of [401, 429])
+  test(`a queued ${status} refusal waits without using up retries`, async ({ page }) => {
+    await setup(page);
+    await page.route('**/functions/submitOffline', (route) =>
+      route.fulfill({ status, json: { error: 'mocked' } }),
+    );
+    await submitReport(page);
+    await expect(page.getByText(/Queued offline/i)).toBeVisible();
+    await retry(page);
+    await expect.poll(async () => (await drafts(page))[0].sending_since).toBeUndefined();
+    expect((await drafts(page))[0]).toMatchObject({ retries: 0 });
+    expect((await drafts(page))[0].status).toBeUndefined();
+  });
+
+test('a refused report is kept, says why, and can be tried again', async ({ page }) => {
+  const { calls } = await setup(page);
+  await page.route('**/functions/submitOffline', (route) =>
+    route.fulfill({ status: 413, json: { error: 'mocked' } }),
+  );
+  await submitReport(page);
+  await expect(page.getByText(/server refused/i)).toBeVisible();
+  await expect.poll(async () => (await drafts(page))[0]?.failure).toBe('rejected');
+  await draftsTrigger(page).click();
+  const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
+  await expect(dialog.getByText(/server refused this report/i)).toBeVisible();
+  await page.unroute('**/functions/submitOffline');
+  await dialog.getByRole('button', { name: 'Try again' }).click();
+  await expect.poll(async () => (await drafts(page)).length).toBe(0);
+  expect(new Set(calls.map((c) => c.payload.client_operation_id)).size).toBe(1);
+});
+
+test('a manual retry that ends unconfirmed offers to send as new', async ({ page }) => {
+  await setup(page);
+  let unconfirmed = false;
+  await page.route('**/functions/submitOffline', (route) =>
+    unconfirmed
+      ? route.fulfill({ json: { ok: false, unconfirmed: true } })
+      : route.fulfill({ status: 503, json: { error: 'mocked' } }),
+  );
+  await submitReport(page);
+  await expect(page.getByText(/Queued offline/i)).toBeVisible();
+  // Automatic retries already used up, with no reason recorded.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const open = indexedDB.open('ooh_offline');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('captures', 'readwrite');
+          const store = tx.objectStore('captures');
+          const all = store.getAll();
+          all.onsuccess = () => store.put({ ...all.result[0], status: 'failed', retries: 5 });
+          tx.oncomplete = () => {
+            window.dispatchEvent(new Event('ooh-queue-changed'));
+            resolve();
+          };
+        };
+      }),
+  );
+  unconfirmed = true;
+  await page.getByRole('button', { name: /could not sync/i }).click();
+  const dialog = page.getByRole('dialog', { name: 'Saved drafts' });
+  if (isPhone(page)) await dialog.getByRole('button', { name: 'Retry now' }).click();
+  await expect.poll(async () => (await drafts(page))[0]?.failure).toBe('unconfirmed');
+  if (!isPhone(page)) await draftsTrigger(page).click();
+  await expect(dialog.getByRole('button', { name: 'Send as new' })).toBeVisible();
+});
+
+test('drafts are sent after a failed settings load once identity can be checked', async ({
+  page,
+}) => {
+  const { calls } = await setup(page);
+  let down = false;
+  await page.route('**/public-settings/**', (route) =>
+    down ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
+  );
+  let accept = false;
+  await page.route('**/functions/submitOffline', (route) =>
+    accept ? route.fallback() : route.fulfill({ status: 503, json: { error: 'mocked' } }),
+  );
+  await submitReport(page);
+  await expect(page.getByText(/Queued offline/i)).toBeVisible();
+  down = true;
+  accept = true;
+  await page.reload();
+  const before = calls.length;
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(() => window.dispatchEvent(new Event('online')));
+        return (await drafts(page)).length;
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(0);
+  expect(calls.length).toBeGreaterThan(before);
+});
+
 // Mocked plain member: no role beyond "user".
 const MEMBER = {
   id: 'member-1',
@@ -212,6 +324,7 @@ test('a plain member keeps their own draft, and it is not sent after sign-out', 
   await submitReport(page);
   await expect(page.getByText(/Queued offline/i)).toBeVisible();
   expect((await drafts(page))[0].owner).toBe(MEMBER.id);
+  expect(calls[0].expected_owner).toBe(MEMBER.id);
 
   db.user = null;
   await page.evaluate(() => localStorage.clear());

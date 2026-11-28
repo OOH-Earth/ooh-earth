@@ -54,6 +54,8 @@ export const AuthProvider = ({ children }) => {
         setIsLoadingPublicSettings(false);
       } catch (appError) {
         console.error('App state check failed:', appError);
+        // Who is using the app is not known yet; the draft queue asks again before sending.
+        setQueueIdentityUnresolved();
 
         // Handle app-level errors
         if (appError.status === 403 && appError.data?.extra_data?.reason) {
