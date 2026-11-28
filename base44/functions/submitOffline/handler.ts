@@ -26,6 +26,7 @@ const STRIPPED_FIELDS = new Set([
 type Dependencies = {
   createClientFromRequest: (req: Request) => any;
   now?: () => number;
+  sleep?: (ms: number) => Promise<unknown>;
   recordHealth?: (
     outcome: 'success' | 'failed',
     durationMs: number,
@@ -55,7 +56,7 @@ function isOperationId(value: unknown): value is string {
 
 export async function handleSubmitOffline(
   req: Request,
-  { createClientFromRequest, now = () => Date.now(), recordHealth }: Dependencies,
+  { createClientFromRequest, now = () => Date.now(), sleep, recordHealth }: Dependencies,
 ) {
   const telemetry = telemetryFor(req, { functionName: 'submitOffline' });
   telemetry.emit('received');
@@ -139,6 +140,7 @@ export async function handleSubmitOffline(
           lookup,
           create: (data) => entity.create(data),
           now,
+          sleep,
         },
         {
           ticketId: body.ticket_id,

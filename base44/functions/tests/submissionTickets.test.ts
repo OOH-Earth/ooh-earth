@@ -77,7 +77,7 @@ type Db = ReturnType<typeof database>;
 async function call(db: Db, body: unknown, userId: string | null = null) {
   const response = await handleSubmitOffline(
     new Request('https://example.test/f', { method: 'POST', body: JSON.stringify(body) }),
-    { createClientFromRequest: () => db.client(userId), now: () => db.state.clock },
+    { createClientFromRequest: () => db.client(userId), now: () => db.state.clock, sleep: tick },
   );
   return { status: response.status, body: await response.json() };
 }
@@ -294,4 +294,77 @@ Deno.test('legacy clients: concurrent sends can still duplicate (documented limi
   const body = { entity_type: 'Location', payload: payload() };
   await Promise.all([call(db, body), call(db, body), call(db, body)]);
   assert(db.tables.Location.length > 1, 'check-then-create is not atomic');
+});
+
+// Two or more tickets for ONE submission (a retried reservation, lost device storage).
+Deno.test(
+  'tickets: different tickets for one submission sent together create one record',
+  async () => {
+    for (let round = 0; round < 200; round++) {
+      const db = database();
+      const count = 2 + (round % 3);
+      const tickets: string[] = [];
+      for (let i = 0; i < count; i++) tickets.push(await reserve(db));
+      const results = await Promise.all(
+        tickets.flatMap((ticket) => [submit(db, ticket), submit(db, ticket)]),
+      );
+      assert(db.state.creates <= 1, `round ${round}: ${db.state.creates} creates`);
+      assert(
+        results.every((r) => r.status === 200 || (r.status === 202 && r.body.pending)),
+        `round ${round}: only done or pending`,
+      );
+      // Whoever was told to wait converges on the one record.
+      for (const ticket of tickets) await submit(db, ticket);
+      eq([db.state.creates, db.tables.Location.length], [1, 1], `round ${round}: converged`);
+      for (const ticket of tickets) {
+        const again = await submit(db, ticket);
+        eq(
+          [again.body.duplicate, again.body.record],
+          [true, { id: db.tables.Location[0].id }],
+          'every ticket returns the original',
+        );
+      }
+    }
+  },
+);
+
+Deno.test(
+  'tickets: another ticket whose attempt died blocks creation and ends unconfirmed',
+  async () => {
+    const db = database();
+    const dead = await reserve(db);
+    db.state.faults = ['timeout-before'];
+    await submit(db, dead);
+    const other = await reserve(db);
+    const waiting = await submit(db, other);
+    eq(
+      [waiting.status, waiting.body.pending],
+      [202, true],
+      'pending while the other may still write',
+    );
+    db.state.clock += LEASE_MS + 1;
+    const later = await submit(db, other);
+    eq([later.status, later.body.unconfirmed], [200, true], 'unconfirmed');
+    eq(db.state.creates, 0, 'nothing created');
+  },
+);
+
+Deno.test('tickets: a second ticket cannot attach different content to a submission', async () => {
+  const db = database();
+  const first = await reserve(db);
+  await submit(db, first);
+  const second = await reserve(db);
+  const changed = await submit(db, second, null, payload({ title: 'Different' }));
+  eq([changed.status, changed.body.code], [409, 'PAYLOAD_MISMATCH'], 'refused');
+  eq(db.state.creates, 1, 'one create');
+});
+
+Deno.test('tickets: another account cannot block a submission with its own ticket', async () => {
+  const db = database();
+  const theirs = await reserve(db, 'user-b');
+  db.state.faults = ['timeout-before'];
+  await submit(db, theirs, 'user-b');
+  const mine = await reserve(db, 'user-a');
+  const result = await submit(db, mine, 'user-a');
+  eq([result.status, result.body.duplicate], [200, false], 'created for its owner');
 });

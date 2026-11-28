@@ -1,4 +1,5 @@
-// At-most-one creation per submission ticket.
+// At-most-one creation per submission: per ticket by an atomic claim, and across several
+// tickets for the same submission by announcing the claim first and then reading the others.
 //
 // Base44 has no unique constraints or transactions. The one documented conditional write is
 // updateMany() whose query names a single record `id` as a plain value together with the
@@ -9,14 +10,23 @@
 // the platform then reads first and updates later.
 //
 // A ticket is created ("reserve") before the first send, so there is always an existing row to
-// claim. A ticket is claimed once and gets at most one create call, ever. Nothing takes a claim
-// over: when an attempt's outcome is unknown, later requests only look for its record, and if
-// there is none they say so. Creating again is left to an explicit new submission by the person,
-// so correctness does not depend on timing or on a lookup seeing a write.
+// claim. A ticket gets at most one create call, ever. A claim is given back only by the attempt
+// that holds it and only when it certainly created nothing. Nothing takes a claim over: when an
+// attempt's outcome is unknown, later requests only look for its record, and if there is none
+// they say so. Creating again is left to an explicit new submission by the person.
+//
+// A submission can have more than one ticket (a retried reservation, lost device storage), and
+// the platform cannot make tickets unique. So every claimant first writes its own claim and only
+// then reads the other tickets of the same submission and owner: of any two claimants at least
+// one sees the other, and nobody creates while another claim is standing. This depends on a read
+// reflecting writes that completed before it. Base44 does not document that guarantee.
 
 // How long an unanswered attempt is reported as still in progress (longer than the platform's
 // 5 minute function limit) before it is reported as unconfirmed.
 export const LEASE_MS = 6 * 60 * 1000;
+// When claims collide, the lowest ticket id waits this long for the others to step back.
+const YIELD_ATTEMPTS = 6;
+const YIELD_MS = 500;
 
 type Deps = {
   tickets: any; // service-role SubmissionTicket
@@ -24,6 +34,7 @@ type Deps = {
   create: (payload: Record<string, unknown>) => Promise<any>; // caller-scoped create
   now: () => number;
   token?: () => string;
+  sleep?: (ms: number) => Promise<unknown>;
 };
 
 export type Outcome =
@@ -123,26 +134,87 @@ export async function submitWithTicket(
     return { kind: 'unconfirmed' };
   }
 
-  // The same submission may already have been written by another route (an earlier ticket, or
-  // a client without tickets). Sequential cases only: two tickets for one submission sending at
-  // the same instant are prevented by the client, which stores one ticket per draft.
+  const complete = (recordId: string) =>
+    swap(
+      tickets,
+      { id: input.ticketId, claim_token: mine },
+      { state: 'completed', record_id: recordId },
+    );
+  // Only ever called before create, or after a definite refusal.
+  const release = () =>
+    swap(
+      tickets,
+      { id: input.ticketId, claim_token: mine },
+      { state: 'open', claim_token: '', payload_hash: '' },
+    );
+  const others = async (state: 'claimed' | 'completed') =>
+    (
+      (await tickets.filter(
+        {
+          operation_hash: ticket.operation_hash,
+          entity_type: input.entityType,
+          owner_id: input.ownerId,
+          state,
+        },
+        '-created_date',
+        50,
+      )) ?? []
+    ).filter((other: any) => other.id !== input.ticketId);
+  const written = async () =>
+    (await lookup.filter({ client_operation_id: input.operationId }, '-created_date', 1))?.[0];
+  const sleep = deps.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+
   try {
-    const existing = (
-      await lookup.filter({ client_operation_id: input.operationId }, '-created_date', 1)
-    )?.[0];
+    for (let attempt = 1; ; attempt++) {
+      // Claimed before completed: a ticket moving between the two reads is still seen.
+      const claimed = await others('claimed');
+      const [done] = await others('completed');
+      if (done) {
+        if (done.payload_hash && done.payload_hash !== hash) {
+          await release();
+          return { kind: 'rejected', status: 409, code: 'PAYLOAD_MISMATCH' };
+        }
+        await complete(done.record_id);
+        return { kind: 'duplicate', recordId: done.record_id };
+      }
+      if (!claimed.length) break;
+      if (claimed.some((other: any) => other.payload_hash && other.payload_hash !== hash)) {
+        await release();
+        return { kind: 'rejected', status: 409, code: 'PAYLOAD_MISMATCH' };
+      }
+      const abandoned = claimed.some(
+        (other: any) => now() - Number(other.claimed_at || 0) >= LEASE_MS,
+      );
+      if (abandoned) {
+        const found = await written();
+        if (found) {
+          await complete(found.id);
+          return { kind: 'duplicate', recordId: found.id };
+        }
+        await release();
+        return { kind: 'unconfirmed' };
+      }
+      // Exactly one side waits: the lowest id. The others step back at once.
+      if (attempt >= YIELD_ATTEMPTS || claimed.some((other: any) => other.id < input.ticketId)) {
+        await release();
+        return { kind: 'pending', retryAfterMs: 5000 };
+      }
+      await sleep(YIELD_MS);
+    }
+    // Written by a client without tickets.
+    const existing = await written();
     if (existing) {
       const owner = existing.created_by_id;
-      if (owner && owner !== 'anonymous' && owner !== input.ownerId)
+      if (owner && owner !== 'anonymous' && owner !== input.ownerId) {
+        await release();
         return { kind: 'rejected', status: 409, code: 'CONFLICT' };
-      await swap(
-        tickets,
-        { id: input.ticketId, claim_token: mine },
-        { state: 'completed', record_id: existing.id },
-      );
+      }
+      await complete(existing.id);
       return { kind: 'duplicate', recordId: existing.id };
     }
   } catch {
-    // Not written by this attempt, and nothing else will write with this claim.
+    // Nothing was created by this attempt, so the ticket can be used again.
+    await release().catch(() => false);
     return { kind: 'unknown' };
   }
 
@@ -153,11 +225,7 @@ export async function submitWithTicket(
     const status = statusOf(error);
     if (status === 400 || status === 422 || status === 403) {
       // Definitely not written: free the ticket.
-      await swap(
-        tickets,
-        { id: input.ticketId, claim_token: mine },
-        { state: 'open', claim_token: '', payload_hash: '' },
-      );
+      await release();
       return status === 403
         ? { kind: 'rejected', status: 403, code: 'FORBIDDEN' }
         : { kind: 'rejected', status: 422, code: 'VALIDATION' };
@@ -166,11 +234,7 @@ export async function submitWithTicket(
     return { kind: 'unknown' };
   }
   try {
-    await swap(
-      tickets,
-      { id: input.ticketId, claim_token: mine },
-      { state: 'completed', record_id: record.id },
-    );
+    await complete(record.id);
   } catch {
     // The record exists; reconciliation will complete the ticket on a later attempt.
   }
