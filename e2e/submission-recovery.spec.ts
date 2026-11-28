@@ -206,6 +206,38 @@ test('a draft saved by the previous app is moved, held, and sent only on request
   expect(calls).toHaveLength(1);
 });
 
+test('a half-finished move completes, and very old drafts get an id', async ({ page }) => {
+  const { calls } = await setup(page);
+  await page.goto('/report');
+  const base = { entityType: 'Location', created: Date.now(), retries: 0 };
+  const draft = (id: string) => ({
+    ...base,
+    operation_id: id,
+    payload: { client_operation_id: id, title: id, lat: 1, lng: 2 },
+  });
+  await legacy(page, draft('half-moved'));
+  await page.reload();
+  await expect(queue(page)).toBeVisible({ timeout: 45_000 });
+  // As if the page closed after copying but before removing the old row, with more behind it.
+  await legacy(page, draft('half-moved'));
+  await legacy(page, { ...base, payload: { title: 'oldest', lat: 3, lng: 4 } });
+  await page.reload();
+  await expect.poll(async () => (await legacy(page)).length, { timeout: 45_000 }).toBe(0);
+  const moved = await drafts(page);
+  expect(moved).toHaveLength(2);
+  const oldest = moved.find((d) => d.payload.title === 'oldest');
+  expect(oldest.operation_id).toBeTruthy();
+  expect(oldest.payload.client_operation_id).toBe(oldest.operation_id);
+  const dialog = await openDrafts(page);
+  page.on('dialog', (confirm) => confirm.accept());
+  const send = dialog.getByRole('button', { name: 'Send now' });
+  await send.first().click();
+  await expect(send).toHaveCount(1);
+  await send.click();
+  await expect.poll(async () => (await drafts(page)).length).toBe(0);
+  expect(calls.every((c) => c.payload.client_operation_id)).toBe(true);
+});
+
 test('held drafts are not left where a rolled-back app would send them', async ({ page }) => {
   await setup(page);
   await fail(page);

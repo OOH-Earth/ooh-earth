@@ -70,16 +70,44 @@ async function adoptLegacyStore() {
   const rows = await result(old.transaction(STORE, 'readonly').objectStore(STORE).getAll());
   if (!rows.length) return;
   const db = await openDB();
-  for (const { id, version: _version, ...row } of rows) {
-    const tx = db.transaction(STORE, 'readwrite');
-    // Already moved: the unique operation id refuses the second copy, which is fine.
-    tx.objectStore(STORE).add({ ...row, delivery_unknown: true }).onerror = (event) =>
-      event.preventDefault();
-    await finished(tx);
-    const done = old.transaction(STORE, 'readwrite');
-    done.objectStore(STORE).delete(id);
-    await finished(done);
+  let failure = null;
+  for (const row of rows) {
+    try {
+      await moveRow(old, db, row);
+    } catch (error) {
+      failure ??= error; // the row stays where it is; the others are still moved
+    }
   }
+  if (failure) throw failure;
+}
+
+async function moveRow(old, db, row) {
+  // The oldest drafts carry no operation id, which the server requires. It is written to the
+  // old row first, so an interrupted move cannot give one draft two ids.
+  const operation = row.operation_id || operationId(row.payload);
+  const prepared = {
+    ...row,
+    operation_id: operation,
+    payload: { ...row.payload, client_operation_id: row.payload?.client_operation_id || operation },
+  };
+  if (!row.operation_id || !row.payload?.client_operation_id) {
+    const keep = old.transaction(STORE, 'readwrite');
+    keep.objectStore(STORE).put(prepared);
+    await finished(keep);
+  }
+  const { id, version: _version, ...copy } = prepared;
+  const tx = db.transaction(STORE, 'readwrite');
+  tx.objectStore(STORE).add({ ...copy, delivery_unknown: true }).onerror = (event) => {
+    // Only "already moved" is harmless. Anything else must abort, or the delete below would
+    // remove the only copy.
+    if (event.target.error?.name !== 'ConstraintError') return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  await finished(tx);
+  const done = old.transaction(STORE, 'readwrite');
+  done.objectStore(STORE).delete(id);
+  await finished(done);
 }
 
 function notify() {
@@ -166,7 +194,8 @@ export async function deliverItem(item, { live = false } = {}) {
     try {
       stored = await patchItem(item.id, (current) => {
         if (!live && current.owner !== item.owner) refusal = new IdentityChangedError();
-        else if (!live && current.in_flight) refusal = new DeliveryBusyError();
+        else if (!live && (current.in_flight || current.status !== item.status))
+          refusal = new DeliveryBusyError();
         if (refusal) return;
         current.in_flight = true;
         current.sending_since = Date.now();
@@ -195,8 +224,9 @@ const unknown = (item) => {
 
 // Records why a send did not complete. The draft is always kept.
 export async function recordDeliveryFailure(id, error) {
-  if (error?.busy) return undefined;
-  if (error?.identityChanged) return markWaiting(id); // nothing was sent
+  // Nothing was sent and nothing was locked by this attempt: leave the draft as it is, since
+  // another tab may be sending it.
+  if (error?.busy || error?.identityChanged) return undefined;
   if (isPermanentRejection(error)) return markFailed(id, 'rejected');
   await patchItem(id, unknown);
   return incrementRetries(id); // marks 'failed' at MAX_RETRIES, never deletes
