@@ -150,7 +150,9 @@ test.describe('Re-check funnel instrumentation (Phase 7)', () => {
     await expect(page.getByRole('button', { name: /Retake/i })).toBeVisible({ timeout: 10_000 });
     await page.getByRole('button', { name: /Log field check/i }).click();
 
-    await expect(page.getByText('Queued offline')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible({
+      timeout: 10_000,
+    });
     await waitForEvent(events, 'recheck_queued_offline');
     expect(events.some((e) => e.event_name === 'recheck_submitted')).toBe(false);
   });

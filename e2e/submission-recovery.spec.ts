@@ -39,7 +39,7 @@ const drafts = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<any[]>((resolve) => {
-        const open = indexedDB.open('ooh_offline');
+        const open = indexedDB.open('ooh_drafts');
         open.onsuccess = () => {
           const all = open.result.transaction('captures').objectStore('captures').getAll();
           all.onsuccess = () => resolve(all.result);
@@ -48,11 +48,11 @@ const drafts = (page: Page) =>
   );
 
 // Rewrites every saved draft: `set` values replace fields, `drop` removes them.
-async function rewrite(page: Page, set: object, drop: string[] = []) {
+async function rewrite(page: Page, set: object, drop: string[] = [], notify = true) {
   await page.evaluate(
-    ([set, drop]) =>
+    ([set, drop, notify]) =>
       new Promise<void>((resolve) => {
-        const open = indexedDB.open('ooh_offline');
+        const open = indexedDB.open('ooh_drafts');
         open.onsuccess = () => {
           const tx = open.result.transaction('captures', 'readwrite');
           const store = tx.objectStore('captures');
@@ -65,12 +65,12 @@ async function rewrite(page: Page, set: object, drop: string[] = []) {
             }
           };
           tx.oncomplete = () => {
-            window.dispatchEvent(new Event('ooh-queue-changed'));
+            if (notify) window.dispatchEvent(new Event('ooh-queue-changed'));
             resolve();
           };
         };
       }),
-    [set, drop] as const,
+    [set, drop, notify] as const,
   );
 }
 
@@ -98,7 +98,7 @@ test('a failed send is kept and retried as before, with the same id', async ({ p
   const { calls } = await setup(page);
   await fail(page);
   await submitReport(page);
-  await expect(page.getByText(/Queued offline/i)).toBeVisible();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
   const dialog = await openDrafts(page);
   await expect(dialog.getByText(/delivery not confirmed/i)).toBeVisible();
   await page.unroute('**/functions/submitOffline');
@@ -142,7 +142,7 @@ test('a refused report says so, is kept, is not retried, and can be tried again'
   const { calls } = await setup(page);
   await fail(page, 413);
   await submitReport(page);
-  await expect(page.getByText(/nothing was saved there/i)).toBeVisible();
+  await expect(page.getByText(/server refused this submission/i)).toBeVisible();
   await expect.poll(async () => (await drafts(page))[0]?.failure).toBe('rejected');
   await online(page);
   const dialog = await openDrafts(page);
@@ -155,22 +155,109 @@ test('a refused report says so, is kept, is not retried, and can be tried again'
   expect(ids(calls).size).toBe(1);
 });
 
-test('a draft saved by an older version is held until the person sends it', async ({ page }) => {
+// The previous app's database, written the way the previous app wrote it.
+const legacy = (page: Page, add?: object) =>
+  page.evaluate(
+    (add) =>
+      new Promise<any[]>((resolve) => {
+        const open = indexedDB.open('ooh_offline', 3);
+        open.onupgradeneeded = () => {
+          const store = open.result.createObjectStore('captures', {
+            keyPath: 'id',
+            autoIncrement: true,
+          });
+          store.createIndex('operation_id', 'operation_id', { unique: true });
+        };
+        open.onsuccess = () => {
+          const tx = open.result.transaction('captures', 'readwrite');
+          if (add) tx.objectStore('captures').add(add);
+          const all = tx.objectStore('captures').getAll();
+          tx.oncomplete = () => resolve(all.result);
+        };
+      }),
+    add,
+  );
+
+test('a draft saved by the previous app is moved, held, and sent only on request', async ({
+  page,
+}) => {
   const { calls } = await setup(page);
-  await fail(page);
-  await submitReport(page);
-  await expect(page.getByText(/Queued offline/i)).toBeVisible();
-  await rewrite(page, {}, ['version', 'owner', 'attempted_at', 'in_flight', 'sending_since']);
-  await page.unroute('**/functions/submitOffline');
+  await page.goto('/report');
+  await legacy(page, {
+    operation_id: 'legacy-1',
+    entityType: 'Location',
+    created: Date.now(),
+    retries: 0,
+    payload: { client_operation_id: 'legacy-1', title: 'Private legacy title', lat: 1, lng: 2 },
+  });
   await page.reload();
+  await expect(queue(page)).toBeVisible({ timeout: 45_000 });
   await online(page);
   await page.waitForTimeout(1500);
-  expect(calls).toHaveLength(1);
+  expect(calls).toHaveLength(0);
+  expect(await legacy(page)).toHaveLength(0);
   const dialog = await openDrafts(page);
+  await expect(dialog.getByText('Saved report (no recorded author)')).toBeVisible();
+  await expect(dialog.getByText('Private legacy title')).toHaveCount(0);
   await expect(dialog.getByText(/may already have arrived/i)).toBeVisible();
   page.once('dialog', (confirm) => confirm.accept());
   await dialog.getByRole('button', { name: 'Send now' }).click();
   await expect.poll(async () => (await drafts(page)).length).toBe(0);
+  expect(calls).toHaveLength(1);
+});
+
+test('held drafts are not left where a rolled-back app would send them', async ({ page }) => {
+  await setup(page);
+  await fail(page);
+  await submitReport(page);
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  expect(await drafts(page)).toHaveLength(1);
+  expect(await legacy(page)).toHaveLength(0);
+});
+
+test('a stale view cannot send a draft that changed hands in another tab', async ({ page }) => {
+  const { calls } = await setup(page);
+  await fail(page);
+  await submitReport(page);
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await rewrite(page, { in_flight: true, sending_since: 0 });
+  const dialog = await openDrafts(page);
+  await expect(dialog.getByRole('button', { name: 'Send again' })).toBeVisible();
+  // Another tab takes the draft over; this view is not told.
+  await rewrite(page, { owner: 'someone-else' }, [], false);
+  page.once('dialog', (confirm) => confirm.accept());
+  await dialog.getByRole('button', { name: 'Send again' }).click();
+  await page.waitForTimeout(1500);
+  expect(calls).toHaveLength(1);
+  expect((await drafts(page))[0]).toMatchObject({ owner: 'someone-else', in_flight: true });
+});
+
+test('a refusal after an unconfirmed attempt does not say nothing arrived', async ({ page }) => {
+  await setup(page);
+  await fail(page);
+  await submitReport(page);
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await page.unroute('**/functions/submitOffline');
+  await fail(page, 413);
+  const dialog = await openDrafts(page);
+  await dialog.getByRole('button', { name: 'Retry now' }).click();
+  await expect(dialog.getByText(/an earlier one may have arrived/i)).toBeVisible();
+  let warning = '';
+  page.once('dialog', (confirm) => {
+    warning = confirm.message();
+    void confirm.dismiss();
+  });
+  await dialog.getByRole('button', { name: 'Discard' }).click();
+  expect(warning).toMatch(/may already have arrived/i);
+});
+
+test('storage that never answers does not stop a report being sent', async ({ page }) => {
+  const { calls } = await setup(page);
+  await page.addInitScript(() => {
+    indexedDB.open = () => ({}) as IDBOpenDBRequest;
+  });
+  await submitReport(page);
+  await expect.poll(() => calls.length, { timeout: 20_000 }).toBe(1);
 });
 
 // Mocked plain member: no role beyond "user".
@@ -187,7 +274,7 @@ test('a member draft is not sent or shown after sign-out', async ({ page }) => {
   await fail(page);
   await page.goto('/map?access_token=mock-member-token');
   await submitReport(page);
-  await expect(page.getByText(/Queued offline/i)).toBeVisible();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
   expect((await drafts(page))[0].owner).toBe(MEMBER.id);
   db.user = null;
   await page.evaluate(() => localStorage.clear());
@@ -195,7 +282,7 @@ test('a member draft is not sent or shown after sign-out', async ({ page }) => {
   const before = calls.length;
   await online(page);
   const dialog = await openDrafts(page);
-  await expect(dialog.getByText('Saved by another account')).toBeVisible();
+  await expect(dialog.getByText('Saved under an account')).toBeVisible();
   await expect(dialog.getByText(/Test Ave/)).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Retry now' }).click();
   await page.waitForTimeout(1000);
@@ -208,7 +295,7 @@ test('a session that ended without a reload is noticed before sending', async ({
   await fail(page);
   await page.goto('/map?access_token=mock-member-token');
   await submitReport(page);
-  await expect(page.getByText(/Queued offline/i)).toBeVisible();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
   db.user = null; // the server no longer recognises the session
   const before = calls.length;
   await online(page);
@@ -245,7 +332,7 @@ test('drafts are sent after a failed settings load once identity can be checked'
     accept ? route.fallback() : route.fulfill({ status: 503, json: { error: 'mocked' } }),
   );
   await submitReport(page);
-  await expect(page.getByText(/Queued offline/i)).toBeVisible();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
   down = true;
   accept = true;
   await page.reload();
@@ -294,13 +381,13 @@ for (const [width, height] of [
     await setup(page);
     await fail(page);
     await submitReport(page);
-    await expect(page.getByText(/Queued offline/i)).toBeVisible();
+    await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
     await expect(queue(page)).toBeVisible();
     // One pending and one failed draft: the widest state.
     await page.evaluate(
       () =>
         new Promise<void>((resolve) => {
-          const open = indexedDB.open('ooh_offline');
+          const open = indexedDB.open('ooh_drafts');
           open.onsuccess = () => {
             const tx = open.result.transaction('captures', 'readwrite');
             const store = tx.objectStore('captures');

@@ -1,5 +1,7 @@
 import { base44 } from '@/api/base44Client';
+import { appParams } from '@/lib/app-params';
 import {
+  ANONYMOUS,
   canSendNow,
   classifyQueueItem,
   IdentityChangedError,
@@ -8,8 +10,13 @@ import {
   setQueueIdentityUnresolved,
 } from '@/lib/queueIdentity';
 
-const DB_NAME = 'ooh_offline';
+// A database of its own: the previous app does not read it, so if the app is rolled back it
+// cannot send drafts that are being held. They reappear when this version returns.
+const DB_NAME = 'ooh_drafts';
+const LEGACY_DB = 'ooh_offline';
 const STORE = 'captures';
+// Storage that does not answer must not stop a report from being sent.
+const STORAGE_TIMEOUT_MS = 4000;
 const MAX_RETRIES = 5;
 // A send still marked as running after this long was cut off (page closed, crash).
 const IN_FLIGHT_MS = 90 * 1000;
@@ -17,9 +24,13 @@ const IN_FLIGHT_MS = 90 * 1000;
 // when the person says so.
 const DRAFT_VERSION = 2;
 
-function openDB() {
+function openDB(name = DB_NAME) {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 3);
+    const timer = setTimeout(
+      () => reject(new Error('Device storage did not respond.')),
+      STORAGE_TIMEOUT_MS,
+    );
+    const req = indexedDB.open(name, 3);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) {
@@ -29,9 +40,46 @@ function openDB() {
       if (!store.indexNames.contains('operation_id'))
         store.createIndex('operation_id', 'operation_id', { unique: true });
     };
+    req.onsuccess = () => {
+      clearTimeout(timer);
+      resolve(req.result);
+    };
+    req.onerror = () => {
+      clearTimeout(timer);
+      reject(req.error);
+    };
+  });
+}
+
+const finished = (tx) =>
+  new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+const result = (req) =>
+  new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
+
+// Moves drafts written by the previous app (or a tab still running it) into this version's
+// database. A moved draft has no recorded author, so it is held until the person sends it.
+async function adoptLegacyStore() {
+  const old = await openDB(LEGACY_DB);
+  const rows = await result(old.transaction(STORE, 'readonly').objectStore(STORE).getAll());
+  if (!rows.length) return;
+  const db = await openDB();
+  for (const { id, version: _version, ...row } of rows) {
+    const tx = db.transaction(STORE, 'readwrite');
+    // Already moved: the unique operation id refuses the second copy, which is fine.
+    tx.objectStore(STORE).add({ ...row, delivery_unknown: true }).onerror = (event) =>
+      event.preventDefault();
+    await finished(tx);
+    const done = old.transaction(STORE, 'readwrite');
+    done.objectStore(STORE).delete(id);
+    await finished(done);
+  }
 }
 
 function notify() {
@@ -107,21 +155,30 @@ async function patchItem(id, change) {
 }
 
 // Sends one saved item. `live` is the person's own send from an open form; anything sent later
-// must still belong to whoever is signed in at that moment. The draft is marked as being sent
-// in the same transaction that checks it is not, so two tabs do not send it together.
+// must still belong to whoever is signed in at that moment. Author and "being sent" are checked
+// on the stored draft, in the same transaction that marks it, so a stale tab cannot send a
+// draft that has since changed hands, and two tabs do not send it together.
 export async function deliverItem(item, { live = false } = {}) {
   if (!live && !canSendNow(item, item.owner)) throw new IdentityChangedError();
   if (item.id !== undefined) {
-    let busy = false;
-    const stored = await patchItem(item.id, (current) => {
-      busy = !live && Boolean(current.in_flight);
-      if (busy) return;
-      current.in_flight = true;
-      current.sending_since = Date.now();
-      current.attempted_at ??= current.sending_since;
-    });
+    let refusal = null;
+    let stored = null;
+    try {
+      stored = await patchItem(item.id, (current) => {
+        if (!live && current.owner !== item.owner) refusal = new IdentityChangedError();
+        else if (!live && current.in_flight) refusal = new DeliveryBusyError();
+        if (refusal) return;
+        current.in_flight = true;
+        current.sending_since = Date.now();
+        current.attempted_at ??= current.sending_since;
+      });
+    } catch (error) {
+      // The person is waiting on an open form: send even if the draft cannot be marked.
+      if (!live) throw error;
+      return submitRemote(item.payload, item.entityType);
+    }
     if (!stored) return null; // discarded or already sent by another tab
-    if (busy) throw new DeliveryBusyError();
+    if (refusal) throw refusal;
   }
   return submitRemote(item.payload, item.entityType);
 }
@@ -131,11 +188,17 @@ const release = (item) => {
   delete item.sending_since;
 };
 
+// Remembered from then on: some attempt may have arrived.
+const unknown = (item) => {
+  item.delivery_unknown = true;
+};
+
 // Records why a send did not complete. The draft is always kept.
 export async function recordDeliveryFailure(id, error) {
   if (error?.busy) return undefined;
   if (error?.identityChanged) return markWaiting(id); // nothing was sent
   if (isPermanentRejection(error)) return markFailed(id, 'rejected');
+  await patchItem(id, unknown);
   return incrementRetries(id); // marks 'failed' at MAX_RETRIES, never deletes
 }
 
@@ -180,7 +243,8 @@ export async function enqueueCapture(payload, entityType = 'Location', extra = {
         created: Date.now(),
         retries: 0,
         version: DRAFT_VERSION,
-        owner: ownerForNewItem(),
+        // Without a session token the author is certainly anonymous, whatever was seen before.
+        owner: appParams.token ? ownerForNewItem() : ANONYMOUS,
         ...extra,
       });
       req.onsuccess = () => resolve();
@@ -196,6 +260,9 @@ export async function enqueueCapture(payload, entityType = 'Location', extra = {
 }
 
 export async function listCaptures() {
+  await adoptLegacyStore().catch((error) =>
+    console.warn('Could not read earlier drafts:', error?.name),
+  );
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readonly');
@@ -217,27 +284,39 @@ export async function removeCapture(id) {
 }
 
 const reopen = (item) => {
+  if (item.in_flight) item.delivery_unknown = true;
   release(item);
   delete item.status;
   delete item.failure;
   item.retries = 0;
 };
 
-// The person's decision to send a refused or interrupted draft again, with the same identity.
-export async function sendAgain(id) {
-  await patchItem(id, reopen);
+// Applies the person's choice only if the draft is still the one they were looking at: same
+// author, and not being sent right now by another tab. Returns whether it applied.
+/** @param {(item: object) => void} [change] */
+async function reopenIfUnchanged(seen, change = (_item) => {}) {
+  let applied = false;
+  await patchItem(seen.id, (item) => {
+    if (item.owner !== seen.owner || (item.in_flight && !isInterrupted(item))) return;
+    reopen(item);
+    change(item);
+    applied = true;
+  });
   notify();
+  return applied;
 }
+
+// The person's decision to send a refused or interrupted draft again, with the same identity.
+export const sendAgain = (seen) => reopenIfUnchanged(seen);
 
 // Hands a draft with no signed-in author (anonymous, or saved by an older version) to whoever
 // is using the app now, at their explicit request.
-export async function adoptCapture(id, owner) {
-  await patchItem(id, (item) => {
-    reopen(item);
+export async function adoptCapture(seen, owner) {
+  if (!owner || (seen.owner && seen.owner !== ANONYMOUS)) return false;
+  return reopenIfUnchanged(seen, (item) => {
     item.owner = owner;
     item.version = DRAFT_VERSION;
   });
-  notify();
 }
 
 export async function markFailed(id, reason) {
@@ -381,13 +460,12 @@ async function submitDraft(payload, entityType) {
     if (isPermanentRejection(err)) {
       // Reported on the open form, and kept in drafts until the person discards it.
       if (item) await markFailed(item.id, 'rejected').catch(() => {});
-      throw new Error(
-        'The server refused this submission, so nothing was saved there. Check the details and try again.',
-      );
+      throw new Error('The server refused this submission. Check the details and try again.');
     }
     console.warn('Delivery not confirmed, keeping the draft:', err?.message);
     if (!item) throw notSaved();
-    await markWaiting(item.id);
+    await patchItem(item.id, unknown).catch(() => {});
+    await markWaiting(item.id).catch(() => {});
     return { status: 'queued' };
   }
 }

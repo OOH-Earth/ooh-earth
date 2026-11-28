@@ -25,7 +25,7 @@ export default function OfflineSyncBadge() {
           type="button"
           onClick={openDrafts}
           aria-haspopup="dialog"
-          aria-label={`${pendingCount} report${pendingCount === 1 ? '' : 's'} waiting to sync. Open saved drafts.`}
+          aria-label={`${pendingCount} queued: ${pendingCount} report${pendingCount === 1 ? '' : 's'} waiting to sync. Open saved drafts.`}
           className="flex min-h-11 items-center gap-1.5 border border-flare/60 px-2.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-flare transition-colors hover:bg-flare hover:text-void"
         >
           {syncing ? (
@@ -43,7 +43,7 @@ export default function OfflineSyncBadge() {
           type="button"
           onClick={openDrafts}
           aria-haspopup="dialog"
-          aria-label={`${failedCount} report${failedCount === 1 ? '' : 's'} could not sync automatically. Your evidence is saved. Open saved drafts.`}
+          aria-label={`${failedCount} needs attention: ${failedCount} report${failedCount === 1 ? '' : 's'} could not sync automatically. Your evidence is saved. Open saved drafts.`}
           className="flex min-h-11 items-center gap-1.5 border border-red-500/60 px-2.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-red-400 transition-colors hover:bg-red-500 hover:text-void"
         >
           <AlertTriangle className="h-3.5 w-3.5" />

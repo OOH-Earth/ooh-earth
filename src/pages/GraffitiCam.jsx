@@ -229,11 +229,11 @@ export default function GraffitiCam() {
               <CheckCircle2 className="h-7 w-7 text-ozone" />
             )}
             <h2 className="mt-4 font-display text-2xl font-bold text-silver">
-              {done.queued ? 'Queued offline' : 'Captured'}
+              {done.queued ? 'Saved on this device' : 'Captured'}
             </h2>
             <p className="mt-2 font-mono text-[11px] leading-relaxed text-darkgray">
               {done.queued
-                ? `Offline — saved on this device, transmits when you reconnect. Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
+                ? `Saved on this device and not confirmed as received. Check Saved drafts for its status. Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
                 : `Graffiti documented at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. Renders on the map and graffiti portal pending verification.`}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">

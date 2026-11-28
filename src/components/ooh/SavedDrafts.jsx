@@ -6,7 +6,7 @@ import {
   sendAgain,
   verifyQueueIdentity,
 } from '@/lib/offlineQueue';
-import { classifyQueueItem, getQueueIdentity } from '@/lib/queueIdentity';
+import { ANONYMOUS, classifyQueueItem, getQueueIdentity } from '@/lib/queueIdentity';
 
 /**
  * Reports saved on this device that have not been confirmed as received. Another account's
@@ -21,15 +21,20 @@ export default function SavedDrafts({
   syncing,
   returnFocusRef,
 }) {
-  // Whether an earlier attempt may have reached the server. Older drafts were saved after a
-  // failed send, so they count.
-  const mayHaveArrived = (item) =>
-    item.failure !== 'rejected' && Boolean(item.attempted_at || !item.version);
+  // Whether an earlier attempt may have reached the server.
+  const mayHaveArrived = (item) => Boolean(item.delivery_unknown || isInterrupted(item));
 
   const describe = (item) => {
     const kind = classifyQueueItem(item);
-    const label = item.payload?.title || 'Saved report';
-    if (kind === 'foreign') return { kind, label: 'Saved by another account', note: '' };
+    const title = item.payload?.title || 'Saved report';
+    // A title is shown only to its confirmed author, or when it was written anonymously.
+    const label =
+      kind === 'own' || item.owner === ANONYMOUS
+        ? title
+        : item.owner
+          ? 'Saved under an account'
+          : 'Saved report (no recorded author)';
+    if (kind === 'foreign') return { kind, label, note: 'Sign in to that account to send it.' };
     if (kind === 'unresolved')
       return { kind, label, note: 'Waiting to check who is signed in before sending.' };
     if (kind === 'adoptable')
@@ -53,36 +58,39 @@ export default function SavedDrafts({
         kind,
         label,
         action: 'Try again',
-        note: 'The server refused this report. Nothing was saved there.',
+        note: mayHaveArrived(item)
+          ? 'The server refused the last attempt. An earlier one may have arrived.'
+          : 'The server refused this report.',
       };
     let note = 'Waiting to send.';
     if (item.status === 'failed')
       note =
         'Delivery not confirmed and automatic retries have stopped. Sending again could create a second copy.';
     else if (item.in_flight) note = 'Sending now.';
-    else if (item.attempted_at) note = 'Delivery not confirmed. It will be sent again.';
+    else if (mayHaveArrived(item)) note = 'Delivery not confirmed. It will be sent again.';
     return { kind, label, note };
   };
 
   const discard = async (item) => {
     const warning = mayHaveArrived(item)
-      ? 'Discard this saved copy? A send was attempted, so the report may already have arrived.'
-      : 'Discard this saved report? The server does not have it.';
+      ? 'Discard this saved copy? An attempt may already have arrived.'
+      : 'Discard this saved report? It has not been confirmed as received.';
     if (window.confirm(warning)) await removeCapture(item.id);
   };
 
   const act = async (item, draft) => {
     if (
-      draft.action !== 'Try again' &&
       mayHaveArrived(item) &&
       !window.confirm('Send this report? If an earlier attempt arrived, there will be two.')
     )
       return;
+    let applied;
     if (draft.kind === 'adoptable') {
       await verifyQueueIdentity();
-      await adoptCapture(item.id, getQueueIdentity().id);
-    } else await sendAgain(item.id);
-    onSend();
+      const now = getQueueIdentity();
+      applied = now.confirmed && (await adoptCapture(item, now.id));
+    } else applied = await sendAgain(item);
+    if (applied) onSend();
   };
 
   return (
