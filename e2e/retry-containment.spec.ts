@@ -54,6 +54,27 @@ const rows = (page: Page) =>
       }),
   );
 
+// Edits the saved draft the way an earlier version, or a crash, would have left it.
+const patchDraft = (page: Page, drop: string[], set: object = {}) =>
+  page.evaluate(
+    ([drop, set]) =>
+      new Promise<void>((resolve) => {
+        const open = indexedDB.open('ooh_drafts');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('captures', 'readwrite');
+          const store = tx.objectStore('captures');
+          const all = store.getAll();
+          all.onsuccess = () => {
+            const row = { ...all.result[0], ...(set as object) };
+            for (const key of drop as string[]) delete row[key];
+            store.put(row);
+          };
+          tx.oncomplete = () => resolve();
+        };
+      }),
+    [drop, set] as const,
+  );
+
 const queue = (page: Page) => page.locator('[data-queue]');
 async function openDrafts(page: Page) {
   await queue(page).getByRole('button').first().click();
@@ -211,6 +232,88 @@ test('drafts the previous release would have retried are held', async ({ page })
   await everyAutomaticTrigger(page);
   expect(calls).toHaveLength(0);
   expect(await rows(page)).toHaveLength(3);
+});
+
+test('resending an interrupted draft never forgets that it may have arrived', async ({ page }) => {
+  const { calls, created } = await setup(page);
+  await loseReplyAfterCreate(page, created);
+  await submitAndLose(page);
+  await patchDraft(page, ['delivery_unknown', 'status'], { in_flight: true, sending_since: 0 });
+  await page.unroute('**/functions/submitOffline');
+  await page.route('**/functions/submitOffline', (route) =>
+    route.fulfill({ status: 400, json: { error: 'mocked' } }),
+  );
+  await page.reload();
+  const dialog = await openDrafts(page);
+  page.once('dialog', (confirm) => confirm.accept());
+  await dialog.getByRole('button', { name: 'Send again' }).click();
+  await expect(dialog.getByText(/an earlier one may have arrived/i)).toBeVisible();
+  let asked = '';
+  page.once('dialog', (confirm) => {
+    asked = confirm.message();
+    void confirm.dismiss();
+  });
+  await dialog.getByRole('button', { name: 'Try again' }).click();
+  await page.waitForTimeout(500);
+  expect(asked).toMatch(/there will be two reports/i);
+  expect(calls).toHaveLength(2);
+});
+
+test('held drafts can be acted on once identity can be checked again', async ({ page }) => {
+  const { calls, created } = await setup(page);
+  await loseReplyAfterCreate(page, created);
+  await submitAndLose(page);
+  let down = true;
+  await page.route('**/public-settings/**', (route) =>
+    down ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
+  );
+  await page.reload();
+  await expect(queue(page)).toBeVisible({ timeout: 30_000 });
+  down = false;
+  const dialog = await openDrafts(page);
+  await expect(dialog.getByRole('button', { name: 'Send again' })).toBeVisible();
+  expect(calls).toHaveLength(1);
+});
+
+test('an unsaved unconfirmed attempt is still asked about after going offline', async ({
+  page,
+  context,
+}) => {
+  const { calls, created } = await setup(page);
+  await page.addInitScript(() => {
+    indexedDB.open = () => {
+      throw new DOMException('quota', 'QuotaExceededError');
+    };
+  });
+  await loseReplyAfterCreate(page, created);
+  const submit = await fillReport(page);
+  await submit.click();
+  await expect(page.getByText(/delivery not confirmed, and this device/i)).toBeVisible();
+  const questions: string[] = [];
+  page.on('dialog', (confirm) => {
+    questions.push(confirm.message());
+    void (questions.length === 1 ? confirm.accept() : confirm.dismiss());
+  });
+  await context.setOffline(true);
+  await submit.click();
+  await expect(page.getByText(/not sent, and this device/i)).toBeVisible();
+  await context.setOffline(false);
+  await submit.click();
+  await expect(page.getByText(/not sent again/i)).toBeVisible();
+  expect(questions).toHaveLength(2);
+  expect(calls).toHaveLength(1);
+});
+
+test('unmarked drafts from the previous release are stored so it cannot resend them', async ({
+  page,
+}) => {
+  const { calls, created } = await setup(page);
+  await loseReplyAfterCreate(page, created);
+  await submitAndLose(page);
+  await patchDraft(page, ['status']);
+  await page.reload();
+  await expect.poll(async () => (await rows(page))[0]?.status).toBe('failed');
+  expect(calls).toHaveLength(1);
 });
 
 test('details can be copied or read, and the draft discarded', async ({ page, context }) => {

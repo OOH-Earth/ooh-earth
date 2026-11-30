@@ -227,6 +227,9 @@ export async function deliverItem(item, { live = false, confirmed = false, adopt
         else if (!live && (confirmed ? changed : !isUnsent(current)))
           refusal = new DeliveryBusyError();
         if (refusal) return;
+        // Remembered before anything is overwritten: an earlier attempt may have arrived,
+        // whatever this one ends in.
+        if (mayHaveArrived(current)) current.delivery_unknown = true;
         if (adopt) {
           current.owner = adopt;
           current.version = DRAFT_VERSION;
@@ -240,7 +243,7 @@ export async function deliverItem(item, { live = false, confirmed = false, adopt
       });
     } catch (error) {
       // The person is waiting on an open form: send even if the draft cannot be marked.
-      if (!live) throw error;
+      if (!live) throw Object.assign(new Error(error?.message), { notSent: true });
       return submitRemote(item.payload, item.entityType);
     }
     if (!stored) return null; // discarded or already sent by another tab
@@ -271,13 +274,15 @@ export async function markUnconfirmed(id) {
 export async function recordDeliveryFailure(id, error) {
   // Nothing was sent and nothing was locked by this attempt: leave the draft as it is, since
   // another tab may be sending it.
-  if (error?.busy || error?.identityChanged || error?.offline) return undefined;
+  if (error?.busy || error?.identityChanged || error?.offline || error?.notSent) return undefined;
   if (isPermanentRejection(error)) return markFailed(id, 'rejected');
   return markUnconfirmed(id);
 }
 
 // Asks who is signed in right now, before saved drafts are sent.
 export async function verifyQueueIdentity() {
+  // Without a connection there is nothing to ask; what is already known stands.
+  if (!navigator.onLine) return;
   try {
     setQueueIdentity((await base44.auth.me())?.id);
   } catch (error) {
@@ -332,9 +337,29 @@ export async function enqueueCapture(payload, entityType = 'Location', extra = {
   notify();
 }
 
+// A draft whose outcome is unknown is stored as 'failed', so the previous app (a tab still
+// running it, or a rollback) does not resend it by itself.
+async function holdUnconfirmed() {
+  const db = await openDB();
+  const tx = db.transaction(STORE, 'readwrite');
+  const request = tx.objectStore(STORE).openCursor();
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (!cursor) return;
+    const item = cursor.value;
+    if (!item.in_flight && item.status !== 'failed' && mayHaveArrived(item))
+      cursor.update({ ...item, status: 'failed', delivery_unknown: true });
+    cursor.continue();
+  };
+  await finished(tx);
+}
+
 export async function listCaptures() {
   await adoptLegacyStore().catch((error) =>
     console.warn('Could not read earlier drafts:', error?.name),
+  );
+  await holdUnconfirmed().catch((error) =>
+    console.warn('Could not update saved drafts:', error?.name),
   );
   const db = await openDB();
   return new Promise((resolve, reject) => {
@@ -359,6 +384,7 @@ export async function removeCapture(id) {
 // The person's decision to send one saved draft, confirmed on screen where it may duplicate.
 // `seen` is the draft as they saw it. Resolves to what happened.
 export async function sendNow(seen) {
+  if (!navigator.onLine) return 'offline';
   await verifyQueueIdentity();
   const identity = getQueueIdentity();
   const kind = classifyQueueItem(seen, identity);
@@ -388,8 +414,9 @@ export async function markFailed(id, reason) {
   notify();
 }
 
-// Submissions that could not be saved on the device keep their identity while the app is
-// open, so sending the same content again cannot become a second record.
+// Submissions that could not be saved on the device are remembered while the app is open: the
+// same content keeps its id, and sending after an unconfirmed attempt asks first. The server
+// does not use the id to prevent a second record.
 const unsaved = new Map();
 const fingerprint = (payload, entityType) =>
   JSON.stringify([
@@ -405,16 +432,15 @@ const fingerprint = (payload, entityType) =>
 async function submitDraft(payload, entityType) {
   const content = fingerprint(payload, entityType);
   const earlier = unsaved.get(content);
-  if (earlier && !payload.client_operation_id) {
-    if (
-      earlier.attempted &&
-      !window.confirm(
-        'We could not confirm your last attempt. If it arrived, sending again creates a second report. Send again?',
-      )
+  // Also asked when the form was edited: the earlier attempt may still have arrived.
+  if (
+    [...unsaved.values()].some((other) => other.attempted && other.entityType === entityType) &&
+    !window.confirm(
+      'We could not confirm your last attempt. If it arrived, sending again creates a second report. Send again?',
     )
-      throw new Error('Not sent again. Delivery of your earlier attempt is not confirmed.');
-    payload.client_operation_id = earlier.id;
-  }
+  )
+    throw new Error('Not sent again. Delivery of your earlier attempt is not confirmed.');
+  if (earlier && !payload.client_operation_id) payload.client_operation_id = earlier.id;
   const normalized = withOperationId(payload);
   const online = navigator.onLine;
   let item = null;
@@ -433,7 +459,12 @@ async function submitDraft(payload, entityType) {
     console.warn('Could not save a draft on this device:', error?.name);
   }
   const notSaved = (attempted) => {
-    unsaved.set(content, { id: normalized.client_operation_id, attempted });
+    unsaved.set(content, {
+      id: normalized.client_operation_id,
+      entityType,
+      // Never downgraded: a later offline try does not undo an earlier unconfirmed one.
+      attempted: attempted || Boolean(unsaved.get(content)?.attempted),
+    });
     return new Error(
       attempted
         ? 'Delivery not confirmed, and this device could not save a copy. Keep this open. Sending again may create a second report.'
@@ -452,7 +483,7 @@ async function submitDraft(payload, entityType) {
   };
   try {
     const rec = await deliverItem(attempt, { live: true });
-    unsaved.delete(content);
+    for (const [key, other] of unsaved) if (other.entityType === entityType) unsaved.delete(key);
     // A send that arrived is complete even if clearing the draft fails.
     activeSends.delete(normalized.client_operation_id);
     if (item) await removeCapture(item.id).catch(() => {});
