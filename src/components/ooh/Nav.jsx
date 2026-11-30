@@ -38,7 +38,8 @@ export default function Nav() {
           </Link>
           <BetaTag className="hidden sm:inline-flex" />
           <TypeEnhancer />
-          <div className="hidden md:block">
+          {/* Below 1024px the row has no room for the links the menu already offers. */}
+          <div className="hidden lg:block">
             <DashboardDropdown />
           </div>
         </div>
@@ -56,7 +57,7 @@ export default function Nav() {
             to="/map"
             aria-label="Field map"
             title="Map"
-            className="hidden h-8 w-8 items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone md:flex"
+            className="hidden h-8 w-8 items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone lg:flex"
           >
             <MapIcon className="h-3.5 w-3.5" />
           </Link>
@@ -72,7 +73,7 @@ export default function Nav() {
             to="/operative"
             aria-label="Member profile"
             title="Member"
-            className="hidden h-8 w-8 items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone md:flex"
+            className="hidden h-8 w-8 items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone lg:flex"
           >
             <Zap className="h-3.5 w-3.5" />
           </Link>
@@ -80,7 +81,7 @@ export default function Nav() {
             to="/channel"
             aria-label="OOH·TV channel"
             title="OOH·TV"
-            className="hidden h-8 w-8 items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone md:flex"
+            className="hidden h-8 w-8 items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone lg:flex"
           >
             <Tv className="h-3.5 w-3.5" />
           </Link>
