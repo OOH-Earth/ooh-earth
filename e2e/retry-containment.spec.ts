@@ -147,9 +147,14 @@ test('two tabs confirming the same draft send it once', async ({ page, context }
   const other = await context.newPage();
   const second = await setup(other, db);
   await loseReplyAfterCreate(other, created);
+  // The second tab's 30 second refresh must not run: its view has to stay as it was.
+  await other.clock.install();
   await other.goto('/map');
   const a = await openDrafts(page);
   const b = await openDrafts(other);
+  // Opening the drafts re-checks identity and reloads the list; let that finish first.
+  await expect(b.getByRole('button', { name: 'Send again' })).toBeVisible();
+  await other.waitForTimeout(3000);
   // The first tab sends. The second still shows the draft as it was before that.
   page.once('dialog', (confirm) => confirm.accept());
   await a.getByRole('button', { name: 'Send again' }).click();
@@ -299,9 +304,38 @@ test('an unsaved unconfirmed attempt is still asked about after going offline', 
   await expect(page.getByText(/not sent, and this device/i)).toBeVisible();
   await context.setOffline(false);
   await submit.click();
-  await expect(page.getByText(/not sent again/i)).toBeVisible();
+  await expect(page.getByText(/delivery of an earlier report is not confirmed/i)).toBeVisible();
   expect(questions).toHaveLength(2);
   expect(calls).toHaveLength(1);
+});
+
+test('a confirmed resubmission saved offline is not sent later by itself', async ({
+  page,
+  context,
+}) => {
+  await page.clock.install();
+  const { calls, created } = await setup(page);
+  await loseReplyAfterCreate(page, created);
+  const submit = await fillReport(page);
+  // Storage fails for the first attempt only.
+  await page.evaluate(() => {
+    const open = indexedDB.open.bind(indexedDB);
+    (window as any).__restore = () => (indexedDB.open = open);
+    indexedDB.open = () => {
+      throw new DOMException('quota', 'QuotaExceededError');
+    };
+  });
+  await submit.click();
+  await expect(page.getByText(/delivery not confirmed, and this device/i)).toBeVisible();
+  await page.evaluate(() => (window as any).__restore());
+  await context.setOffline(true);
+  page.once('dialog', (confirm) => confirm.accept());
+  await submit.click();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await context.setOffline(false);
+  await everyAutomaticTrigger(page);
+  expect(calls).toHaveLength(1);
+  expect((await rows(page))[0]).toMatchObject({ delivery_unknown: true, status: 'failed' });
 });
 
 test('unmarked drafts from the previous release are stored so it cannot resend them', async ({

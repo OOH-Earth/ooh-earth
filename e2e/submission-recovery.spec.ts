@@ -325,8 +325,8 @@ test('unavailable storage is reported, and resubmitting keeps the id', async ({ 
     void confirm.dismiss();
   });
   await page.locator('button[type="submit"]').click();
-  await expect(page.getByText(/not sent again/i)).toBeVisible();
-  expect(asked).toMatch(/sending again creates a second report/i);
+  await expect(page.getByText(/delivery of an earlier report is not confirmed/i)).toBeVisible();
+  expect(asked).toMatch(/there will be two/i);
   expect(calls).toHaveLength(1);
   page.once('dialog', (confirm) => confirm.accept());
   await page.locator('button[type="submit"]').click();
