@@ -4,6 +4,7 @@ import {
   ANONYMOUS,
   canSendNow,
   classifyQueueItem,
+  getQueueIdentity,
   IdentityChangedError,
   ownerForNewItem,
   setQueueIdentity,
@@ -17,7 +18,6 @@ const LEGACY_DB = 'ooh_offline';
 const STORE = 'captures';
 // Storage that does not answer must not stop a report from being sent.
 const STORAGE_TIMEOUT_MS = 4000;
-const MAX_RETRIES = 5;
 // A send still marked as running after this long was cut off (page closed, crash).
 const IN_FLIGHT_MS = 90 * 1000;
 // Items written by this version record their author. Older items do not, and are sent only
@@ -142,6 +142,14 @@ export class DeliveryBusyError extends Error {
   }
 }
 
+export class DeliveryOfflineError extends Error {
+  constructor() {
+    super('Offline, so nothing was sent.');
+    this.name = 'DeliveryOfflineError';
+    this.offline = true;
+  }
+}
+
 const statusOf = (error) => error?.status ?? error?.response?.status;
 
 // A refusal that sending the same thing again cannot change, so nothing was saved. Every other
@@ -182,24 +190,53 @@ async function patchItem(id, change) {
   });
 }
 
-// Sends one saved item. `live` is the person's own send from an open form; anything sent later
-// must still belong to whoever is signed in at that moment. Author and "being sent" are checked
-// on the stored draft, in the same transaction that marks it, so a stale tab cannot send a
-// draft that has since changed hands, and two tabs do not send it together.
-export async function deliverItem(item, { live = false } = {}) {
-  if (!live && !canSendNow(item, item.owner)) throw new IdentityChangedError();
+// Whether some attempt was made whose outcome is unknown. The server does not recognise a
+// repeated send, so such a draft is never sent again unless the person confirms it.
+export const mayHaveArrived = (item, now = Date.now()) =>
+  Boolean(
+    item.delivery_unknown ||
+    isInterrupted(item, now) ||
+    (item.attempted_at && !item.in_flight && item.failure !== 'rejected'),
+  );
+
+// Saved but never attempted: the only drafts that are sent without asking.
+export const isUnsent = (item) =>
+  item.status !== 'failed' && !item.in_flight && !item.attempted_at && !item.delivery_unknown;
+
+// Sends one saved item.
+//   live       the person's own send from an open form
+//   confirmed  the person chose to send this draft, as it looked to them
+//   adopt      with confirmed: file it under this account (draft had no signed-in author)
+// Everything else may only send a draft that was never attempted. All of it is checked on the
+// stored draft, in the transaction that marks it as being sent, so a stale view or a second
+// tab cannot send it too.
+export async function deliverItem(item, { live = false, confirmed = false, adopt = null } = {}) {
+  if (!live && !adopt && !canSendNow(item, item.owner)) throw new IdentityChangedError();
+  if (!live && !navigator.onLine) throw new DeliveryOfflineError();
   if (item.id !== undefined) {
     let refusal = null;
     let stored = null;
     try {
       stored = await patchItem(item.id, (current) => {
+        const changed =
+          current.attempted_at !== item.attempted_at ||
+          current.last_attempt_at !== item.last_attempt_at;
         if (!live && current.owner !== item.owner) refusal = new IdentityChangedError();
-        else if (!live && (current.in_flight || current.status !== item.status))
+        else if (!live && current.in_flight && !isInterrupted(current))
+          refusal = new DeliveryBusyError();
+        else if (!live && (confirmed ? changed : !isUnsent(current)))
           refusal = new DeliveryBusyError();
         if (refusal) return;
+        if (adopt) {
+          current.owner = adopt;
+          current.version = DRAFT_VERSION;
+        }
         current.in_flight = true;
         current.sending_since = Date.now();
         current.attempted_at ??= current.sending_since;
+        current.last_attempt_at = current.sending_since;
+        delete current.status;
+        delete current.failure;
       });
     } catch (error) {
       // The person is waiting on an open form: send even if the draft cannot be marked.
@@ -217,19 +254,26 @@ const release = (item) => {
   delete item.sending_since;
 };
 
-// Remembered from then on: some attempt may have arrived.
-const unknown = (item) => {
-  item.delivery_unknown = true;
-};
+// Marked 'failed' as well as unknown, so an earlier version of the app does not resend it
+// if this one is rolled back.
+export async function markUnconfirmed(id) {
+  await patchItem(id, (item) => {
+    release(item);
+    item.delivery_unknown = true;
+    item.status = 'failed';
+    delete item.failure;
+  });
+  notify();
+}
 
-// Records why a send did not complete. The draft is always kept.
+// Records why a send did not complete. The draft is always kept. Only a definite refusal is
+// known not to have been saved; a timeout, a network error or a server error may have been.
 export async function recordDeliveryFailure(id, error) {
   // Nothing was sent and nothing was locked by this attempt: leave the draft as it is, since
   // another tab may be sending it.
-  if (error?.busy || error?.identityChanged) return undefined;
+  if (error?.busy || error?.identityChanged || error?.offline) return undefined;
   if (isPermanentRejection(error)) return markFailed(id, 'rejected');
-  await patchItem(id, unknown);
-  return incrementRetries(id); // marks 'failed' at MAX_RETRIES, never deletes
+  return markUnconfirmed(id);
 }
 
 // Asks who is signed in right now, before saved drafts are sent.
@@ -249,8 +293,7 @@ export const isInterrupted = (item, now = Date.now()) =>
 
 // True if the item may be sent automatically right now.
 export function isSendable(item) {
-  if (item.status === 'failed' || item.in_flight) return false;
-  return item.version === DRAFT_VERSION && classifyQueueItem(item) === 'own';
+  return isUnsent(item) && item.version === DRAFT_VERSION && classifyQueueItem(item) === 'own';
 }
 
 export async function enqueueCapture(payload, entityType = 'Location', extra = {}) {
@@ -313,40 +356,27 @@ export async function removeCapture(id) {
   notify();
 }
 
-const reopen = (item) => {
-  if (item.in_flight) item.delivery_unknown = true;
-  release(item);
-  delete item.status;
-  delete item.failure;
-  item.retries = 0;
-};
-
-// Applies the person's choice only if the draft is still the one they were looking at: same
-// author, and not being sent right now by another tab. Returns whether it applied.
-/** @param {(item: object) => void} [change] */
-async function reopenIfUnchanged(seen, change = (_item) => {}) {
-  let applied = false;
-  await patchItem(seen.id, (item) => {
-    if (item.owner !== seen.owner || (item.in_flight && !isInterrupted(item))) return;
-    reopen(item);
-    change(item);
-    applied = true;
-  });
-  notify();
-  return applied;
-}
-
-// The person's decision to send a refused or interrupted draft again, with the same identity.
-export const sendAgain = (seen) => reopenIfUnchanged(seen);
-
-// Hands a draft with no signed-in author (anonymous, or saved by an older version) to whoever
-// is using the app now, at their explicit request.
-export async function adoptCapture(seen, owner) {
-  if (!owner || (seen.owner && seen.owner !== ANONYMOUS)) return false;
-  return reopenIfUnchanged(seen, (item) => {
-    item.owner = owner;
-    item.version = DRAFT_VERSION;
-  });
+// The person's decision to send one saved draft, confirmed on screen where it may duplicate.
+// `seen` is the draft as they saw it. Resolves to what happened.
+export async function sendNow(seen) {
+  await verifyQueueIdentity();
+  const identity = getQueueIdentity();
+  const kind = classifyQueueItem(seen, identity);
+  if (kind !== 'own' && kind !== 'adoptable') return 'held';
+  try {
+    await deliverItem(seen, {
+      confirmed: true,
+      adopt: kind === 'adoptable' ? identity.id : null,
+    });
+    await removeCapture(seen.id);
+    return 'sent';
+  } catch (error) {
+    console.warn('Send did not complete for draft', seen.id, error?.message);
+    await recordDeliveryFailure(seen.id, error);
+    if (error?.offline) return 'offline';
+    if (error?.busy || error?.identityChanged) return 'held';
+    return isPermanentRejection(error) ? 'rejected' : 'unconfirmed';
+  }
 }
 
 export async function markFailed(id, reason) {
@@ -356,75 +386,6 @@ export async function markFailed(id, reason) {
     release(item);
   });
   notify();
-}
-
-// Releases an item for a later attempt without counting it as a failed retry.
-export async function markWaiting(id) {
-  await patchItem(id, release);
-  notify();
-}
-
-export async function incrementRetries(id) {
-  const db = await openDB();
-  await new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    const store = tx.objectStore(STORE);
-    const getReq = store.get(id);
-    getReq.onsuccess = () => {
-      const rec = getReq.result;
-      if (!rec) return resolve();
-      rec.retries = (rec.retries || 0) + 1;
-      release(rec);
-      // Automatic retries are exhausted at MAX_RETRIES, but the captured
-      // evidence is not discarded -- mark it 'failed' instead of deleting
-      // so it stays visible and locally recoverable via retryCapture()
-      // below. Previously this branch called store.delete(id), silently
-      // destroying a user's offline field report with no failure
-      // indication at all.
-      if (rec.retries >= MAX_RETRIES) rec.status = 'failed';
-      // Bug fixed alongside the above: this put request's own onsuccess/
-      // onerror were never wired up, so this promise never resolved or
-      // rejected on the normal (record-found) path -- confirmed live via
-      // console instrumentation, not assumed from reading the code. Every
-      // failed sync hung flush() forever on its very first failure,
-      // permanently disabling the retry button (stuck syncing:true) and
-      // blocking the rest of the queue loop from ever reaching later
-      // items, since the for-of loop awaits this call sequentially.
-      const putReq = store.put(rec);
-      putReq.onsuccess = () => resolve();
-      putReq.onerror = () => reject(putReq.error);
-    };
-    getReq.onerror = () => reject(getReq.error);
-  });
-  notify();
-}
-
-// Explicit user-initiated retry for an item that already exhausted
-// automatic retries. Not looped or timer-driven -- the automatic flush
-// path (useOfflineSync's flush()) deliberately excludes 'failed' items so
-// they don't hammer the backend forever; this is the only path back to
-// synced, at the user's own pace.
-export async function retryCapture(id) {
-  const db = await openDB();
-  const rec = await new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readonly');
-    const req = tx.objectStore(STORE).get(id);
-    req.onsuccess = () => resolve(req.result || null);
-    req.onerror = () => reject(req.error);
-  });
-  if (!rec) return { status: 'missing' };
-  try {
-    // Asked for by the person. The server may or may not recognise an earlier arrival.
-    await deliverItem(rec);
-    await removeCapture(id);
-    return { status: 'synced' };
-  } catch (err) {
-    console.warn('Manual retry failed for item', id, err?.message);
-    await recordDeliveryFailure(id, err);
-    // Stays 'failed' -- still visible, still recoverable, no further
-    // automatic action taken.
-    return { status: 'failed' };
-  }
 }
 
 // Submissions that could not be saved on the device keep their identity while the app is
@@ -443,8 +404,17 @@ const fingerprint = (payload, entityType) =>
 // lose the report.
 async function submitDraft(payload, entityType) {
   const content = fingerprint(payload, entityType);
-  if (!payload.client_operation_id && unsaved.has(content))
-    payload.client_operation_id = unsaved.get(content);
+  const earlier = unsaved.get(content);
+  if (earlier && !payload.client_operation_id) {
+    if (
+      earlier.attempted &&
+      !window.confirm(
+        'We could not confirm your last attempt. If it arrived, sending again creates a second report. Send again?',
+      )
+    )
+      throw new Error('Not sent again. Delivery of your earlier attempt is not confirmed.');
+    payload.client_operation_id = earlier.id;
+  }
   const normalized = withOperationId(payload);
   const online = navigator.onLine;
   let item = null;
@@ -462,14 +432,16 @@ async function submitDraft(payload, entityType) {
     // Reported to the person only if the send does not succeed either.
     console.warn('Could not save a draft on this device:', error?.name);
   }
-  const notSaved = () => {
-    unsaved.set(content, normalized.client_operation_id);
+  const notSaved = (attempted) => {
+    unsaved.set(content, { id: normalized.client_operation_id, attempted });
     return new Error(
-      'Not sent, and this device could not save a copy (storage unavailable or full). Keep this open and try again.',
+      attempted
+        ? 'Delivery not confirmed, and this device could not save a copy. Keep this open. Sending again may create a second report.'
+        : 'Not sent, and this device could not save a copy (storage unavailable or full). Keep this open and try again.',
     );
   };
   if (!online) {
-    if (!item) throw notSaved();
+    if (!item) throw notSaved(false);
     return { status: 'queued' };
   }
   const attempt = item ?? {
@@ -493,9 +465,10 @@ async function submitDraft(payload, entityType) {
       throw new Error('The server refused this submission. Check the details and try again.');
     }
     console.warn('Delivery not confirmed, keeping the draft:', err?.message);
-    if (!item) throw notSaved();
-    await patchItem(item.id, unknown).catch(() => {});
-    await markWaiting(item.id).catch(() => {});
+    if (!item) throw notSaved(true);
+    // If this write fails the draft stays marked as being sent, which is also never resent
+    // without asking.
+    await markUnconfirmed(item.id).catch(() => {});
     return { status: 'queued' };
   }
 }
@@ -507,5 +480,3 @@ export async function submitCapture(payload) {
 export async function submitFieldCheck(payload) {
   return submitDraft(payload, 'FieldCheck');
 }
-
-export { MAX_RETRIES };

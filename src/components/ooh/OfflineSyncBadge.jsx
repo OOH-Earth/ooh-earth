@@ -4,7 +4,7 @@ import SavedDrafts from '@/components/ooh/SavedDrafts';
 import { CloudOff, Loader2, AlertTriangle } from 'lucide-react';
 
 export default function OfflineSyncBadge() {
-  const { items, pendingCount, failedCount, syncing, flush, retryFailed } = useOfflineSync();
+  const { items, pendingCount, failedCount, syncing, flush } = useOfflineSync();
   const [draftsOpen, setDraftsOpen] = useState(false);
   const trigger = useRef(null);
   const openDrafts = (event) => {
@@ -25,7 +25,7 @@ export default function OfflineSyncBadge() {
           type="button"
           onClick={openDrafts}
           aria-haspopup="dialog"
-          aria-label={`${pendingCount} queued: ${pendingCount} report${pendingCount === 1 ? '' : 's'} waiting to sync. Open saved drafts.`}
+          aria-label={`${pendingCount} queued: ${pendingCount} report${pendingCount === 1 ? '' : 's'} waiting to be sent. Open saved drafts.`}
           className="flex min-h-11 items-center gap-1.5 border border-flare/60 px-2.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-flare transition-colors hover:bg-flare hover:text-void"
         >
           {syncing ? (
@@ -37,13 +37,12 @@ export default function OfflineSyncBadge() {
         </button>
       )}
       {failedCount > 0 && (
-        // Distinct from "queued": these are not being retried and need a decision. The label
-        // says the evidence is safe and gives the next action.
+        // Distinct from "queued": these are not sent again without a decision.
         <button
           type="button"
           onClick={openDrafts}
           aria-haspopup="dialog"
-          aria-label={`${failedCount} needs attention: ${failedCount} report${failedCount === 1 ? '' : 's'} could not sync automatically. Your evidence is saved. Open saved drafts.`}
+          aria-label={`${failedCount} needs attention: ${failedCount} report${failedCount === 1 ? '' : 's'} not confirmed as received. Your evidence is saved. Open saved drafts.`}
           className="flex min-h-11 items-center gap-1.5 border border-red-500/60 px-2.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-red-400 transition-colors hover:bg-red-500 hover:text-void"
         >
           <AlertTriangle className="h-3.5 w-3.5" />
@@ -55,10 +54,6 @@ export default function OfflineSyncBadge() {
         onOpenChange={setDraftsOpen}
         items={items}
         onSend={flush}
-        onRetry={async () => {
-          await retryFailed();
-          await flush();
-        }}
         syncing={syncing}
         returnFocusRef={trigger}
       />
