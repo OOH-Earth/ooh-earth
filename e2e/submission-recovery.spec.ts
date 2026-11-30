@@ -3,8 +3,8 @@ import { mockBase44, type MockDb } from './fixtures/mockBase44';
 
 // Draft recovery against the deployed submitOffline contract: a request is
 // { entity_type, payload }; the reply is { ok, record } or an HTTP error. The deployed
-// function does not promise that a repeated send is recognised, so nothing here repeats a
-// send that the previous release would not have repeated.
+// function does not recognise a repeated send, so a send whose outcome is unknown is never
+// repeated without the person's confirmation (see retry-containment.spec.ts).
 
 async function setup(page: Page) {
   const db: MockDb = { user: null, locations: {}, locationPhotos: [] };
@@ -33,6 +33,23 @@ async function submitReport(page: Page, address = '900 Test Ave, Testville') {
   await submit.click();
   await expect(submit).toHaveText(/Transmit report/i);
   await submit.click();
+}
+
+// Fills the form while connected, then loses the connection before transmitting.
+async function submitOffline(page: Page) {
+  await page.goto('/report');
+  await page.getByPlaceholder('Street, district, city').fill('900 Test Ave, Testville');
+  await page.getByText('Enter coordinates manually').click();
+  await page.getByPlaceholder('Latitude').fill('13.75');
+  await page.getByPlaceholder('Longitude').fill('100.50');
+  const submit = page.locator('button[type="submit"]');
+  await submit.click();
+  await submit.click();
+  await submit.click();
+  await expect(submit).toHaveText(/Transmit report/i);
+  await page.context().setOffline(true);
+  await submit.click();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
 }
 
 const drafts = (page: Page) =>
@@ -78,7 +95,7 @@ const queue = (page: Page) => page.locator('[data-queue]');
 const dialogOf = (page: Page) => page.getByRole('dialog', { name: 'Saved drafts' });
 async function openDrafts(page: Page) {
   await queue(page)
-    .getByRole('button', { name: /waiting to sync|could not sync/i })
+    .getByRole('button', { name: /waiting to be sent|not confirmed/i })
     .first()
     .click();
   return dialogOf(page);
@@ -94,48 +111,6 @@ test('success: one send in the deployed shape, no draft left', async ({ page }) 
   expect(Object.keys(calls[0]).sort()).toEqual(['entity_type', 'payload']);
 });
 
-test('a failed send is kept and retried as before, with the same id', async ({ page }) => {
-  const { calls } = await setup(page);
-  await fail(page);
-  await submitReport(page);
-  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
-  const dialog = await openDrafts(page);
-  await expect(dialog.getByText(/delivery not confirmed/i)).toBeVisible();
-  await page.unroute('**/functions/submitOffline');
-  await dialog.getByRole('button', { name: 'Retry now' }).click();
-  await expect.poll(async () => (await drafts(page)).length).toBe(0);
-  expect(ids(calls).size).toBe(1);
-});
-
-test('a send cut off by a reload is not repeated until the person asks', async ({ page }) => {
-  const { calls } = await setup(page);
-  await page.route('**/functions/submitOffline', () => new Promise(() => {}));
-  await submitReport(page);
-  await expect.poll(() => calls.length).toBe(1);
-  await expect.poll(async () => (await drafts(page))[0]?.in_flight).toBe(true);
-  await page.unroute('**/functions/submitOffline');
-  await page.reload();
-  await rewrite(page, { sending_since: 0 });
-  await online(page);
-  await page.waitForTimeout(1500);
-  expect(calls).toHaveLength(1);
-  const dialog = await openDrafts(page);
-  await expect(dialog.getByText(/sending was interrupted/i)).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Retry now' })).toBeVisible();
-  await dialog.getByRole('button', { name: 'Retry now' }).click();
-  await page.waitForTimeout(1000);
-  expect(calls).toHaveLength(1);
-  page.once('dialog', (confirm) => confirm.dismiss());
-  await dialog.getByRole('button', { name: 'Send again' }).click();
-  await page.waitForTimeout(500);
-  expect(calls).toHaveLength(1);
-  page.once('dialog', (confirm) => confirm.accept());
-  await dialog.getByRole('button', { name: 'Send again' }).click();
-  await expect.poll(async () => (await drafts(page)).length).toBe(0);
-  expect(calls).toHaveLength(2);
-  expect(ids(calls).size).toBe(1);
-});
-
 test('a refused report says so, is kept, is not retried, and can be tried again', async ({
   page,
 }) => {
@@ -145,9 +120,9 @@ test('a refused report says so, is kept, is not retried, and can be tried again'
   await expect(page.getByText(/server refused this submission/i)).toBeVisible();
   await expect.poll(async () => (await drafts(page))[0]?.failure).toBe('rejected');
   await online(page);
-  const dialog = await openDrafts(page);
-  await dialog.getByRole('button', { name: 'Retry now' }).click();
   await page.waitForTimeout(1000);
+  const dialog = await openDrafts(page);
+  await expect(dialog.getByRole('button', { name: 'Send waiting reports' })).toHaveCount(0);
   expect(calls).toHaveLength(1);
   await page.unroute('**/functions/submitOffline');
   await dialog.getByRole('button', { name: 'Try again' }).click();
@@ -199,7 +174,7 @@ test('a draft saved by the previous app is moved, held, and sent only on request
   const dialog = await openDrafts(page);
   await expect(dialog.getByText('Saved report (no recorded author)')).toBeVisible();
   await expect(dialog.getByText('Private legacy title')).toHaveCount(0);
-  await expect(dialog.getByText(/may already have arrived/i)).toBeVisible();
+  await expect(dialog.getByText(/may or may not have arrived/i)).toBeVisible();
   page.once('dialog', (confirm) => confirm.accept());
   await dialog.getByRole('button', { name: 'Send now' }).click();
   await expect.poll(async () => (await drafts(page)).length).toBe(0);
@@ -252,7 +227,7 @@ test('a stale view cannot send a draft that changed hands in another tab', async
   await fail(page);
   await submitReport(page);
   await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
-  await rewrite(page, { in_flight: true, sending_since: 0 });
+  await rewrite(page, { in_flight: true, sending_since: 0, delivery_unknown: false });
   const dialog = await openDrafts(page);
   await expect(dialog.getByRole('button', { name: 'Send again' })).toBeVisible();
   // Another tab takes the draft over; this view is not told.
@@ -261,7 +236,7 @@ test('a stale view cannot send a draft that changed hands in another tab', async
   await dialog.getByRole('button', { name: 'Send again' }).click();
   await page.waitForTimeout(1500);
   expect(calls).toHaveLength(1);
-  expect((await drafts(page))[0]).toMatchObject({ owner: 'someone-else', in_flight: true });
+  expect((await drafts(page))[0]).toMatchObject({ owner: 'someone-else' });
 });
 
 test('a refusal after an unconfirmed attempt does not say nothing arrived', async ({ page }) => {
@@ -272,7 +247,8 @@ test('a refusal after an unconfirmed attempt does not say nothing arrived', asyn
   await page.unroute('**/functions/submitOffline');
   await fail(page, 413);
   const dialog = await openDrafts(page);
-  await dialog.getByRole('button', { name: 'Retry now' }).click();
+  page.once('dialog', (confirm) => confirm.accept());
+  await dialog.getByRole('button', { name: 'Send again' }).click();
   await expect(dialog.getByText(/an earlier one may have arrived/i)).toBeVisible();
   let warning = '';
   page.once('dialog', (confirm) => {
@@ -316,18 +292,15 @@ test('a member draft is not sent or shown after sign-out', async ({ page }) => {
   const dialog = await openDrafts(page);
   await expect(dialog.getByText('Saved under an account')).toBeVisible();
   await expect(dialog.getByText(/Test Ave/)).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Retry now' }).click();
-  await page.waitForTimeout(1000);
+  await expect(dialog.getByRole('button', { name: /send|try again|copy/i })).toHaveCount(0);
   expect(calls).toHaveLength(before);
 });
 
 test('a session that ended without a reload is noticed before sending', async ({ page }) => {
   const { db, calls } = await setup(page);
   db.user = MEMBER as any;
-  await fail(page);
   await page.goto('/map?access_token=mock-member-token');
-  await submitReport(page);
-  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await submitOffline(page);
   db.user = null; // the server no longer recognises the session
   const before = calls.length;
   await online(page);
@@ -346,6 +319,16 @@ test('unavailable storage is reported, and resubmitting keeps the id', async ({ 
   await fail(page);
   await submitReport(page);
   await expect(page.getByText(/could not save a copy/i)).toBeVisible();
+  let asked = '';
+  page.once('dialog', (confirm) => {
+    asked = confirm.message();
+    void confirm.dismiss();
+  });
+  await page.locator('button[type="submit"]').click();
+  await expect(page.getByText(/delivery of an earlier report is not confirmed/i)).toBeVisible();
+  expect(asked).toMatch(/there will be two/i);
+  expect(calls).toHaveLength(1);
+  page.once('dialog', (confirm) => confirm.accept());
   await page.locator('button[type="submit"]').click();
   await expect.poll(() => calls.length).toBe(2);
   expect(ids(calls).size).toBe(1);
@@ -359,14 +342,9 @@ test('drafts are sent after a failed settings load once identity can be checked'
   await page.route('**/public-settings/**', (route) =>
     down ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
   );
-  let accept = false;
-  await page.route('**/functions/submitOffline', (route) =>
-    accept ? route.fallback() : route.fulfill({ status: 503, json: { error: 'mocked' } }),
-  );
-  await submitReport(page);
-  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await submitOffline(page);
   down = true;
-  accept = true;
+  await page.context().setOffline(false);
   await page.reload();
   const before = calls.length;
   await expect
@@ -426,7 +404,9 @@ for (const [width, height] of [
             const all = store.getAll();
             all.onsuccess = () => {
               const { id: _id, ...copy } = all.result[0];
-              store.add({ ...copy, operation_id: 'second-draft', status: 'failed' });
+              // A second draft that was never attempted, so both queue buttons show.
+              const { status: _s, delivery_unknown: _u, attempted_at: _a, ...unsent } = copy;
+              store.add({ ...unsent, operation_id: 'second-draft' });
             };
             tx.oncomplete = () => {
               window.dispatchEvent(new Event('ooh-queue-changed'));
@@ -435,7 +415,7 @@ for (const [width, height] of [
           };
         }),
     );
-    await expect(queue(page).getByRole('button', { name: /could not sync/i })).toBeVisible();
+    await expect(queue(page).getByRole('button', { name: /not confirmed/i })).toBeVisible();
     const populated = await headerLayout(page);
     for (const button of await queue(page).getByRole('button').all()) {
       await expect(button).toBeInViewport({ ratio: 1 });
