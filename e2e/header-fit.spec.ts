@@ -48,12 +48,22 @@ test('at 768px the menu offers what left the header row', async ({ page }) => {
   });
   const trigger = page.getByRole('button', { name: 'Open menu' });
   await trigger.click();
-  const visible = (href: string) => page.locator(`a[href="${href}"]`).filter({ visible: true });
-  // Sections start collapsed; open each, as a person would.
-  for (const toggle of await page.locator('button[aria-expanded="false"][aria-controls]').all())
-    if (await toggle.isVisible()) await toggle.click();
-  for (const href of ['/map', '/operative', '/channel', '/dashboard'])
-    await expect(visible(href).first()).toBeVisible();
+  // One section is open at a time: visit each and note what it offers.
+  const wanted = ['/map', '/operative', '/channel', '/dashboard'];
+  const found = new Set<string>();
+  const collect = async () => {
+    for (const href of wanted)
+      if (await page.locator(`a[href="${href}"]`).filter({ visible: true }).count())
+        found.add(href);
+  };
+  await expect(page.locator('button[aria-controls^="navgroup-desktop-"]').first()).toBeVisible();
+  await collect();
+  for (const toggle of await page.locator('button[aria-controls^="navgroup-desktop-"]').all()) {
+    if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+    await page.waitForTimeout(400);
+    await collect();
+  }
+  expect([...found].sort()).toEqual([...wanted].sort());
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
