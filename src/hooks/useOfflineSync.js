@@ -11,6 +11,7 @@ import {
   mayHaveArrived,
   isSendingHere,
 } from '@/lib/offlineQueue';
+import { getQueueIdentity } from '@/lib/queueIdentity';
 
 export function useOfflineSync() {
   const [pending, setPending] = useState([]);
@@ -38,8 +39,11 @@ export function useOfflineSync() {
     // render to happen before this function's first await point.
     setSyncing(true);
     try {
-      // Only drafts that were never attempted are ever sent here.
-      if ((await listCaptures()).some(isUnsent)) await verifyQueueIdentity();
+      // Only drafts that were never attempted are ever sent here. Identity is also checked
+      // when it is still unknown, so that held drafts can be acted on.
+      const saved = await listCaptures();
+      if (saved.some(isUnsent) || (saved.length && !getQueueIdentity().confirmed))
+        await verifyQueueIdentity();
       const items = await listCaptures();
       const unsent = items.filter((item) => isSendable(item));
       if (!unsent.length) return;

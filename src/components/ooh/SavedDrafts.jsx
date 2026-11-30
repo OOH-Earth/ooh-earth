@@ -1,7 +1,13 @@
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { isSendable, mayHaveArrived, removeCapture, sendNow } from '@/lib/offlineQueue';
+import {
+  isSendable,
+  mayHaveArrived,
+  removeCapture,
+  sendNow,
+  verifyQueueIdentity,
+} from '@/lib/offlineQueue';
 import { ANONYMOUS, classifyQueueItem } from '@/lib/queueIdentity';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /**
  * Reports saved on this device that have not been confirmed as received. Another account's
@@ -18,6 +24,11 @@ export default function SavedDrafts({
   const [notice, setNotice] = useState('');
   const [copyText, setCopyText] = useState(null);
 
+  // Opening the drafts settles who is signed in, if that is not yet known.
+  useEffect(() => {
+    if (open) verifyQueueIdentity();
+  }, [open]);
+
   /** @returns {{ kind: string, label: string, readable: boolean, note: string, action?: string, heading?: string }} */
   const describe = (item) => {
     const kind = classifyQueueItem(item);
@@ -30,7 +41,8 @@ export default function SavedDrafts({
       : item.owner
         ? 'Saved under an account'
         : 'Saved report (no recorded author)';
-    const draft = { kind, label, readable: readable || (kind === 'adoptable' && !item.owner) };
+    // A draft with no recorded author may be a member's, so it is not shown or copied.
+    const draft = { kind, label, readable };
     if (kind === 'foreign') return { ...draft, note: 'Sign in to that account to send it.' };
     if (kind === 'unresolved')
       return { ...draft, note: 'Waiting to check who is signed in before sending.' };
@@ -78,7 +90,10 @@ export default function SavedDrafts({
     )
       return;
     setNotice('Sending…');
-    const outcome = await sendNow(item);
+    const outcome = await sendNow(item).catch((error) => {
+      console.warn('Send failed before completing:', error?.name);
+      return 'error';
+    });
     setNotice(
       {
         sent: 'Sent.',
@@ -86,6 +101,7 @@ export default function SavedDrafts({
         held: 'Not sent: this draft or the signed-in account changed. Check it and try again.',
         rejected: 'The server refused this report.',
         unconfirmed: 'Delivery not confirmed. The draft is still saved.',
+        error: 'This device could not complete that. The draft is still saved.',
       }[outcome],
     );
   };
@@ -176,7 +192,7 @@ export default function SavedDrafts({
                     Discard
                   </button>
                 </div>
-                {copyText?.id === item.id && (
+                {draft.readable && copyText?.id === item.id && (
                   <textarea
                     readOnly
                     aria-label="Report details"
