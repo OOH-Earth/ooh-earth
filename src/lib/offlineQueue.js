@@ -400,6 +400,7 @@ export async function sendNow(seen) {
     console.warn('Send did not complete for draft', seen.id, error?.message);
     await recordDeliveryFailure(seen.id, error);
     if (error?.offline) return 'offline';
+    if (error?.notSent) return 'error';
     if (error?.busy || error?.identityChanged) return 'held';
     return isPermanentRejection(error) ? 'rejected' : 'unconfirmed';
   }
@@ -433,24 +434,27 @@ async function submitDraft(payload, entityType) {
   const content = fingerprint(payload, entityType);
   const earlier = unsaved.get(content);
   // Also asked when the form was edited: the earlier attempt may still have arrived.
+  const asked = [...unsaved.values()].some(
+    (other) => other.attempted && other.entityType === entityType,
+  );
   if (
-    [...unsaved.values()].some((other) => other.attempted && other.entityType === entityType) &&
+    asked &&
     !window.confirm(
-      'We could not confirm your last attempt. If it arrived, sending again creates a second report. Send again?',
+      'An earlier report from this form could not be confirmed. If it arrived and this is the same report, there will be two. Send this one?',
     )
   )
-    throw new Error('Not sent again. Delivery of your earlier attempt is not confirmed.');
+    throw new Error('Not sent. Delivery of an earlier report is not confirmed.');
   if (earlier && !payload.client_operation_id) payload.client_operation_id = earlier.id;
   const normalized = withOperationId(payload);
   const online = navigator.onLine;
   let item = null;
   if (online) activeSends.add(normalized.client_operation_id);
   try {
-    await enqueueCapture(
-      normalized,
-      entityType,
-      online ? { in_flight: true, sending_since: Date.now() } : {},
-    );
+    // A report that may repeat an unconfirmed one is never sent later without asking again.
+    await enqueueCapture(normalized, entityType, {
+      ...(online ? { in_flight: true, sending_since: Date.now() } : {}),
+      ...(asked ? { delivery_unknown: true } : {}),
+    });
     item = (await listCaptures()).find(
       (saved) => saved.operation_id === normalized.client_operation_id,
     );
@@ -483,7 +487,7 @@ async function submitDraft(payload, entityType) {
   };
   try {
     const rec = await deliverItem(attempt, { live: true });
-    for (const [key, other] of unsaved) if (other.entityType === entityType) unsaved.delete(key);
+    unsaved.delete(content);
     // A send that arrived is complete even if clearing the draft fails.
     activeSends.delete(normalized.client_operation_id);
     if (item) await removeCapture(item.id).catch(() => {});
