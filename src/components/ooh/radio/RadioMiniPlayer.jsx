@@ -57,7 +57,7 @@ export default function RadioMiniPlayer() {
         className={`flex h-8 items-center gap-2 border border-slate2 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.25em] transition-colors hover:border-ozone hover:text-ozone ${playing ? 'border-ozone/60 text-ozone' : 'text-silver'}`}
       >
         <Radio className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Radio</span>
+        <span className="hidden lg:inline">Radio</span>
         <RadioVisualizer />
       </button>
       {/* On/off toggle — separate from visualizer */}

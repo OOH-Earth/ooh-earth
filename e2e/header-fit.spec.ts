@@ -38,32 +38,23 @@ for (const [width, height] of [
   });
 }
 
-test('at 768px the menu offers what left the header row', async ({ page }) => {
+test('at 768px every control stays, with names, even at a larger text size', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await mockBase44(page, { user: null, locations: {} });
   await page.goto('/about');
-  // The menu has no tour at this width, so it stays in the row.
-  await expect(page.getByRole('button', { name: 'Start walkthrough' })).toBeVisible({
-    timeout: 30_000,
-  });
-  const trigger = page.getByRole('button', { name: 'Open menu' });
-  await trigger.click();
-  // One section is open at a time: visit each and note what it offers.
-  const wanted = ['/map', '/operative', '/channel', '/dashboard'];
-  const found = new Set<string>();
-  const collect = async () => {
-    for (const href of wanted)
-      if (await page.locator(`a[href="${href}"]`).filter({ visible: true }).count())
-        found.add(href);
-  };
-  await expect(page.locator('button[aria-controls^="navgroup-desktop-"]').first()).toBeVisible();
-  await collect();
-  for (const toggle of await page.locator('button[aria-controls^="navgroup-desktop-"]').all()) {
-    if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
-    await page.waitForTimeout(400);
-    await collect();
-  }
-  expect([...found].sort()).toEqual([...wanted].sort());
-  await page.keyboard.press('Escape');
-  await expect(trigger).toBeFocused();
+  const header = page.locator('header');
+  for (const name of [
+    'Open dashboard',
+    'Field map',
+    'Start walkthrough',
+    'Member profile',
+    'OOH·TV channel',
+    'Open menu',
+    'Command',
+  ])
+    await expect(header.locator(`[aria-label="${name}"]`)).toBeVisible({ timeout: 30_000 });
+  await expect(header.getByRole('button', { name: 'Command' })).toBeVisible({ timeout: 30_000 });
+  await page.addStyleTag({ content: 'html { font-size: 20px !important; }' });
+  await expect(header.getByRole('button', { name: 'Command' })).toBeInViewport({ ratio: 1 });
+  await expect(header.getByRole('button', { name: 'Open menu' })).toBeInViewport({ ratio: 1 });
 });
