@@ -1,6 +1,11 @@
 import { handleMigrateLocationImages } from '../migrateLocationImages/handler.ts';
 import { handleN8nPing } from '../n8nPing/handler.ts';
-import { handleScanAd, validateMediaUrl } from '../scanAd/handler.ts';
+import {
+  handleScanAd,
+  validateMediaUrl,
+  MAX_SCAN_IMAGES,
+  MULTI_VIEW_INSTRUCTION,
+} from '../scanAd/handler.ts';
 import { handleCachedIntel } from '../cachedIntel/handler.ts';
 import { handleCreateDonationCheckout } from '../createDonationCheckout/handler.ts';
 import { handleDonationStatus } from '../donationStatus/handler.ts';
@@ -1869,3 +1874,73 @@ Deno.test(
     assertEquals(blocked.status, 207, 'delete blocked fallback state');
   },
 );
+
+Deno.test('scanAd multi-view: every accepted image reaches the model once, in order, with one call', async () => {
+  const calls: { prompt: string; file_urls: string[] }[] = [];
+  const client = (user: unknown) => ({
+    auth: { me: async () => user },
+    asServiceRole: {
+      integrations: {
+        Core: {
+          InvokeLLM: async (args: { prompt: string; file_urls: string[] }) => {
+            calls.push(args);
+            return { is_advertising: true };
+          },
+        },
+      },
+    },
+  });
+  const appId = '6a6748e009b947cb29591871';
+  const getEnv = (n: string) => (n === 'BASE44_APP_ID' ? appId : undefined);
+  const run = (body: unknown, user: unknown = { id: 'u1' }) =>
+    handleScanAd(
+      request('POST', body),
+      { createClientFromRequest: () => client(user), getEnv },
+      { type: 'object' },
+      'scan',
+    );
+  const u = (n: number) => `https://media.base44.com/images/view-${n}.jpg`;
+
+  // Legacy single-image clients are unchanged: one URL, original prompt.
+  const legacy = await run({ file_url: u(1) });
+  assertEquals(legacy.status, 200);
+  assertEquals(calls.length, 1);
+  assertEquals(calls[0].file_urls, [u(1)]);
+  assertEquals(calls[0].prompt, 'scan');
+
+  // Distinct views: all reach the model in the given order, in ONE call, with the multi-view instruction.
+  const urls = [u(1), u(2), u(3)];
+  const multi = await run({ file_urls: urls });
+  assertEquals(multi.status, 200);
+  assertEquals(calls.length, 2, 'one model call for the whole set');
+  assertEquals(calls[1].file_urls, urls);
+  assertEquals(calls[1].prompt.includes(MULTI_VIEW_INSTRUCTION), true);
+  assertEquals((await multi.json()).images_analyzed, 3);
+
+  // Bounds: at most MAX_SCAN_IMAGES; over-limit is rejected, never trimmed.
+  const max = Array.from({ length: MAX_SCAN_IMAGES }, (_, i) => u(i + 10));
+  assertEquals((await run({ file_urls: max })).status, 200);
+  assertEquals(calls[2].file_urls.length, MAX_SCAN_IMAGES);
+  const before = calls.length;
+  assertEquals((await run({ file_urls: [...max, u(99)] })).status, 400);
+  assertEquals(calls.length, before, 'over-limit request makes no model call');
+
+  // Every URL is validated; one bad URL rejects the whole request (nothing silently dropped).
+  assertEquals(
+    (await run({ file_urls: [u(1), 'https://attacker.example/x.jpg'] })).status,
+    400,
+  );
+  assertEquals(
+    (await run({ file_urls: [u(1), `https://base44.app/api/apps/6a62213cff3ccbca88c04ff5/files/mp/public/6a62213cff3ccbca88c04ff5/p.jpg`] })).status,
+    400,
+    'cross-tenant URL inside a set is rejected',
+  );
+  assertEquals((await run({ file_urls: [u(1), u(1)] })).status, 400, 'duplicates rejected');
+  assertEquals((await run({ file_urls: [] })).status, 400, 'empty array rejected');
+  assertEquals((await run({ file_urls: 'not-an-array' })).status, 400);
+  assertEquals(calls.length, before, 'no model call for any rejected request');
+
+  // Authorization is preserved for multi-view requests.
+  assertEquals((await run({ file_urls: urls }, null)).status, 401);
+  assertEquals(calls.length, before);
+});
