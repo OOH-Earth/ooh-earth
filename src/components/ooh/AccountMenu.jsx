@@ -87,7 +87,7 @@ export default function AccountMenu() {
           className="flex h-10 items-center gap-2 border border-slate2 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone md:h-8"
         >
           <UserIcon className="h-4 w-4 md:h-3.5 md:w-3.5" />{' '}
-          <span className="hidden sm:inline">Log in</span>
+          <span className="hidden sm:inline md:max-lg:hidden">Log in</span>
         </button>
 
         {open && (

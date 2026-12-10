@@ -63,7 +63,7 @@ export default function ThemeToggle() {
       className="flex items-center gap-2 border border-slate2 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone"
     >
       <M.icon className="h-3.5 w-3.5" />
-      <span className="hidden sm:inline">{M.label}</span>
+      <span className="hidden sm:inline md:max-lg:hidden">{M.label}</span>
     </button>
   );
 }
