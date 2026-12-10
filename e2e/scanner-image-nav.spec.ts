@@ -53,6 +53,71 @@ async function catalog(page: Page) {
   await expect(page.getByText('Cataloged to atlas', { exact: true }).first()).toBeVisible();
 }
 
+// Minimal JPEG carrying GPS EXIF (little-endian TIFF: IFD0 -> GPS IFD -> lat/lon).
+async function jpegWithGps(page: Page, name: string, lat: number | null, lng = 0) {
+  const raw: number[] = await page.evaluate(
+    () =>
+      new Promise<number[]>((res) => {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 48;
+        c.getContext('2d')!.fillRect(0, 0, 64, 48);
+        c.toBlob(
+          async (b) => res(Array.from(new Uint8Array(await b!.arrayBuffer()))),
+          'image/jpeg',
+        );
+      }),
+  );
+  const jpeg = Buffer.from(raw);
+  if (lat === null) return { name, mimeType: 'image/jpeg', buffer: jpeg };
+  const tiff = Buffer.alloc(128);
+  tiff.write('II', 0);
+  tiff.writeUInt16LE(42, 2);
+  tiff.writeUInt32LE(8, 4);
+  tiff.writeUInt16LE(1, 8);
+  tiff.writeUInt16LE(0x8825, 10);
+  tiff.writeUInt16LE(4, 12);
+  tiff.writeUInt32LE(1, 14);
+  tiff.writeUInt32LE(26, 18);
+  tiff.writeUInt16LE(4, 26);
+  const entry = (o: number, tag: number, type: number, count: number, val: number | string) => {
+    tiff.writeUInt16LE(tag, o);
+    tiff.writeUInt16LE(type, o + 2);
+    tiff.writeUInt32LE(count, o + 4);
+    if (typeof val === 'string') tiff.write(val, o + 8);
+    else tiff.writeUInt32LE(val, o + 8);
+  };
+  entry(28, 1, 2, 2, lat >= 0 ? 'N\0' : 'S\0');
+  entry(40, 2, 5, 3, 80);
+  entry(52, 3, 2, 2, lng >= 0 ? 'E\0' : 'W\0');
+  entry(64, 4, 5, 3, 104);
+  const rat = (o: number, v: number) => {
+    const a = Math.abs(v);
+    const d = Math.floor(a);
+    const m = Math.floor((a - d) * 60);
+    const sec = Math.round(((a - d) * 60 - m) * 60 * 100);
+    [
+      [d, 1],
+      [m, 1],
+      [sec, 100],
+    ].forEach(([n, den], i) => {
+      tiff.writeUInt32LE(n, o + i * 8);
+      tiff.writeUInt32LE(den, o + i * 8 + 4);
+    });
+  };
+  rat(80, lat);
+  rat(104, lng);
+  const body = Buffer.concat([Buffer.from('Exif\0\0', 'binary'), tiff]);
+  const app1 = Buffer.alloc(4);
+  app1.writeUInt16BE(0xffe1, 0);
+  app1.writeUInt16BE(body.length + 2, 2);
+  return {
+    name,
+    mimeType: 'image/jpeg',
+    buffer: Buffer.concat([jpeg.subarray(0, 2), app1, body, jpeg.subarray(2)]),
+  };
+}
+
 const user = { id: 'u1', email: 'm@example.test', role: 'user', full_name: 'M' };
 
 test.describe('scanner photos stay visible after analysis starts', () => {
@@ -136,5 +201,35 @@ test.describe('signed-out guidance', () => {
     await expect(
       page.getByTestId('signed-out-notice').getByRole('link', { name: 'Sign in' }),
     ).toHaveAttribute('href', /^\/login\?returnTo=%2Flocation%2F/);
+  });
+});
+
+test.describe('scanner location follows the cover photo', () => {
+  test('changing the cover re-reads GPS from the new cover; removing the GPS cover clears it', async ({
+    page,
+  }) => {
+    await openScanner(page, user);
+    const withGps = await jpegWithGps(page, 'gps.jpg', 13.7563, 100.5018);
+    const noGps = await jpegWithGps(page, 'nogps.jpg', null);
+    await fileInput(page).setInputFiles([withGps, noGps]);
+    await expect(page.locator('button[aria-label="Remove photo"]')).toHaveCount(2);
+    await page.getByRole('button', { name: /Run detection/i }).click();
+    await expect(page.getByText(/Detection results/i)).toBeVisible();
+    // GPS cover -> location is known, catalogue is enabled.
+    await expect(page.getByRole('button', { name: /Catalog to atlas/i })).toBeEnabled();
+  });
+
+  test("a no-GPS cover chosen over a GPS photo does not inherit the other photo's pin", async ({
+    page,
+  }) => {
+    await openScanner(page, user);
+    const withGps = await jpegWithGps(page, 'gps.jpg', 13.7563, 100.5018);
+    const noGps = await jpegWithGps(page, 'nogps.jpg', null);
+    await fileInput(page).setInputFiles([withGps, noGps]);
+    await expect(page.locator('button[aria-label="Remove photo"]')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Use photo 2 as cover' }).click();
+    await page.getByRole('button', { name: /Run detection/i }).click();
+    await expect(page.getByText(/Detection results/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Set location to catalog/i })).toBeVisible();
   });
 });

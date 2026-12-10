@@ -81,7 +81,7 @@ function PhotoStrip({ photos }) {
       <div className="flex flex-wrap gap-2">
         {photos.map((url, i) => (
           <div
-            key={url}
+            key={`${url}-${i}`}
             data-testid="photo-strip-tile"
             className="relative h-20 w-20 overflow-hidden border border-slate2 bg-void"
           >
@@ -140,7 +140,7 @@ function reviewFromDetection(det) {
 
 export default function AdScanLab() {
   const { toast } = useToast();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoadingAuth } = useAuth();
   const routeLocation = useLocation();
   const [photos, setPhotos] = useState([]); // uploaded file_urls; photos[0] is the cover/scan target
   const [uploading, setUploading] = useState(false);
@@ -164,7 +164,7 @@ export default function AdScanLab() {
   // Synchronous mirror of photos.length: a multi-file selection runs several
   // handleCapture calls in one closure, so state read from render is stale.
   const photoCountRef = useRef(0);
-  const exifTriedRef = useRef(false);
+  const gpsRef = useRef({}); // uploaded url -> {lat,lng} | null
 
   const handleCapture = useCallback(
     async (file) => {
@@ -178,30 +178,26 @@ export default function AdScanLab() {
         return false;
       }
       setUploading(true);
-      // Only the first photo of a session drives GPS/location detection.
-      const isFirst = !exifTriedRef.current && photoCountRef.current === 0;
-      if (isFirst) {
-        exifTriedRef.current = true;
-        try {
-          const gps = await exifr.gps(file);
-          if (gps && isFinite(gps.latitude) && isFinite(gps.longitude)) {
-            setPhotoCoords({ lat: gps.latitude, lng: gps.longitude });
-            setPhotoSource('exif');
-          }
-        } catch {
-          /* no EXIF or not an image with GPS */
+      // GPS is read from every photo and remembered per uploaded URL; the pin
+      // always follows the CURRENT cover (see the effect below).
+      let gps = null;
+      try {
+        const g = await exifr.gps(file);
+        if (g && isFinite(g.latitude) && isFinite(g.longitude)) {
+          gps = { lat: g.latitude, lng: g.longitude };
         }
+      } catch {
+        /* no EXIF or not an image with GPS */
       }
       try {
         const { file_url } = await base44.integrations.Core.UploadFile({
           file: await compressImage(file),
         });
+        gpsRef.current[file_url] = gps;
         photoCountRef.current += 1;
         setPhotos((prev) => [...prev, file_url]);
         return true;
       } catch {
-        // The first photo's EXIF is only authoritative if that photo is kept.
-        if (isFirst) exifTriedRef.current = false;
         toast({ title: `Upload failed: ${file.name || 'photo'}`, variant: 'destructive' });
         return false;
       } finally {
@@ -215,20 +211,36 @@ export default function AdScanLab() {
     async (e) => {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
-      const room = Math.max(0, MAX_PHOTOS - photoCountRef.current);
-      const skipped = files.length - Math.min(files.length, room);
+      // Keep consuming files until the cap is reached, so a rejected or failed
+      // file does not use up a slot; only files never attempted are "skipped".
+      let tried = 0;
+      for (const file of files) {
+        if (photoCountRef.current >= MAX_PHOTOS) break;
+        tried += 1;
+        await handleCapture(file);
+      }
+      const skipped = files.length - tried;
       if (skipped > 0) {
         toast({
           title: `Only ${MAX_PHOTOS} photos per scan: ${skipped} file${skipped > 1 ? 's were' : ' was'} not added`,
           variant: 'destructive',
         });
       }
-      for (const file of files.slice(0, room)) {
-        await handleCapture(file);
-      }
     },
     [handleCapture, toast],
   );
+
+  useEffect(() => {
+    if (photoSource === 'manual') return;
+    const g = photos[0] ? gpsRef.current[photos[0]] : null;
+    if (g) {
+      setPhotoCoords(g);
+      setPhotoSource('exif');
+    } else if (photoSource === 'exif') {
+      setPhotoCoords(null);
+      setPhotoSource(null);
+    }
+  }, [photos, photoSource]);
 
   const removePhoto = (i) => {
     photoCountRef.current = Math.max(0, photoCountRef.current - 1);
@@ -321,7 +333,7 @@ export default function AdScanLab() {
 
   const reset = () => {
     photoCountRef.current = 0;
-    exifTriedRef.current = false;
+    gpsRef.current = {};
     setPhotos([]);
     setDetection(null);
     setReview(null);
@@ -415,7 +427,7 @@ export default function AdScanLab() {
               <div className="flex flex-wrap gap-2">
                 {photos.map((url, i) => (
                   <div
-                    key={url}
+                    key={`${url}-${i}`}
                     className="relative h-20 w-20 overflow-hidden border border-slate2"
                   >
                     <img
@@ -424,8 +436,17 @@ export default function AdScanLab() {
                       className="h-full w-full object-cover"
                       onError={(ev) => {
                         ev.currentTarget.style.visibility = 'hidden';
+                        ev.currentTarget.parentElement
+                          ?.querySelector('[data-img-error]')
+                          ?.classList.replace('hidden', 'flex');
                       }}
                     />
+                    <span
+                      data-img-error
+                      className="absolute inset-0 hidden items-center justify-center p-1 text-center font-mono text-[8px] uppercase text-flare"
+                    >
+                      Image failed to load
+                    </span>
                     {i === 0 && (
                       <span className="absolute left-0 top-0 bg-ozone px-1 font-mono text-[7px] font-bold uppercase tracking-[0.1em] text-void">
                         Cover
@@ -799,7 +820,7 @@ export default function AdScanLab() {
                     to attach to the gallery
                   </span>
                 )}
-                {!isAuthenticated && (
+                {!isAuthenticated && !isLoadingAuth && (
                   <span
                     data-testid="signed-out-notice"
                     className="px-4 text-center font-mono text-[10px] leading-relaxed text-flare"
