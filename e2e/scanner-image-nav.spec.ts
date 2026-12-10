@@ -180,6 +180,33 @@ test.describe('scanner bottom-bar button on the scanner page', () => {
     await page.getByRole('button', { name: 'Ad Scanner', exact: true }).click();
     await expect(page.getByText(/Step 01/i)).toBeVisible();
     await expect(page.getByText(/Detection results/i)).toHaveCount(0);
+    // The finished record stays reachable after the reset.
+    await expect(
+      page.getByTestId('last-cataloged').getByRole('link', { name: 'Open record' }),
+    ).toHaveAttribute('href', /^\/location\//);
+  });
+
+  test('success panel offers an explicit Scan another action (keyboard operable)', async ({
+    page,
+  }) => {
+    await openScanner(page, user);
+    await runToResults(page, [IMG1]);
+    await catalog(page);
+    const again = page.getByRole('button', { name: 'Scan another' });
+    await again.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(/Step 01/i)).toBeVisible();
+    await expect(page.getByTestId('last-cataloged')).toBeVisible();
+  });
+
+  test('the bottom-bar scanner button is keyboard operable', async ({ page }) => {
+    await openScanner(page, user);
+    await runToResults(page, [IMG1]);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.getByRole('button', { name: 'Ad Scanner', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(/Detection results/i)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(100);
   });
 
   test('mid-scan, tapping it keeps work in progress and scrolls to top', async ({ page }) => {

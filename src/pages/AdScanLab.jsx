@@ -159,6 +159,8 @@ export default function AdScanLab() {
   // immediately, closing that window. See e2e/ad-scanner-resilience.spec.ts.
   const catalogingRef = useRef(false);
   const [cataloged, setCataloged] = useState(null);
+  // Kept after a finished scan is cleared, so the catalogue result stays reachable.
+  const [lastCataloged, setLastCataloged] = useState(null);
   const [photoCoords, setPhotoCoords] = useState(null);
   const [photoSource, setPhotoSource] = useState(null);
   // Synchronous mirror of photos.length: a multi-file selection runs several
@@ -332,6 +334,7 @@ export default function AdScanLab() {
   };
 
   const reset = () => {
+    if (cataloged) setLastCataloged({ id: cataloged.id, title: cataloged.title });
     photoCountRef.current = 0;
     gpsRef.current = {};
     setPhotos([]);
@@ -385,6 +388,17 @@ export default function AdScanLab() {
         {/* ── Step 1: Capture / upload (multi-photo) ──────────────────── */}
         {!detection && !scanning && (
           <div className="space-y-4">
+            {lastCataloged && (
+              <p
+                data-testid="last-cataloged"
+                className="border border-ozone/30 bg-ozone/5 px-3 py-2 font-mono text-[10px] leading-relaxed text-silver/70"
+              >
+                Previous scan cataloged{lastCataloged.title ? `: ${lastCataloged.title}` : ''}.{' '}
+                <Link to={`/location/${lastCataloged.id}`} className="text-ozone underline">
+                  Open record
+                </Link>
+              </p>
+            )}
             <div className="flex items-center justify-between">
               <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-silver/40">
                 Step 01 — Capture or upload{' '}
@@ -844,6 +858,13 @@ export default function AdScanLab() {
                   </span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-silver/60 transition-colors hover:text-ozone"
+                >
+                  <RotateCcw className="h-3 w-3" /> Scan another
+                </button>
               </div>
             ) : (
               <button
