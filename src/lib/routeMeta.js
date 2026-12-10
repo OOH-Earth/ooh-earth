@@ -20,7 +20,7 @@ export const OG_IMAGES = {
 };
 
 const D =
-  'An early, open-source app for mapping and documenting advertising and street art in public space, with a critical-advertising perspective.';
+  'OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative resistance.';
 
 export const META = {
   '/what-is-ooh-earth': {
@@ -28,11 +28,7 @@ export const META = {
     desc: 'OOH Earth is an early, open-source app for mapping and documenting advertising and street art in public space. What it is, who it is for, what exists today, and how to take part.',
     image: OG_IMAGES.default,
   },
-  '/': {
-    title: 'OOH Earth — Mapping advertising in public space',
-    desc: D,
-    image: OG_IMAGES.default,
-  },
+  '/': { title: 'OOH Earth — Street Art & Adbusting Maps', desc: D, image: OG_IMAGES.default },
   '/map': {
     title: 'Field Atlas — OOH Earth',
     desc: 'An interactive atlas of documented outdoor advertising and public-space records, with moderation status shown where available.',
@@ -65,7 +61,7 @@ export const META = {
   },
   '/about': {
     title: 'About — OOH Earth',
-    desc: 'About OOH Earth: an early, open-source public-space mapping and documentation project with a critical-advertising perspective.',
+    desc: 'OOH Earth documents outdoor advertising and supports community-led adbusting, research, photography, and creative remixes.',
     image: OG_IMAGES.default,
   },
   '/support': {
