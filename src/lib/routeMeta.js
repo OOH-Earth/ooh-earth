@@ -20,7 +20,7 @@ export const OG_IMAGES = {
 };
 
 const D =
-  'OOH Earth is an early, open-source app for mapping and documenting advertising, street art and other visual features of public space, with a critical-advertising (adbusting) perspective.';
+  'An early, open-source app for mapping and documenting advertising and street art in public space, with a critical-advertising perspective.';
 
 export const META = {
   '/what-is-ooh-earth': {
@@ -29,7 +29,7 @@ export const META = {
     image: OG_IMAGES.default,
   },
   '/': {
-    title: 'OOH Earth — Public-space mapping with a critical-advertising perspective',
+    title: 'OOH Earth — Mapping advertising in public space',
     desc: D,
     image: OG_IMAGES.default,
   },
