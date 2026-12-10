@@ -91,7 +91,7 @@ export default function Nav() {
             className="flex h-10 items-center gap-2 border border-slate2 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone md:h-8"
           >
             <Menu className="h-5 w-5 md:h-4 md:w-4" />{' '}
-            <span className="hidden lg:inline">Menu</span>
+            <span className="hidden sm:inline md:max-lg:hidden">Menu</span>
           </button>
           <button
             onClick={openCommand}
@@ -99,7 +99,7 @@ export default function Nav() {
             className="group flex h-10 items-center gap-2 border-2 border-ozone bg-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-void transition-colors hover:bg-flare hover:border-flare md:h-8"
           >
             <Crosshair className="h-4 w-4 md:h-3.5 md:w-3.5" />
-            <span className="hidden lg:inline">Command</span>
+            <span className="hidden sm:inline md:max-lg:hidden">Command</span>
           </button>
         </div>
       </div>
