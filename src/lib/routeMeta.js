@@ -28,7 +28,11 @@ export const META = {
     desc: 'OOH Earth is an early, open-source app for mapping and documenting advertising and street art in public space. What it is, who it is for, what exists today, and how to take part.',
     image: OG_IMAGES.default,
   },
-  '/': { title: 'OOH Earth — Public-space mapping with a critical-advertising perspective', desc: D, image: OG_IMAGES.default },
+  '/': {
+    title: 'OOH Earth — Public-space mapping with a critical-advertising perspective',
+    desc: D,
+    image: OG_IMAGES.default,
+  },
   '/map': {
     title: 'Field Atlas — OOH Earth',
     desc: 'An interactive atlas of documented outdoor advertising and public-space records, with moderation status shown where available.',

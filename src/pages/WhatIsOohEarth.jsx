@@ -47,12 +47,11 @@ export default function WhatIsOohEarth() {
             A worked example
           </h2>
           <p className="mt-3 text-base leading-relaxed text-silver/80">
-            This is an illustration of the kind of entry the app is built for, not a real record.
-            A resident passes a bus shelter on their usual route, photographs the advertisement on
-            it, and adds the street, the date and a short note: &ldquo;Two-sided digital panel,
-            replaced poster seen last week.&rdquo; The entry says what was seen, where and when. It
-            does not claim who owns the panel, whether it has permission, or how many people look at
-            it.
+            This is an illustration of the kind of entry the app is built for, not a real record. A
+            resident passes a bus shelter on their usual route, photographs the advertisement on it,
+            and adds the street, the date and a short note: &ldquo;Two-sided digital panel, replaced
+            poster seen last week.&rdquo; The entry says what was seen, where and when. It does not
+            claim who owns the panel, whether it has permission, or how many people look at it.
           </p>
         </section>
 
@@ -62,14 +61,22 @@ export default function WhatIsOohEarth() {
           </h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-base leading-relaxed text-silver/80">
             <li>
-              Look at the <Link to="/map" className="text-ozone underline">public map</Link> and see
-              what has been added near you.
+              Look at the{' '}
+              <Link to="/map" className="text-ozone underline">
+                public map
+              </Link>{' '}
+              and see what has been added near you.
             </li>
             <li>
               If you want to add something, use{' '}
-              <Link to="/report" className="text-ozone underline">the report page</Link>. If you are
-              asked to sign in, you can{' '}
-              <Link to="/register" className="text-ozone underline">create an account</Link>.
+              <Link to="/report" className="text-ozone underline">
+                the report page
+              </Link>
+              . If you are asked to sign in, you can{' '}
+              <Link to="/register" className="text-ozone underline">
+                create an account
+              </Link>
+              .
             </li>
             <li>
               Only record what you see during a journey you were already making. Do not remove or
@@ -77,7 +84,10 @@ export default function WhatIsOohEarth() {
             </li>
             <li>
               Tell us what was confusing or missing through the{' '}
-              <Link to="/contact" className="text-ozone underline">contact page</Link>.
+              <Link to="/contact" className="text-ozone underline">
+                contact page
+              </Link>
+              .
             </li>
           </ol>
         </section>
