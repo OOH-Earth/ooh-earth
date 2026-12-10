@@ -59,7 +59,7 @@ export default function Hero() {
         ))}
       </div>
 
-      <div className="relative z-20 flex h-full flex-col justify-between px-6 pb-6 pt-[calc(7rem_+_env(safe-area-inset-top))] md:px-10 md:pb-10 md:pt-[calc(8rem_+_env(safe-area-inset-top))]">
+      <div className="relative z-20 flex h-full flex-col justify-between px-6 pb-6 pt-[calc(7rem_+_env(safe-area-inset-top))] md:px-10 md:pb-10 md:pt-[calc(8rem_+_env(safe-area-inset-top))] md:max-lg:pt-[calc(8.5rem_+_env(safe-area-inset-top))]">
         <div className="flex items-center justify-end gap-3">
           <span className="flex shrink-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-silver/50">
             <Radio className="h-3 w-3 animate-flicker text-ozone" />

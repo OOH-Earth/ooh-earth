@@ -61,3 +61,34 @@ test('at 768px every control stays, with names, even at a larger text size', asy
   await expect(header.getByRole('button', { name: 'Command' })).toBeInViewport({ ratio: 1 });
   await expect(header.getByRole('button', { name: 'Open menu' })).toBeInViewport({ ratio: 1 });
 });
+
+// With enlarged text the header wraps to two rows; page tops must still start below it.
+for (const route of ['/', '/about']) {
+  test(`at 768px with larger text the header does not cover the top of ${route}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await mockBase44(page, { user: null, locations: {} });
+    await page.goto(route);
+    await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible({ timeout: 30_000 });
+    await page.addStyleTag({ content: 'html { font-size: 20px !important; }' });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          window.scrollTo(0, 0);
+          const headerBottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+          return [...document.querySelectorAll('main h1, main p, main span')]
+            .filter((el) => !el.closest('header') && el.textContent!.trim().length > 2)
+            .filter((el) => {
+              const b = el.getBoundingClientRect();
+              if (b.width < 4 || b.height < 4) return false;
+              for (let p: Element | null = el; p; p = p.parentElement)
+                if (getComputedStyle(p).position === 'fixed') return false;
+              return b.top < headerBottom - 1 && b.bottom > 2;
+            })
+            .map((el) => el.textContent!.trim().slice(0, 30));
+        }),
+      )
+      .toEqual([]);
+  });
+}

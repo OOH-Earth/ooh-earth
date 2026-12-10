@@ -33,7 +33,7 @@ export default function About() {
             className="absolute inset-0 h-full w-full object-cover opacity-50"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-void via-void/60 to-transparent" />
-          <div className="relative px-5 pb-16 md:px-8 md:pb-24">
+          <div className="relative px-5 pb-16 md:px-8 md:pb-24 md:max-lg:pt-44">
             <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
               // About
             </span>
