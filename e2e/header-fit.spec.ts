@@ -54,6 +54,9 @@ test('at 768px every control stays, with names, even at a larger text size', asy
   ])
     await expect(header.locator(`[aria-label="${name}"]`)).toBeVisible({ timeout: 30_000 });
   await expect(header.getByRole('button', { name: 'Command' })).toBeVisible({ timeout: 30_000 });
+  // Production's header is ~97px tall at this width; wrapping to a second row must not return.
+  const headerHeight = await header.evaluate((el) => el.getBoundingClientRect().height);
+  expect(headerHeight).toBeLessThanOrEqual(100);
   await page.addStyleTag({ content: 'html { font-size: 20px !important; }' });
   await expect(header.getByRole('button', { name: 'Command' })).toBeInViewport({ ratio: 1 });
   await expect(header.getByRole('button', { name: 'Open menu' })).toBeInViewport({ ratio: 1 });

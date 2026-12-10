@@ -26,7 +26,7 @@ export default function Nav() {
       className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background shadow-[0_1px_0_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="flex items-center justify-between gap-2 px-3 py-3 md:max-lg:flex-wrap md:px-8 md:py-4">
+      <div className="flex items-center justify-between gap-2 px-3 py-3 md:max-lg:flex-wrap md:max-lg:px-3 md:px-8 md:py-4">
         <div className="flex items-center gap-2">
           <Link
             to="/"
@@ -43,7 +43,7 @@ export default function Nav() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 md:max-lg:flex-wrap md:max-lg:justify-end">
+        <div className="flex items-center gap-2 md:max-lg:flex-wrap md:max-lg:justify-end md:max-lg:gap-1">
           <OfflineSyncBadge />
           <RadioMiniPlayer />
           <ThemeToggle />
