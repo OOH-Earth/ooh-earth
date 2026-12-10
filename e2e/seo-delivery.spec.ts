@@ -47,7 +47,13 @@ test.describe('SEO delivery', () => {
   }) => {
     await mockBase44(page, { user: null });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    // The runtime SEO provider injects the WebSite block; wait for it, not for network idle.
+    await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();
+    await expect
+      .poll(async () =>
+        (await page.locator('script[type="application/ld+json"]').allTextContents()).join(''),
+      )
+      .toContain('"WebSite"');
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(blocks.join('\n')).not.toMatch(/SearchAction|search_term_string/);
   });
