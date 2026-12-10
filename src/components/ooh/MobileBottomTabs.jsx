@@ -41,7 +41,7 @@ export default function MobileBottomTabs() {
     return (
       <button
         key={to}
-        onClick={() => navigate(to)}
+        onClick={() => navigate(to, { state: { scannerTap: Date.now() } })}
         aria-label={label}
         className="relative flex h-11 w-11 min-w-0 shrink items-center justify-center"
         style={{ WebkitTapHighlightColor: 'transparent' }}

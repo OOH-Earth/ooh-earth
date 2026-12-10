@@ -1,5 +1,5 @@
-import { useState, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ScanLine,
   Loader2,
@@ -30,6 +30,7 @@ import { BrandIcon } from '@/components/ooh/BrandBadge';
 import { metaFor } from '@/components/ooh/map/LocationThumb';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/lib/AuthContext';
 
 const SECTOR_LABELS = {
   fossil_fuel: 'Fossil Fuel',
@@ -67,6 +68,62 @@ const REVIEW_TEXT_FIELDS = [
   { key: 'ooh_operator', label: 'OOH Operator', icon: Building2 },
 ];
 
+/**
+ * Read-only strip of the photos in this scan. Rendered on every step so the
+ * image never disappears once analysis starts. Each tile has its own loading
+ * and error state; the cover (the only image sent to analysis) is labelled.
+ */
+function PhotoStrip({ photos }) {
+  const [state, setState] = useState({}); // url -> 'ok' | 'error'
+  if (!photos.length) return null;
+  return (
+    <div data-testid="photo-strip" className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {photos.map((url, i) => (
+          <div
+            key={`${url}-${i}`}
+            data-testid="photo-strip-tile"
+            className="relative h-20 w-20 overflow-hidden border border-slate2 bg-void"
+          >
+            {state[url] === 'error' ? (
+              <span className="flex h-full w-full items-center justify-center p-1 text-center font-mono text-[8px] uppercase text-flare">
+                Image failed to load
+              </span>
+            ) : (
+              <img
+                src={url}
+                alt={i === 0 ? 'Cover photo (analysed)' : `Extra photo ${i}`}
+                className="h-full w-full object-cover"
+                onLoad={() => setState((p) => ({ ...p, [url]: 'ok' }))}
+                onError={() => setState((p) => ({ ...p, [url]: 'error' }))}
+              />
+            )}
+            {i === 0 && (
+              <span className="absolute left-0 top-0 bg-ozone px-1 font-mono text-[7px] font-bold uppercase tracking-[0.1em] text-void">
+                Cover
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+      <PhotoScopeNote count={photos.length} />
+    </div>
+  );
+}
+
+function PhotoScopeNote({ count }) {
+  return (
+    <p
+      data-testid="photo-scope-note"
+      className="font-mono text-[10px] leading-relaxed text-silver/50"
+    >
+      {count > 1
+        ? `Only the cover photo is analysed. The other ${count - 1} photo${count > 2 ? 's are' : ' is'} saved as extra views of the same location (not analysed).`
+        : 'This photo will be analysed.'}
+    </p>
+  );
+}
+
 function reviewFromDetection(det) {
   return {
     brand_name: det.brand_name && det.brand_name !== 'Unknown' ? det.brand_name : '',
@@ -83,6 +140,8 @@ function reviewFromDetection(det) {
 
 export default function AdScanLab() {
   const { toast } = useToast();
+  const { isAuthenticated, isLoadingAuth } = useAuth();
+  const routeLocation = useLocation();
   const [photos, setPhotos] = useState([]); // uploaded file_urls; photos[0] is the cover/scan target
   const [uploading, setUploading] = useState(false);
   const uploadTrigger = useKeyboardFilePicker(uploading);
@@ -100,57 +159,96 @@ export default function AdScanLab() {
   // immediately, closing that window. See e2e/ad-scanner-resilience.spec.ts.
   const catalogingRef = useRef(false);
   const [cataloged, setCataloged] = useState(null);
+  // Kept after a finished scan is cleared, so the catalogue result stays reachable.
+  const [lastCataloged, setLastCataloged] = useState(null);
   const [photoCoords, setPhotoCoords] = useState(null);
   const [photoSource, setPhotoSource] = useState(null);
+  // Synchronous mirror of photos.length: a multi-file selection runs several
+  // handleCapture calls in one closure, so state read from render is stale.
+  const photoCountRef = useRef(0);
+  const gpsRef = useRef({}); // uploaded url -> {lat,lng} | null
 
   const handleCapture = useCallback(
     async (file) => {
+      if (photoCountRef.current >= MAX_PHOTOS) {
+        toast({ title: `Photo limit reached (${MAX_PHOTOS})`, variant: 'destructive' });
+        return false;
+      }
       const check = await validateImageFile(file);
       if (!check.ok) {
-        toast({ title: check.error, variant: 'destructive' });
-        return;
+        toast({ title: `${file.name || 'Photo'}: ${check.error}`, variant: 'destructive' });
+        return false;
       }
       setUploading(true);
-      // Only the first photo of a session drives GPS/location detection.
-      const isFirst = photos.length === 0;
-      if (isFirst) {
-        try {
-          const gps = await exifr.gps(file);
-          if (gps && isFinite(gps.latitude) && isFinite(gps.longitude)) {
-            setPhotoCoords({ lat: gps.latitude, lng: gps.longitude });
-            setPhotoSource('exif');
-          }
-        } catch {
-          /* no EXIF or not an image with GPS */
+      // GPS is read from every photo and remembered per uploaded URL; the pin
+      // always follows the CURRENT cover (see the effect below).
+      let gps = null;
+      try {
+        const g = await exifr.gps(file);
+        if (g && isFinite(g.latitude) && isFinite(g.longitude)) {
+          gps = { lat: g.latitude, lng: g.longitude };
         }
+      } catch {
+        /* no EXIF or not an image with GPS */
       }
       try {
         const { file_url } = await base44.integrations.Core.UploadFile({
           file: await compressImage(file),
         });
-        setPhotos((prev) => [...prev, file_url].slice(0, MAX_PHOTOS));
+        gpsRef.current[file_url] = gps;
+        photoCountRef.current += 1;
+        setPhotos((prev) => [...prev, file_url]);
+        return true;
       } catch {
-        toast({ title: 'Upload failed', variant: 'destructive' });
+        toast({ title: `Upload failed: ${file.name || 'photo'}`, variant: 'destructive' });
+        return false;
       } finally {
         setUploading(false);
       }
     },
-    [toast, photos.length],
+    [toast],
   );
 
   const handleFileSelect = useCallback(
     async (e) => {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
+      // Keep consuming files until the cap is reached, so a rejected or failed
+      // file does not use up a slot; only files never attempted are "skipped".
+      let tried = 0;
       for (const file of files) {
-        if (photos.length >= MAX_PHOTOS) break;
+        if (photoCountRef.current >= MAX_PHOTOS) break;
+        tried += 1;
         await handleCapture(file);
       }
+      const skipped = files.length - tried;
+      if (skipped > 0) {
+        toast({
+          title: `Only ${MAX_PHOTOS} photos per scan: ${skipped} file${skipped > 1 ? 's were' : ' was'} not added`,
+          variant: 'destructive',
+        });
+      }
     },
-    [handleCapture, photos.length],
+    [handleCapture, toast],
   );
 
-  const removePhoto = (i) => setPhotos((prev) => prev.filter((_, idx) => idx !== i));
+  useEffect(() => {
+    if (photoSource === 'manual') return;
+    const g = photos[0] ? gpsRef.current[photos[0]] : null;
+    if (g) {
+      setPhotoCoords(g);
+      setPhotoSource('exif');
+    } else if (photoSource === 'exif') {
+      setPhotoCoords(null);
+      setPhotoSource(null);
+    }
+  }, [photos, photoSource]);
+
+  const removePhoto = (i) => {
+    photoCountRef.current = Math.max(0, photoCountRef.current - 1);
+    setPhotos((prev) => prev.filter((_, idx) => idx !== i));
+  };
+  const makeCover = (i) => setPhotos((prev) => [prev[i], ...prev.filter((_, idx) => idx !== i)]);
 
   const runScan = async () => {
     if (!photos.length) return;
@@ -236,6 +334,9 @@ export default function AdScanLab() {
   };
 
   const reset = () => {
+    if (cataloged) setLastCataloged({ id: cataloged.id, title: cataloged.title });
+    photoCountRef.current = 0;
+    gpsRef.current = {};
     setPhotos([]);
     setDetection(null);
     setReview(null);
@@ -243,6 +344,19 @@ export default function AdScanLab() {
     setPhotoCoords(null);
     setPhotoSource(null);
   };
+
+  // The bottom-bar scanner button re-navigates to this same route. Give that
+  // tap a visible result: a finished scan starts a new one, otherwise return to
+  // the top without discarding work in progress.
+  const tapKey = routeLocation.state?.scannerTap;
+  const lastTapRef = useRef(tapKey);
+  useEffect(() => {
+    if (tapKey && tapKey !== lastTapRef.current) {
+      lastTapRef.current = tapKey;
+      if (cataloged) reset();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [tapKey]);
 
   const confidencePct = detection ? Math.round((detection.confidence || 0) * 100) : 0;
 
@@ -274,6 +388,17 @@ export default function AdScanLab() {
         {/* ── Step 1: Capture / upload (multi-photo) ──────────────────── */}
         {!detection && !scanning && (
           <div className="space-y-4">
+            {lastCataloged && (
+              <p
+                data-testid="last-cataloged"
+                className="border border-ozone/30 bg-ozone/5 px-3 py-2 font-mono text-[10px] leading-relaxed text-silver/70"
+              >
+                Previous scan cataloged{lastCataloged.title ? `: ${lastCataloged.title}` : ''}.{' '}
+                <Link to={`/location/${lastCataloged.id}`} className="text-ozone underline">
+                  Open record
+                </Link>
+              </p>
+            )}
             <div className="flex items-center justify-between">
               <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-silver/40">
                 Step 01 — Capture or upload{' '}
@@ -316,14 +441,40 @@ export default function AdScanLab() {
               <div className="flex flex-wrap gap-2">
                 {photos.map((url, i) => (
                   <div
-                    key={url}
+                    key={`${url}-${i}`}
                     className="relative h-20 w-20 overflow-hidden border border-slate2"
                   >
-                    <img src={url} alt="" className="h-full w-full object-cover" />
+                    <img
+                      src={url}
+                      alt={i === 0 ? 'Cover photo (analysed)' : `Extra photo ${i}`}
+                      className="h-full w-full object-cover"
+                      onError={(ev) => {
+                        ev.currentTarget.style.visibility = 'hidden';
+                        ev.currentTarget.parentElement
+                          ?.querySelector('[data-img-error]')
+                          ?.classList.replace('hidden', 'flex');
+                      }}
+                    />
+                    <span
+                      data-img-error
+                      className="absolute inset-0 hidden items-center justify-center p-1 text-center font-mono text-[8px] uppercase text-flare"
+                    >
+                      Image failed to load
+                    </span>
                     {i === 0 && (
                       <span className="absolute left-0 top-0 bg-ozone px-1 font-mono text-[7px] font-bold uppercase tracking-[0.1em] text-void">
                         Cover
                       </span>
+                    )}
+                    {i > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => makeCover(i)}
+                        aria-label={`Use photo ${i + 1} as cover`}
+                        className="absolute bottom-0 left-0 right-0 bg-void/80 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-silver hover:text-ozone"
+                      >
+                        Set cover
+                      </button>
                     )}
                     <button
                       type="button"
@@ -337,6 +488,8 @@ export default function AdScanLab() {
                 ))}
               </div>
             )}
+
+            {photos.length > 0 && <PhotoScopeNote count={photos.length} />}
 
             {photos.length > 0 && (
               // This block only renders while !scanning (see the outer
@@ -364,6 +517,10 @@ export default function AdScanLab() {
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-silver/50">
               Analyzing image…
             </span>
+            <PhotoStrip photos={photos} />
+            <span className="font-mono text-[9px] text-silver/40">
+              Only the cover photo is sent for analysis.
+            </span>
           </div>
         )}
 
@@ -372,6 +529,7 @@ export default function AdScanLab() {
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-silver/40">
               Step 03 — Detection results
             </div>
+            <PhotoStrip photos={photos} />
 
             {/* ── Detection dossier ── terminal window frame */}
             <div className="relative border border-slate2 bg-card crt-scanlines">
@@ -676,6 +834,21 @@ export default function AdScanLab() {
                     to attach to the gallery
                   </span>
                 )}
+                {!isAuthenticated && !isLoadingAuth && (
+                  <span
+                    data-testid="signed-out-notice"
+                    className="px-4 text-center font-mono text-[10px] leading-relaxed text-flare"
+                  >
+                    Submitted for moderation. Pending records are visible only to their creator, so
+                    sign in to open this one.{' '}
+                    <Link
+                      to={`/login?returnTo=${encodeURIComponent(`/location/${cataloged.id}`)}`}
+                      className="underline"
+                    >
+                      Sign in
+                    </Link>
+                  </span>
+                )}
                 <Link
                   to={`/location/${cataloged.id}`}
                   className="group flex w-full items-center justify-between gap-2 border-2 border-ozone bg-ozone px-5 py-4 font-mono text-[13px] font-bold uppercase tracking-[0.2em] text-void transition-colors hover:bg-flare hover:border-flare"
@@ -685,6 +858,13 @@ export default function AdScanLab() {
                   </span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-silver/60 transition-colors hover:text-ozone"
+                >
+                  <RotateCcw className="h-3 w-3" /> Scan another
+                </button>
               </div>
             ) : (
               <button
