@@ -95,7 +95,7 @@ function PhotoStrip({ photos, analysis = null }) {
             ) : (
               <img
                 src={url}
-                alt={i === 0 ? 'Cover photo (analysed)' : `Extra photo ${i}`}
+                alt={i === 0 ? 'Cover photo' : `Photo ${i + 1}`}
                 className="h-full w-full object-cover"
                 onLoad={() => setState((p) => ({ ...p, [url]: 'ok' }))}
                 onError={() => setState((p) => ({ ...p, [url]: 'error' }))}
@@ -449,7 +449,7 @@ export default function AdScanLab() {
               {photos.length > 0 && (
                 <button
                   onClick={reset}
-                  className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-silver/40 transition-colors hover:text-ozone"
+                  className="flex min-h-11 items-center gap-1.5 px-2 font-mono text-[9px] uppercase tracking-[0.2em] text-silver/40 transition-colors hover:text-ozone"
                 >
                   <RotateCcw className="h-3 w-3" /> Clear all
                 </button>
@@ -482,50 +482,52 @@ export default function AdScanLab() {
             {photos.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {photos.map((url, i) => (
-                  <div
-                    key={`${url}-${i}`}
-                    className="relative h-20 w-20 overflow-hidden border border-slate2"
-                  >
-                    <img
-                      src={url}
-                      alt={i === 0 ? 'Cover photo (analysed)' : `Extra photo ${i}`}
-                      className="h-full w-full object-cover"
-                      onError={(ev) => {
-                        ev.currentTarget.style.visibility = 'hidden';
-                        ev.currentTarget.parentElement
-                          ?.querySelector('[data-img-error]')
-                          ?.classList.replace('hidden', 'flex');
-                      }}
-                    />
-                    <span
-                      data-img-error
-                      className="absolute inset-0 hidden items-center justify-center p-1 text-center font-mono text-[8px] uppercase text-flare"
-                    >
-                      Image failed to load
-                    </span>
-                    {i === 0 && (
-                      <span className="absolute left-0 top-0 bg-ozone px-1 font-mono text-[7px] font-bold uppercase tracking-[0.1em] text-void">
-                        Cover
+                  <div key={`${url}-${i}`} className="flex w-24 flex-col gap-1">
+                    <div className="relative h-24 w-24 overflow-hidden border border-slate2">
+                      <img
+                        src={url}
+                        alt={i === 0 ? 'Cover photo' : `Photo ${i + 1}`}
+                        className="h-full w-full object-cover"
+                        onError={(ev) => {
+                          ev.currentTarget.style.visibility = 'hidden';
+                          ev.currentTarget.parentElement
+                            ?.querySelector('[data-img-error]')
+                            ?.classList.replace('hidden', 'flex');
+                        }}
+                      />
+                      <span
+                        data-img-error
+                        className="absolute inset-0 hidden items-center justify-center p-1 text-center font-mono text-[8px] uppercase text-flare"
+                      >
+                        Image failed to load
                       </span>
-                    )}
-                    {i > 0 && (
+                      {i === 0 && (
+                        <span className="absolute left-0 top-0 bg-ozone px-1 font-mono text-[7px] font-bold uppercase tracking-[0.1em] text-void">
+                          Cover
+                        </span>
+                      )}
+                    </div>
+                    {/* Controls sit below the image so each target is at least 44px. */}
+                    <div className="flex items-stretch gap-1">
+                      {i > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => makeCover(i)}
+                          aria-label={`Use photo ${i + 1} as cover`}
+                          className="min-h-11 flex-1 border border-slate2 bg-void/80 px-1 font-mono text-[9px] uppercase tracking-[0.1em] text-silver hover:text-ozone"
+                        >
+                          Set cover
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => makeCover(i)}
-                        aria-label={`Use photo ${i + 1} as cover`}
-                        className="absolute bottom-0 left-0 right-0 bg-void/80 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-silver hover:text-ozone"
+                        onClick={() => removePhoto(i)}
+                        aria-label="Remove photo"
+                        className="ml-auto flex min-h-11 min-w-11 items-center justify-center border border-slate2 bg-void/80 text-silver transition-colors hover:text-flare"
                       >
-                        Set cover
+                        <X className="h-3.5 w-3.5" />
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removePhoto(i)}
-                      aria-label="Remove photo"
-                      className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center bg-void/80 text-silver transition-colors hover:text-flare"
-                    >
-                      <X className="h-2.5 w-2.5" />
-                    </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -905,7 +907,7 @@ export default function AdScanLab() {
                 <button
                   type="button"
                   onClick={reset}
-                  className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-silver/60 transition-colors hover:text-ozone"
+                  className="flex min-h-11 items-center gap-1.5 px-2 font-mono text-[10px] uppercase tracking-[0.2em] text-silver/60 transition-colors hover:text-ozone"
                 >
                   <RotateCcw className="h-3 w-3" /> Scan another
                 </button>
