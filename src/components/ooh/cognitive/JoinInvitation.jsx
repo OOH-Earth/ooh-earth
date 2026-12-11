@@ -130,7 +130,7 @@ export default function JoinInvitation() {
           You can keep browsing without an account. An account ties your reports to you.
         </p>
         <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-silver/80">
-          <li>– Reopen your own pending reports. They stay private until moderated.</li>
+          <li>– See your own pending reports. They stay private until moderated.</li>
           <li>– Edit your profile and export the captures you have filed.</li>
           <li>– Optionally publish a Founding Profile. It is off by default.</li>
         </ul>
