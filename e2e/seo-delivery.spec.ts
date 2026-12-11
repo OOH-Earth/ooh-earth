@@ -15,7 +15,7 @@ test.describe('SEO delivery', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'What is OOH Earth?' })).toBeVisible();
     await expect(page).toHaveTitle(/What is OOH Earth\?/);
     const desc = await page.locator('meta[name="description"]').getAttribute('content');
-    expect(desc).toContain('early, open-source app');
+    expect(desc).toContain('early-stage, open-source app');
     expect(desc).not.toMatch(/every (corporate|billboard)/i);
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
@@ -24,6 +24,57 @@ test.describe('SEO delivery', () => {
         /an illustration of the kind of entry the app is built for, not a real record/i,
       ),
     ).toBeVisible();
+  });
+
+  test('/what-is-ooh-earth copy: approved intro, care note, Today vs direction, UN reference', async ({
+    page,
+  }) => {
+    await mockBase44(page, { user: null });
+    await page.goto('/what-is-ooh-earth');
+    const main = page.locator('main');
+    await expect(main).toContainText(
+      'OOH Earth is an early-stage, open-source app for mapping advertising, street art and the changing use of shared spaces.',
+    );
+    await expect(main).toContainText(
+      'Add located photographs and notes to help communities understand what occupies public space',
+    );
+    const intro = (await page.getByTestId('intro').innerText()).toLowerCase();
+    expect(intro).not.toContain('lawfully');
+    expect(intro).not.toContain('local stories');
+    const text = (await main.innerText()).toLowerCase();
+    await expect(main).toContainText('Document with care.');
+    await expect(main).toContainText('Submitting a record does not authorise changing a site.');
+    // Today lists what exists; direction is explicitly exploratory; the example stays labelled.
+    await expect(page.getByRole('heading', { level: 2, name: 'Today' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Our direction' })).toBeVisible();
+    await expect(main).toContainText('not a list of features that exist today');
+    await expect(main).toContainText('Illustrative example');
+    await expect(main.getByRole('checkbox')).toHaveCount(0);
+    // Rights reference: exact UN link, no endorsement or blanket-permission claim.
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Public space and creative expression' }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole('link', { name: 'Universal Declaration of Human Rights' }),
+    ).toHaveAttribute(
+      'href',
+      'https://www.un.org/en/about-us/universal-declaration-of-human-rights',
+    );
+    await expect(main).toContainText(
+      'they do not establish permission to use or alter a particular site',
+    );
+    expect(text).not.toMatch(/endorsed by|in partnership with the (un|united nations)/);
+  });
+
+  test('/what-is-ooh-earth has no horizontal overflow at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await mockBase44(page, { user: null });
+    await page.goto('/what-is-ooh-earth');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test('home description makes no unsupported "every offense/billboard" claim', async ({
