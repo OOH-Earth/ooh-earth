@@ -28,7 +28,7 @@ export const META = {
     desc: 'OOH Earth is an early-stage, open-source app for mapping advertising, street art and the changing use of shared spaces. What exists today, our direction, and how to take part.',
     image: OG_IMAGES.default,
   },
-  '/': { title: 'OOH Earth — Street Art & Adbusting Maps', desc: D, image: OG_IMAGES.default },
+  '/': { title: 'OOH Earth — Street Art & Adbusting Maps', desc: D, image: null },
   '/map': {
     title: 'Field Atlas — OOH Earth',
     desc: 'An interactive atlas of documented outdoor advertising and public-space records, with moderation status shown where available.',
@@ -62,7 +62,7 @@ export const META = {
   '/about': {
     title: 'About — OOH Earth',
     desc: 'OOH Earth documents outdoor advertising and supports community-led adbusting, research, photography, and creative remixes.',
-    image: OG_IMAGES.default,
+    image: null,
   },
   '/support': {
     title: 'Support — OOH Earth',
@@ -376,11 +376,20 @@ export const META = {
   },
 };
 
+// Neutral metadata for a direct /location/:id URL. Record-specific details are
+// applied in the browser only for a verified record (see LocationDetail); the
+// route itself never names a record and carries no image.
+export const LOCATION_META = {
+  title: 'Location record — OOH Earth',
+  desc: 'A documented advertising or public-space record on the OOH Earth map.',
+  image: null,
+};
+
 // Dynamic-route fallbacks (prefix → meta)
 const PREFIXES = [
   ['/store/', META['/store']],
   ['/blog/', META['/blog']],
-  ['/location/', META['/map']],
+  ['/location/', LOCATION_META],
   ['/bus-stop/', META['/bus-stops']],
   ['/category/', META['/categories']],
   ['/capital/', META['/campaign']],
