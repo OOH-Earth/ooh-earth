@@ -33,7 +33,7 @@ function rowFor(page: import('@playwright/test').Page, label: string) {
 }
 
 test.describe('Lab Admin — Social Cards (SeoAdminPanel)', () => {
-  test('a dynamic route (Location) shows its real category fallback image, not the generic default', async ({
+  test('a dynamic route (Location) shows no preview image, matching what the app applies', async ({
     page,
   }) => {
     await mockBase44(page, { user: ADMIN_USER, locations: {} });
@@ -41,9 +41,8 @@ test.describe('Lab Admin — Social Cards (SeoAdminPanel)', () => {
 
     const row = rowFor(page, 'Location (detail)');
     await expect(row).toBeVisible({ timeout: 10_000 });
-    const img = row.locator('img').first();
-    await expect(img).toHaveAttribute('src', OG_IMAGES.map);
-    await expect(img).not.toHaveAttribute('src', OG_IMAGES.default);
+    // Location pages intentionally apply no preview image (routeMeta LOCATION_META).
+    await expect(row.locator('img')).toHaveCount(0);
   });
 
   test('a dynamic route never renders a broken preview link (no literal ":id" URL)', async ({
@@ -85,44 +84,29 @@ test.describe('Lab Admin — Social Cards (SeoAdminPanel)', () => {
     await expect(titleInput).not.toHaveValue('');
   });
 
-  test('generating a card for a dynamic route succeeds using the pre-filled title', async ({
+  test('Generate buttons are disabled: generated cards are not applied anywhere', async ({
     page,
   }) => {
     await mockBase44(page, { user: ADMIN_USER, locations: {} });
-    await page.route('**/functions/generateOgImage', (route) =>
-      route.fulfill({
-        json: {
-          ok: true,
-          url: 'https://media.base44.com/images/public/test/generated-location-card.png',
-          saved: { id: 'pm-1', path: '/location/:id', og_generated: true },
-        },
-      }),
-    );
     await openSeoPanel(page);
-
+    await expect(page.getByRole('button', { name: /Generate all missing/i })).toBeDisabled();
     const row = rowFor(page, 'Location (detail)');
-    await row.getByRole('button', { name: /Generate card/i }).click();
-    await expect(page.getByText('Social card generated')).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText('Add a title first')).toHaveCount(0);
+    await expect(row.getByRole('button', { name: /Generate card/i })).toBeDisabled();
+    await expect(page.getByText(/Custom preview images are switched off site-wide/)).toBeVisible();
   });
 
-  test('an existing static route (the OOH Earth landing page) still generates its card unchanged', async ({
+  test('a stored generated card is never shown as the applied preview; title edits still work', async ({
     page,
   }) => {
     await mockBase44(page, { user: ADMIN_USER, locations: {} });
-    await page.route('**/functions/generateOgImage', (route) =>
-      route.fulfill({
-        json: {
-          ok: true,
-          url: 'https://media.base44.com/images/public/test/generated-home-card.png',
-          saved: { id: 'pm-2', path: '/', og_generated: true },
-        },
-      }),
-    );
     await openSeoPanel(page);
-
-    const row = rowFor(page, 'OOH Earth');
-    await row.getByRole('button', { name: /Generate card/i }).click();
-    await expect(page.getByText('Social card generated')).toBeVisible({ timeout: 10_000 });
+    const row = rowFor(page, 'Location (detail)');
+    await expect(row.getByText('No preview image', { exact: true })).toBeVisible();
+    // Other routes keep the static image they really apply.
+    const field = rowFor(page, 'Field Atlas');
+    await expect(field.locator('img').first()).toHaveAttribute('src', OG_IMAGES.map);
+    await expect(field.getByText('Applied image')).toBeVisible();
+    // Applied fields remain editable.
+    await expect(row.locator('input').first()).toBeEditable();
   });
 });

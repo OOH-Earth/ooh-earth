@@ -197,14 +197,17 @@ export default function FounderProfile() {
   }, [handle]);
 
   useSeo(
-    profile
+    state === 'found' && profile
       ? {
           title: `${profile.full_name || profile.handle} — OOH Earth`,
-          description:
-            profile.bio ||
-            `${profile.full_name || profile.handle}'s Founding Profile on OOH Earth.`,
+          // Only fields in the public-profile projection; bio capped for a snippet.
+          description: profile.bio
+            ? profile.bio.length > 160
+              ? `${profile.bio.slice(0, 159).trimEnd()}…`
+              : profile.bio
+            : `${profile.full_name || profile.handle}'s Founding Profile on OOH Earth.`,
         }
-      : undefined,
+      : null,
   );
 
   if (state === 'loading') {
