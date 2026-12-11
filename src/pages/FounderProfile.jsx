@@ -202,9 +202,11 @@ export default function FounderProfile() {
           title: `${profile.full_name || profile.handle} — OOH Earth`,
           // Only fields in the public-profile projection; bio capped for a snippet.
           description: profile.bio
-            ? profile.bio.length > 160
-              ? `${profile.bio.slice(0, 159).trimEnd()}…`
-              : profile.bio
+            ? (() => {
+                const flat = String(profile.bio).replace(/\s+/g, ' ').trim();
+                const chars = Array.from(flat);
+                return chars.length > 160 ? `${chars.slice(0, 159).join('').trimEnd()}…` : flat;
+              })()
             : `${profile.full_name || profile.handle}'s Founding Profile on OOH Earth.`,
         }
       : null,

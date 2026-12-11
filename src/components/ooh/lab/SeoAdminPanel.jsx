@@ -315,7 +315,7 @@ export default function SeoAdminPanel() {
         <button
           onClick={saveAll}
           disabled={savingAll.active || !records}
-          className="ml-auto flex items-center gap-1.5 border border-silver/60 bg-silver/5 px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-silver transition-colors hover:bg-silver hover:text-void disabled:opacity-50"
+          className="ml-auto flex items-center gap-1.5 border border-silver/60 bg-silver/5 px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-silver transition-colors hover:bg-silver hover:text-void disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ozone/10 disabled:hover:text-ozone"
         >
           {savingAll.active ? (
             <Loader2 className="h-3 w-3 animate-spin" />
@@ -331,7 +331,7 @@ export default function SeoAdminPanel() {
           disabled
           title="Disabled: generated cards are not applied to any page"
           aria-disabled="true"
-          className="flex items-center gap-1.5 border border-ozone bg-ozone/10 px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-ozone transition-colors hover:bg-ozone hover:text-void disabled:opacity-50"
+          className="flex items-center gap-1.5 border border-ozone bg-ozone/10 px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-ozone transition-colors hover:bg-ozone hover:text-void disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ozone/10 disabled:hover:text-ozone"
         >
           {bulkGen.active ? (
             <Loader2 className="h-3 w-3 animate-spin" />
@@ -421,7 +421,7 @@ export default function SeoAdminPanel() {
                     disabled
                     aria-disabled="true"
                     title="Disabled: generated cards are not applied to any page"
-                    className="mt-1.5 flex w-[148px] items-center justify-center gap-1.5 border border-ozone/50 bg-ozone/10 px-2 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-ozone transition-colors hover:bg-ozone hover:text-void disabled:opacity-50"
+                    className="mt-1.5 flex w-[148px] items-center justify-center gap-1.5 border border-ozone/50 bg-ozone/10 px-2 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-ozone transition-colors hover:bg-ozone hover:text-void disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ozone/10 disabled:hover:text-ozone"
                   >
                     {genPath === route.path ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -466,7 +466,7 @@ export default function SeoAdminPanel() {
                     <button
                       onClick={() => save(route.path)}
                       disabled={savingPath === route.path}
-                      className="flex items-center gap-1.5 border border-ozone bg-ozone px-3 py-1 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-void transition-colors hover:bg-flare hover:border-flare disabled:opacity-50"
+                      className="flex items-center gap-1.5 border border-ozone bg-ozone px-3 py-1 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-void transition-colors hover:bg-flare hover:border-flare disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ozone/10 disabled:hover:text-ozone"
                     >
                       {savingPath === route.path ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
