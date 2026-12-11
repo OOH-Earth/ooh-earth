@@ -1,12 +1,13 @@
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import {
-  adoptCapture,
-  isInterrupted,
+  isSendable,
+  mayHaveArrived,
   removeCapture,
-  sendAgain,
+  sendNow,
   verifyQueueIdentity,
 } from '@/lib/offlineQueue';
-import { ANONYMOUS, classifyQueueItem, getQueueIdentity } from '@/lib/queueIdentity';
+import { ANONYMOUS, classifyQueueItem } from '@/lib/queueIdentity';
+import { useEffect, useState } from 'react';
 
 /**
  * Reports saved on this device that have not been confirmed as received. Another account's
@@ -17,58 +18,60 @@ export default function SavedDrafts({
   onOpenChange,
   items,
   onSend,
-  onRetry,
   syncing,
   returnFocusRef,
 }) {
-  // Whether an earlier attempt may have reached the server.
-  const mayHaveArrived = (item) => Boolean(item.delivery_unknown || isInterrupted(item));
+  const [notice, setNotice] = useState('');
+  const [copyText, setCopyText] = useState(null);
 
+  // Opening the drafts settles who is signed in, if that is not yet known.
+  useEffect(() => {
+    if (open) verifyQueueIdentity();
+  }, [open]);
+
+  /** @returns {{ kind: string, label: string, readable: boolean, note: string, action?: string, heading?: string }} */
   const describe = (item) => {
     const kind = classifyQueueItem(item);
     const title = item.payload?.title || 'Saved report';
-    // A title is shown only to its confirmed author, or when it was written anonymously.
-    const label =
-      kind === 'own' || item.owner === ANONYMOUS
-        ? title
-        : item.owner
-          ? 'Saved under an account'
-          : 'Saved report (no recorded author)';
-    if (kind === 'foreign') return { kind, label, note: 'Sign in to that account to send it.' };
+    // A title, and the contents, are shown only to the confirmed author, or when it was
+    // written anonymously.
+    const readable = kind === 'own' || item.owner === ANONYMOUS;
+    const label = readable
+      ? title
+      : item.owner
+        ? 'Saved under an account'
+        : 'Saved report (no recorded author)';
+    // A draft with no recorded author may be a member's, so it is not shown or copied.
+    const draft = { kind, label, readable };
+    if (kind === 'foreign') return { ...draft, note: 'Sign in to that account to send it.' };
     if (kind === 'unresolved')
-      return { kind, label, note: 'Waiting to check who is signed in before sending.' };
-    if (kind === 'adoptable')
-      return {
-        kind,
-        label,
-        action: 'Send now',
-        note: mayHaveArrived(item)
-          ? 'Saved earlier and may already have arrived. It is sent only if you choose to.'
-          : 'Saved before this sign-in. It is sent only if you choose to.',
-      };
-    if (isInterrupted(item))
-      return {
-        kind,
-        label,
-        action: 'Send again',
-        note: 'Sending was interrupted, so it may have arrived. Check before sending again.',
-      };
+      return { ...draft, note: 'Waiting to check who is signed in before sending.' };
+    const unknown = mayHaveArrived(item);
     if (item.failure === 'rejected')
       return {
-        kind,
-        label,
+        ...draft,
         action: 'Try again',
-        note: mayHaveArrived(item)
+        note: unknown
           ? 'The server refused the last attempt. An earlier one may have arrived.'
           : 'The server refused this report.',
       };
-    let note = 'Waiting to send.';
-    if (item.status === 'failed')
-      note =
-        'Delivery not confirmed and automatic retries have stopped. Sending again could create a second copy.';
-    else if (item.in_flight) note = 'Sending now.';
-    else if (mayHaveArrived(item)) note = 'Delivery not confirmed. It will be sent again.';
-    return { kind, label, note };
+    if (unknown)
+      return {
+        ...draft,
+        action: kind === 'adoptable' ? 'Send now' : 'Send again',
+        heading: 'Delivery not confirmed',
+        note: 'It may or may not have arrived. It is not sent again unless you choose to, and sending again may create a second report.',
+      };
+    if (kind === 'adoptable')
+      return {
+        ...draft,
+        action: 'Send now',
+        note: 'Saved before this sign-in and not sent. It is sent only if you choose to.',
+      };
+    return {
+      ...draft,
+      note: item.in_flight ? 'Sending now.' : 'Not sent yet. It is sent when you are online.',
+    };
   };
 
   const discard = async (item) => {
@@ -78,19 +81,46 @@ export default function SavedDrafts({
     if (window.confirm(warning)) await removeCapture(item.id);
   };
 
-  const act = async (item, draft) => {
+  const act = async (item) => {
     if (
       mayHaveArrived(item) &&
-      !window.confirm('Send this report? If an earlier attempt arrived, there will be two.')
+      !window.confirm(
+        'Delivery of the earlier attempt is not confirmed. If it arrived, there will be two reports. Send again?',
+      )
     )
       return;
-    let applied;
-    if (draft.kind === 'adoptable') {
-      await verifyQueueIdentity();
-      const now = getQueueIdentity();
-      applied = now.confirmed && (await adoptCapture(item, now.id));
-    } else applied = await sendAgain(item);
-    if (applied) onSend();
+    setNotice('Sending…');
+    const outcome = await sendNow(item).catch((error) => {
+      console.warn('Send failed before completing:', error?.name);
+      return 'error';
+    });
+    setNotice(
+      {
+        sent: 'Sent.',
+        offline: 'You are offline. Nothing was sent.',
+        held: 'Not sent: this draft or the signed-in account changed. Check it and try again.',
+        rejected: 'The server refused this report.',
+        unconfirmed: 'Delivery not confirmed. The draft is still saved.',
+        error: 'This device could not complete that. The draft is still saved.',
+      }[outcome],
+    );
+  };
+
+  // A copy the person can keep or pass on, without sending anything.
+  const copy = async (item) => {
+    const text = JSON.stringify(
+      { saved: new Date(item.created).toISOString(), type: item.entityType, ...item.payload },
+      null,
+      2,
+    );
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyText(null);
+      setNotice('Details copied.');
+    } catch {
+      setCopyText({ id: item.id, text });
+      setNotice('Select the text below to copy it.');
+    }
   };
 
   return (
@@ -107,14 +137,17 @@ export default function SavedDrafts({
           Kept on this device until the server confirms them or you discard them.
         </DialogDescription>
         {items.length === 0 && <p className="text-sm text-darkgray">No saved drafts.</p>}
-        {items.length > 0 && (
+        <p role="status" className="text-sm text-silver empty:hidden">
+          {notice}
+        </p>
+        {items.some(isSendable) && (
           <button
             type="button"
-            onClick={onRetry}
+            onClick={onSend}
             disabled={syncing}
             className="min-h-11 border border-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ozone disabled:opacity-50"
           >
-            {syncing ? 'Sending…' : 'Retry now'}
+            {syncing ? 'Sending…' : 'Send waiting reports'}
           </button>
         )}
         <ul className="grid gap-2">
@@ -125,18 +158,30 @@ export default function SavedDrafts({
                 <p className="break-words font-mono text-[11px] font-bold text-silver">
                   {draft.label}
                 </p>
+                {draft.heading && (
+                  <p className="mt-1 text-xs font-bold text-flare">{draft.heading}</p>
+                )}
                 <p className="mt-1 text-xs text-darkgray">
                   {new Date(item.created).toLocaleString()}
                   {draft.note ? ` · ${draft.note}` : ''}
                 </p>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex flex-wrap gap-2">
                   {draft.action && (
                     <button
                       type="button"
-                      onClick={() => act(item, draft)}
+                      onClick={() => act(item)}
                       className="min-h-11 border border-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ozone"
                     >
                       {draft.action}
+                    </button>
+                  )}
+                  {draft.readable && (
+                    <button
+                      type="button"
+                      onClick={() => copy(item)}
+                      className="min-h-11 border border-slate2 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-darkgray hover:border-ozone hover:text-ozone"
+                    >
+                      Copy details
                     </button>
                   )}
                   <button
@@ -147,6 +192,15 @@ export default function SavedDrafts({
                     Discard
                   </button>
                 </div>
+                {draft.readable && copyText?.id === item.id && (
+                  <textarea
+                    readOnly
+                    aria-label="Report details"
+                    value={copyText.text}
+                    onFocus={(event) => event.target.select()}
+                    className="mt-2 h-32 w-full border border-slate2 bg-void p-2 font-mono text-[11px] text-silver"
+                  />
+                )}
               </li>
             );
           })}

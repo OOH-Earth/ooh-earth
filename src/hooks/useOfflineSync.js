@@ -4,22 +4,20 @@ import {
   removeCapture,
   recordDeliveryFailure,
   verifyQueueIdentity,
-  retryCapture,
   deliverItem,
   isSendable,
+  isUnsent,
   isInterrupted,
+  mayHaveArrived,
   isSendingHere,
 } from '@/lib/offlineQueue';
-import { classifyQueueItem } from '@/lib/queueIdentity';
+import { getQueueIdentity } from '@/lib/queueIdentity';
 
 export function useOfflineSync() {
   const [pending, setPending] = useState([]);
   const [syncing, setSyncing] = useState(false);
-  // Guards against two flush() calls running over the same queue at once
-  // (the 'online' event and the 30s interval can fire back-to-back) --
-  // without this, a single real failure could get incrementRetries()
-  // called twice for one item, reaching MAX_RETRIES in half the intended
-  // number of real attempts.
+  // Guards against two flush() calls running over the same queue at once (the 'online' event
+  // and the 30s interval can fire back-to-back).
   const flushingRef = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -41,17 +39,17 @@ export function useOfflineSync() {
     // render to happen before this function's first await point.
     setSyncing(true);
     try {
-      if ((await listCaptures()).some((item) => item.status !== 'failed' && !item.in_flight))
+      // Only drafts that were never attempted are ever sent here. Identity is also checked
+      // when it is still unknown, so that held drafts can be acted on.
+      const saved = await listCaptures();
+      if (saved.some(isUnsent) || (saved.length && !getQueueIdentity().confirmed))
         await verifyQueueIdentity();
       const items = await listCaptures();
-      // Automatic retries only ever touch pending items -- a 'failed' item
-      // stopped being retried automatically the moment it hit MAX_RETRIES;
-      // retryCapture() (via retryFailed below) is the only path back.
-      const retryable = items.filter((item) => isSendable(item));
-      if (!retryable.length) return;
+      const unsent = items.filter((item) => isSendable(item));
+      if (!unsent.length) return;
 
       let changed = false;
-      for (const item of retryable) {
+      for (const item of unsent) {
         try {
           await deliverItem(item);
           await removeCapture(item.id);
@@ -74,39 +72,6 @@ export function useOfflineSync() {
     } finally {
       setSyncing(false);
       flushingRef.current = false;
-    }
-  }, [refresh]);
-
-  // User-initiated: retries every currently-failed item once. Not called
-  // automatically (see flush()'s retryable filter above) -- a failed item
-  // only syncs again when the user asks it to.
-  const retryFailed = useCallback(async () => {
-    setSyncing(true);
-    try {
-      await verifyQueueIdentity();
-      const items = await listCaptures();
-      const failed = items.filter(
-        // A refused draft would only be refused again; it has its own button.
-        (item) =>
-          item.status === 'failed' &&
-          item.failure !== 'rejected' &&
-          classifyQueueItem(item) === 'own',
-      );
-      if (!failed.length) return;
-      for (const item of failed) {
-        try {
-          await retryCapture(item.id);
-        } catch (err) {
-          // retryCapture already catches its own remote-submit failure and
-          // returns {status:'failed'} for that case -- this only guards the
-          // rarer IndexedDB-layer failure, so one item's storage error
-          // doesn't stop the rest of a multi-item manual retry.
-          console.warn('Manual retry errored for item', item.id, err?.message);
-        }
-      }
-      await refresh();
-    } finally {
-      setSyncing(false);
     }
   }, [refresh]);
 
@@ -134,7 +99,8 @@ export function useOfflineSync() {
     };
   }, [flush, refresh]);
 
-  const needsAttention = (item) => item.status === 'failed' || isInterrupted(item);
+  const needsAttention = (item) =>
+    item.status === 'failed' || isInterrupted(item) || mayHaveArrived(item);
   const pendingOnly = pending.filter((item) => !needsAttention(item));
   const failedOnly = pending.filter(needsAttention);
 
@@ -146,7 +112,6 @@ export function useOfflineSync() {
     failedCount: failedOnly.length,
     syncing,
     flush,
-    retryFailed,
     refresh,
   };
 }

@@ -74,7 +74,7 @@ export default defineConfig({
         'founding-profile.spec.ts',
         'header-fit.spec.ts',
         'submission-recovery.spec.ts',
-        'offline-queue-retry.spec.ts',
+        'retry-containment.spec.ts',
       ],
     },
   ],
