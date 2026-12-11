@@ -25,7 +25,7 @@ const D =
 export const META = {
   '/what-is-ooh-earth': {
     title: 'What is OOH Earth? — OOH Earth',
-    desc: 'OOH Earth is an early, open-source app for mapping and documenting advertising and street art in public space. What it is, who it is for, what exists today, and how to take part.',
+    desc: 'OOH Earth is an early-stage, open-source app for mapping advertising, street art and the changing use of shared spaces. What exists today, our direction, and how to take part.',
     image: OG_IMAGES.default,
   },
   '/': { title: 'OOH Earth — Street Art & Adbusting Maps', desc: D, image: OG_IMAGES.default },
