@@ -53,6 +53,13 @@ function normalizeSeed(rec) {
   };
 }
 
+function excerpt(text, max = 160) {
+  const t = String(text || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+}
+
 export default function LocationDetail() {
   const { id } = useParams();
   const queryClient = useQueryClient();
@@ -137,27 +144,25 @@ export default function LocationDetail() {
     },
   });
 
+  // Record-specific metadata only for a publicly published (verified) record.
+  // While loading, on error/not found, or for pending/rejected records the route
+  // keeps its neutral generic head. No image is ever set from the record, and
+  // the description is a short, plain excerpt.
+  const publicMeta = !loading && loc && loc.status === 'verified';
   useSeo(
-    loc
+    publicMeta
       ? {
-          title: `${loc.title} — OOH Earth Atlas`,
-          desc:
+          title: `${loc.title} — OOH Earth`,
+          desc: excerpt(
             loc.notes || loc.address || `${metaFor(loc.type).label} logged on the public record.`,
-          image: loc.image_url,
+          ),
           type: 'article',
-          jsonLd: {
-            '@context': 'https://schema.org',
-            '@type': 'Place',
-            name: loc.title,
-            description: loc.notes || loc.address || '',
-            image: loc.image_url ? [loc.image_url] : undefined,
-            geo: { '@type': 'GeoCoordinates', latitude: loc.lat, longitude: loc.lng },
-            address: loc.address
-              ? { '@type': 'PostalAddress', streetAddress: loc.address }
-              : undefined,
-          },
         }
-      : null,
+      : !loading && !loc
+        ? { noindex: true, title: 'Location not found — OOH Earth' }
+        : !loading && loc
+          ? { noindex: true }
+          : null,
   );
 
   if (loading) {

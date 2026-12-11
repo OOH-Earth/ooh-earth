@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useMemo, useRef } from 'react';
+import { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { getRouteMeta } from '@/lib/routeMeta';
@@ -8,7 +8,13 @@ const SITE_NAME = 'OOH Earth';
 const SITE_URL = typeof window !== 'undefined' ? window.location.origin : 'https://oohearth.app';
 const SITE_TWITTER = '@oohearth';
 
-const SeoContext = createContext({ byPath: {}, loaded: false });
+/** @type {import('react').Context<{ byPath: Record<string, any>, loaded: boolean, override: { path: string, data: any } | null, setOverride: (value: { path: string, data: any } | null) => void }>} */
+const SeoContext = createContext({
+  byPath: {},
+  loaded: false,
+  override: null,
+  setOverride: () => {},
+});
 
 // Build a WebSite + Organization JSON-LD block once.
 const SITE_JSONLD = {
@@ -23,6 +29,8 @@ const SITE_JSONLD = {
 export function SeoProvider({ children }) {
   const [byPath, setByPath] = useState({});
   const [loaded, setLoaded] = useState(false);
+  // { path, data } registered by the page that owns the current route's head.
+  const [override, setOverride] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,7 +54,10 @@ export function SeoProvider({ children }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ byPath, loaded }), [byPath, loaded]);
+  const value = useMemo(
+    () => ({ byPath, loaded, override, setOverride }),
+    [byPath, loaded, override],
+  );
   return <SeoContext.Provider value={value}>{children}</SeoContext.Provider>;
 }
 
@@ -58,24 +69,43 @@ function resolveMeta(pathname, byPath, override) {
   const o = override || {};
   const title = o.title || db?.title || fallback.title;
   const desc = o.desc || o.description || db?.description || fallback.desc;
-  const image = o.image || db?.og_image || fallback.image;
+  // Generated PageMeta.og_image values (Lab "social card" generator) are no
+  // longer applied: they are 1024x1024 JPEG data served under a .png URL, not
+  // the 1200x630 the tags declare. A route's own static image (if any) is kept.
+  const image = o.image || fallback.image || null;
   const noindex = o.noindex ?? db?.noindex ?? false;
   const type = o.type || 'website';
   return { title, desc, image, noindex, type, jsonLd: o.jsonLd || null };
 }
 
-// Applies all meta tags to <head> for the current route. Pages can pass an
-// override to supply dynamic metadata (e.g. a store item title / blog post).
-// Override takes priority over both the DB record and the static fallback.
+// A page that owns its own head (store item, blog post, location, ...) calls
+// useSeo(override). The override is registered for the current path only and
+// is cleared when the page unmounts, the path changes, or the value changes, so
+// it can never outlive the record it describes. Pass null while loading, on
+// error, or when the record may not be described publicly.
 export function useSeo(override) {
   const location = useLocation();
-  const { byPath } = useContext(SeoContext);
-  // Keep the latest override in a ref so the route effect re-applies it.
-  const overrideRef = useRef(override);
-  overrideRef.current = override;
+  const { setOverride } = useContext(SeoContext);
+  const key = override ? JSON.stringify(override) : '';
+  const path = location.pathname;
 
   useEffect(() => {
-    const meta = resolveMeta(location.pathname, byPath, overrideRef.current);
+    if (!key) return undefined;
+    setOverride({ path, data: JSON.parse(key) });
+    return () => setOverride(null);
+  }, [key, path, setOverride]);
+}
+
+// Applies all meta tags to <head> for the current route. Mounted once at the
+// app root. Resolution order: page override (same path only) > PageMeta DB
+// record > static routeMeta.
+export function useSeoHead() {
+  const location = useLocation();
+  const { byPath, override } = useContext(SeoContext);
+  const active = override && override.path === location.pathname ? override.data : null;
+
+  useEffect(() => {
+    const meta = resolveMeta(location.pathname, byPath, active);
     const url = window.location.origin + location.pathname;
 
     const mkProp = (p) => () => {
@@ -126,18 +156,35 @@ export function useSeo(override) {
     set('meta[property="og:site_name"]', mkProp('og:site_name'), 'content', SITE_NAME);
     set('meta[property="og:title"]', mkProp('og:title'), 'content', meta.title);
     set('meta[property="og:description"]', mkProp('og:description'), 'content', meta.desc);
-    set('meta[property="og:image"]', mkProp('og:image'), 'content', meta.image);
-    set('meta[property="og:image:alt"]', mkProp('og:image:alt'), 'content', meta.title);
-    set('meta[property="og:image:width"]', mkProp('og:image:width'), 'content', '1200');
-    set('meta[property="og:image:height"]', mkProp('og:image:height'), 'content', '630');
+    if (meta.image) {
+      set('meta[property="og:image"]', mkProp('og:image'), 'content', meta.image);
+      set('meta[property="og:image:alt"]', mkProp('og:image:alt'), 'content', meta.title);
+      set('meta[property="og:image:width"]', mkProp('og:image:width'), 'content', '1200');
+      set('meta[property="og:image:height"]', mkProp('og:image:height'), 'content', '630');
+    } else {
+      remove('meta[property="og:image"]');
+      remove('meta[property="og:image:alt"]');
+      remove('meta[property="og:image:width"]');
+      remove('meta[property="og:image:height"]');
+    }
 
     // Twitter
-    set('meta[name="twitter:card"]', mkName('twitter:card'), 'content', 'summary_large_image');
+    set(
+      'meta[name="twitter:card"]',
+      mkName('twitter:card'),
+      'content',
+      meta.image ? 'summary_large_image' : 'summary',
+    );
     set('meta[name="twitter:site"]', mkName('twitter:site'), 'content', SITE_TWITTER);
     set('meta[name="twitter:title"]', mkName('twitter:title'), 'content', meta.title);
     set('meta[name="twitter:description"]', mkName('twitter:description'), 'content', meta.desc);
-    set('meta[name="twitter:image"]', mkName('twitter:image'), 'content', meta.image);
-    set('meta[name="twitter:image:alt"]', mkName('twitter:image:alt'), 'content', meta.title);
+    if (meta.image) {
+      set('meta[name="twitter:image"]', mkName('twitter:image'), 'content', meta.image);
+      set('meta[name="twitter:image:alt"]', mkName('twitter:image:alt'), 'content', meta.title);
+    } else {
+      remove('meta[name="twitter:image"]');
+      remove('meta[name="twitter:image:alt"]');
+    }
 
     // Standard meta
     set('meta[name="description"]', mkName('description'), 'content', meta.desc);
@@ -160,5 +207,5 @@ export function useSeo(override) {
       pageScript.textContent = JSON.stringify(meta.jsonLd);
       document.head.appendChild(pageScript);
     }
-  }, [location.pathname, byPath]);
+  }, [location.pathname, byPath, active]);
 }

@@ -123,7 +123,9 @@ test.describe('positioning alignment', () => {
       );
 
       await page.goto('/about');
-      await expect(page.getByText('Document first. Interpret carefully.')).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Document first. Interpret carefully.' }),
+      ).toBeVisible();
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
         'content',
         /adbusting.*research.*photography.*creative remixes/i,

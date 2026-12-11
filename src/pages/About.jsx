@@ -6,6 +6,15 @@ import SiteFooter from '@/components/ooh/SiteFooter';
 import HorizonProgress from '@/components/ooh/HorizonProgress';
 import ViewfinderCursor from '@/components/ooh/ViewfinderCursor';
 
+// Page-local readability (no global typography change): larger, higher-contrast
+// body text, ~68 character measure, clear paragraph spacing.
+const BODY = 'max-w-[68ch] text-[17px] leading-[1.75] text-silver/90';
+const H2 = 'font-display text-2xl font-bold leading-snug text-silver md:text-3xl';
+const LABEL = 'font-mono text-[11px] uppercase tracking-[0.25em] text-ozone';
+const LINK =
+  'text-ozone underline underline-offset-2 hover:text-flare focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ozone';
+const REPO = 'https://github.com/OOH-Earth/ooh-earth';
+
 const GALLERY = [
   'https://base44.app/api/apps/6a62213cff3ccbca88c04ff5/files/mp/public/6a62213cff3ccbca88c04ff5/7b8f28175_AdidasBillboard30-768x512.jpg',
   'https://base44.app/api/apps/6a62213cff3ccbca88c04ff5/files/mp/public/6a62213cff3ccbca88c04ff5/2a4a1514d_signal-2024-02-05-222059_002-768x576.jpeg',
@@ -26,160 +35,199 @@ export default function About() {
 
       <main>
         {/* Hero */}
-        <section className="relative flex min-h-[78vh] items-end overflow-hidden">
+        <section className="relative flex min-h-[56vh] items-end overflow-hidden">
           <img
             src="https://base44.app/api/apps/6a62213cff3ccbca88c04ff5/files/mp/public/6a62213cff3ccbca88c04ff5/5400756b4_517shots_so.jpeg"
-            alt="OOH field intervention"
-            className="absolute inset-0 h-full w-full object-cover opacity-50"
+            alt="A street-level photograph of an outdoor advertising display"
+            className="absolute inset-0 h-full w-full object-cover opacity-40"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-void via-void/60 to-transparent" />
-          <div className="relative px-5 pb-16 md:px-8 md:pb-24 md:max-lg:pt-44">
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-              // About
-            </span>
-            <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.04] tracking-[-0.02em] text-silver md:text-6xl">
-              A call to reclaim our streets and our skies, our senses and our minds.
+          <div className="absolute inset-0 bg-gradient-to-t from-void via-void/70 to-void/20" />
+          <div className="relative px-5 pb-12 pt-40 md:px-8 md:pb-16">
+            <span className={LABEL}>// About</span>
+            <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-silver md:text-6xl">
+              Documenting public space, together.
             </h1>
-            <p className="mt-5 max-w-xl font-display text-sm font-normal leading-[1.4] text-darkgray md:text-base">
-              OOH Earth documents Out-of-Home (OOH) advertising and supports community-led
-              adbusting, research, photography, and creative remixes. A photograph is a record of
-              what was seen, not proof of ownership, permission, legality, reach, or environmental
-              impact.
+          </div>
+        </section>
+
+        <div className="mx-auto max-w-3xl px-5 pb-8 md:px-8">
+          <section aria-labelledby="what" className="pt-12">
+            <h2 id="what" className={H2}>
+              What OOH Earth is
+            </h2>
+            <p className={`mt-4 ${BODY}`}>
+              OOH Earth is an early, open-source project for community documentation of advertising,
+              street art and other uses of shared spaces. We believe people should be able to see,
+              record and discuss what appears in the places they share, and that creative freedom
+              and community participation are part of a healthy public realm.
             </p>
-          </div>
-        </section>
+            <p className={`mt-4 ${BODY}`}>
+              It is in beta. For the longer introduction, see{' '}
+              <Link to="/what-is-ooh-earth" className={LINK}>
+                What is OOH Earth?
+              </Link>
+              .
+            </p>
+          </section>
 
-        {/* Manifesto */}
-        <section id="manifesto" className="border-t border-slate2/40 bg-void">
-          <div className="px-5 py-16 md:px-8 md:py-24">
-            <div className="mx-auto max-w-3xl">
-              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-                // Section 01 — Manifesto for world revolution
+          <section aria-labelledby="today" className="pt-12">
+            <h2 id="today" className={H2}>
+              What you can do today
+            </h2>
+            <ul className={`mt-4 list-disc space-y-2 pl-6 ${BODY}`}>
+              <li>
+                Browse the{' '}
+                <Link to="/map" className={LINK}>
+                  public map
+                </Link>{' '}
+                of documented records that have been reviewed.
+              </li>
+              <li>
+                Add a record from the{' '}
+                <Link to="/report" className={LINK}>
+                  report page
+                </Link>
+                : a located photograph with optional notes. New records are visible only to their
+                creator until reviewed.
+              </li>
+              <li>
+                Explore the{' '}
+                <Link to="/adbusting" className={LINK}>
+                  adbusting portal
+                </Link>
+                , a map and list of documented advertising records with a link to file a report.
+              </li>
+              <li>
+                Read and reuse the work: the code is{' '}
+                <a
+                  href={REPO}
+                  className={`${LINK} [overflow-wrap:anywhere]`}
+                  rel="noopener noreferrer"
+                >
+                  open source (AGPL-3.0)
+                </a>
+                , and site content is shared under CC BY-SA 4.0.
+              </li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="care" className="pt-12">
+            <h2 id="care" className={H2}>
+              Document first. Interpret carefully.
+            </h2>
+            <p className={`mt-4 ${BODY}`}>
+              A photograph is a dated record of what was seen. It is not proof of who owns a
+              display, whether it has permission, or how many people see it. Please respect people’s
+              privacy: avoid faces, vehicle registrations and private property, and do not put
+              yourself or others at risk to take a picture. This page is not legal advice.
+            </p>
+          </section>
+
+          <section aria-labelledby="direction" className="pt-12">
+            <h2 id="direction" className={H2}>
+              Where we want to go
+            </h2>
+            <p className={`mt-4 ${BODY}`}>
+              <span className="mr-2 inline-block border border-ozone px-2 py-0.5 align-middle font-mono text-[11px] uppercase tracking-[0.2em] text-ozone">
+                Exploratory
               </span>
-              <div className="mt-6 space-y-5 font-display text-lg font-normal leading-[1.5] text-silver/85 md:text-xl md:leading-[1.45]">
-                <p>
-                  In every corner of our cities, corporate advertising has come to dominate. It
-                  commands our streets, our skylines, our public spaces. Billboards, bus stops,
-                  digital screens — they scream at us, feeding us a constant stream of messages we
-                  never asked for, promising products we don't need, and dictating desires that
-                  aren't our own.
-                </p>
-                <p>
-                  But public space should belong to the public. It should reflect the diversity,
-                  creativity, and collective values of the people who live there — not the profit
-                  motives of corporations. Our streets deserve better than to be tools for corporate
-                  gain. And so do we.
-                </p>
-                <p className="font-bold text-silver">
-                  OOH Earth is a call to reclaim — our streets and our skies, our senses and our
-                  minds. We will not passively accept the corporate vision forced upon us. Together,
-                  we will rewrite the rules, creating cities that honor the people who inhabit them
-                  — not the corporations who seek to monetize them.
-                </p>
-                <p>
-                  It's time for a new vision of public space: one free from corporate interests, and
-                  full of the people's voices.
-                </p>
-                <p className="font-bold text-ozone">Join us. Stand with us. Build with us.</p>
-              </div>
-              <div className="mt-8 border-t border-slate2/40 pt-6">
-                <p className="font-display text-base font-bold tracking-[-0.01em] text-silver">
-                  OOH Earth
-                </p>
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-dim">
-                  For Cities That Belong to People
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+              We want to explore how community knowledge and community-controlled art spaces could
+              shape public space, and what tools could help people understand local rules about it.
+              These are ideas we are exploring, not features that exist today, and we make no
+              promise about when or whether they will.
+            </p>
+          </section>
 
-        {/* Evidence boundary */}
-        <section className="border-t border-slate2/40 bg-card">
-          <div className="px-5 py-16 md:px-8 md:py-20">
-            <div className="mx-auto max-w-3xl">
-              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-                // Evidence boundary
-              </span>
-              <h2 className="mt-3 font-display text-4xl font-bold leading-[1.05] text-silver md:text-6xl">
-                Document first. Interpret carefully.
-              </h2>
-              <p className="mt-4 font-display text-base leading-[1.5] text-darkgray md:text-lg">
-                The atlas separates factual, dated documentation from community advocacy, creative
-                adbusting, artistic parody, and research. Commercial research can help investigate a
-                question, but its claims remain limited to the evidence collected and cited.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Gallery */}
-        <section className="border-t border-slate2/40 bg-void">
-          <div className="px-5 py-16 md:px-8 md:py-24">
-            <div className="flex items-end justify-between border-b border-slate2/40 pb-6">
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-                  // Section 02 — Field evidence
-                </span>
-                <h2 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-6xl">
-                  The record
-                </h2>
-              </div>
+          <section aria-labelledby="join" className="pt-12">
+            <h2 id="join" className={H2}>
+              How to take part
+            </h2>
+            <ol className={`mt-4 list-decimal space-y-2 pl-6 ${BODY}`}>
+              <li>
+                Look at the{' '}
+                <Link to="/map" className={LINK}>
+                  map
+                </Link>{' '}
+                for what has been added near you.
+              </li>
+              <li>
+                <Link to="/report" className={LINK}>
+                  Add a record
+                </Link>{' '}
+                of something you have seen.
+              </li>
+              <li>
+                <Link to="/register" className={LINK}>
+                  Create an account
+                </Link>{' '}
+                to keep track of your records.
+              </li>
+              <li>
+                Send questions, corrections or ideas through the{' '}
+                <Link to="/contact" className={LINK}>
+                  contact page
+                </Link>
+                .
+              </li>
+            </ol>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                to="/report"
+                className="inline-flex items-center gap-2 bg-ozone px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-void transition-colors hover:bg-flare focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-silver"
+              >
+                Add a record <ArrowUpRight className="h-4 w-4" />
+              </Link>
               <Link
                 to="/map"
-                className="hidden items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-silver/60 hover:text-ozone sm:flex"
+                className="inline-flex items-center gap-2 border border-slate2 px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ozone"
               >
-                Open map <ArrowUpRight className="h-3.5 w-3.5" />
+                Open the map <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="mt-8 grid grid-cols-2 gap-px border border-slate2/40 bg-slate2/40 sm:grid-cols-3 lg:grid-cols-4">
+          </section>
+
+          <section aria-labelledby="support" className="pt-12">
+            <h2 id="support" className={H2}>
+              Support the project
+            </h2>
+            <p className={`mt-4 ${BODY}`}>
+              OOH Earth is community-funded. The{' '}
+              <Link to="/campaign" className={LINK}>
+                campaign page
+              </Link>{' '}
+              shows the current goal and confirmed contributions, and{' '}
+              <Link to="/support" className={LINK}>
+                support
+              </Link>{' '}
+              lists other ways to help.
+            </p>
+            <div className="mt-6">
+              <a
+                href="https://donorbox.org/ooh"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 border border-slate2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ozone"
+              >
+                <HandHeart className="h-4 w-4" /> Donate
+              </a>
+            </div>
+          </section>
+        </div>
+
+        {/* Gallery */}
+        <section className="mt-12 border-t border-slate2/40 bg-void">
+          <div className="px-5 py-12 md:px-8">
+            <h2 className={H2}>From the field</h2>
+            <div className="mt-6 grid grid-cols-2 gap-px border border-slate2/40 bg-slate2/40 sm:grid-cols-3 lg:grid-cols-4">
               {GALLERY.map((src, i) => (
                 <div key={i} className="aspect-square overflow-hidden bg-void">
                   <Image
                     src={src}
-                    alt={`OOH field intervention ${i + 1}`}
-                    className="h-full w-full object-cover transition-opacity hover:opacity-80"
+                    alt={`Field photograph ${i + 1} of outdoor advertising or street art`}
+                    className="h-full w-full object-cover"
                   />
                 </div>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Join / Fund */}
-        <section className="border-t border-slate2/40 bg-void">
-          <div className="px-5 py-16 md:px-8 md:py-24">
-            <div className="mx-auto max-w-3xl">
-              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-                // Section 03 — Join the movement
-              </span>
-              <h2 className="mt-3 font-display text-5xl font-bold leading-[1.04] tracking-[-0.02em] text-silver md:text-7xl">
-                Fund the
-                <br />
-                resistance
-              </h2>
-              <p className="mt-4 max-w-md font-display text-sm font-normal leading-[1.4] text-darkgray">
-                By funding OOH Earth, you support an open platform for documenting outdoor
-                advertising, community research, and creative resistance. See the current campaign
-                page for the live goal, confirmed contribution total, and available ways to
-                contribute.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href="https://donorbox.org/ooh"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 bg-ozone px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-void transition-colors hover:bg-flare"
-                >
-                  <HandHeart className="h-4 w-4" /> Donate
-                </a>
-                <Link
-                  to="/support"
-                  className="inline-flex items-center gap-2 border border-slate2 px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
-                >
-                  See plans <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </div>
             </div>
           </div>
         </section>

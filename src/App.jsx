@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import PageNotFound from './lib/PageNotFound';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
-import { SeoProvider, useSeo } from '@/lib/seoContext';
+import { SeoProvider, useSeoHead } from '@/lib/seoContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import CrtOverlay from '@/components/ooh/CrtOverlay';
@@ -123,7 +123,7 @@ const AuthenticatedApp = () => {
   // Per-route SEO metadata — title, description, canonical, Open Graph,
   // Twitter card, robots, and JSON-LD. Resolves DB PageMeta records (editable
   // in Lab Admin) with a static fallback. Pages can override via useSeo().
-  useSeo();
+  useSeoHead();
 
   // Hydrate the admin-controlled loading-screen style (matrix on/off) from the
   // DB on boot, so a change in Lab Admin reaches every visitor on next load.

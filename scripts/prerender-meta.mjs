@@ -46,7 +46,7 @@ function applyMeta(html, route, meta) {
   const url = `${SITE_URL}${route}`;
   const title = escapeHtml(meta.title);
   const desc = escapeHtml(meta.desc);
-  const image = escapeHtml(meta.image);
+  const image = meta.image ? escapeHtml(meta.image) : '';
 
   let out = html;
   out = out.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
@@ -77,6 +77,17 @@ function applyMeta(html, route, meta) {
     /name="twitter:image" content="[^"]*"/,
     `name="twitter:image" content="${image}"`,
   );
+  if (!meta.image) {
+    // No custom image: drop every image tag rather than point at a broken one.
+    out = out.replace(
+      /\s*<meta\s+(?:property="og:image(?::[a-z]+)?"|name="twitter:image(?::alt)?")[^>]*>/g,
+      '',
+    );
+    out = out.replace(
+      /name="twitter:card"\s+content="[^"]*"/,
+      'name="twitter:card" content="summary"',
+    );
+  }
   return out;
 }
 
