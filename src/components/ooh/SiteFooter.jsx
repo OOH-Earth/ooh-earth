@@ -120,6 +120,14 @@ export default function SiteFooter() {
                   About
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/what-is-ooh-earth"
+                  className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                >
+                  What is OOH Earth?
+                </Link>
+              </li>
             </ul>
           </div>
 

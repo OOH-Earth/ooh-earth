@@ -16,11 +16,8 @@ const SITE_JSONLD = {
   '@type': 'WebSite',
   name: SITE_NAME,
   url: SITE_URL,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: `${SITE_URL}/map?q={search_term_string}`,
-    'query-input': 'required name=search_term_string',
-  },
+  // No SearchAction: /map does not read a `q` query parameter (it reads
+  // mission, area and highlight only), so advertising site search would be false.
 };
 
 export function SeoProvider({ children }) {
