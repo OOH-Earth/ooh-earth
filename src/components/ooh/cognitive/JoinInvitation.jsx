@@ -132,7 +132,8 @@ export default function JoinInvitation() {
         <p className="mt-1 text-[13px] leading-snug text-silver/90">
           You can keep browsing without an account. An account ties your reports to you.
         </p>
-        <ul className="mt-2 space-y-1 text-[12px] leading-snug text-silver/80">
+        {/* Benefits are hidden on short screens so the card stays small there. */}
+        <ul className="mt-2 space-y-1 text-[12px] leading-snug text-silver/80 [@media(max-height:700px)]:hidden">
           <li>– See your own pending reports (private until moderated).</li>
           <li>– Edit your profile and export your captures.</li>
           <li>– Optional Founding Profile, off by default.</li>
