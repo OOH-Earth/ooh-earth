@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { META, OG_IMAGES } from '@/lib/routeMeta';
+import { META, getRouteMeta } from '@/lib/routeMeta';
 import { useToast } from '@/components/ui/use-toast';
 import {
   Loader2,
@@ -285,49 +285,11 @@ export default function SeoAdminPanel() {
     return r.path.toLowerCase().includes(q) || r.label.toLowerCase().includes(q);
   });
 
-  // ogKey() already categorizes both static AND dynamic paths by prefix --
-  // gating this behind `META[path]` (previously here) meant every dynamic
-  // route (Location, Store item, Blog post, ...) silently fell through to
-  // the generic site-default image instead of its real category fallback,
-  // since dynamic route templates are never literal keys in META.
-  const ogFor = (path) => records?.[path]?.og_image || OG_IMAGES[ogKey(path)] || OG_IMAGES.default;
-
-  // Map route path to the OG_IMAGES category key used in routeMeta
-  function ogKey(path) {
-    if (path.startsWith('/lab')) return 'lab';
-    if (path.startsWith('/store') || path.startsWith('/zora') || path === '/lab/nft')
-      return 'store';
-    if (
-      path.startsWith('/map') ||
-      path.startsWith('/location') ||
-      path.startsWith('/bus') ||
-      path.startsWith('/categories') ||
-      path.startsWith('/category') ||
-      path.startsWith('/regions') ||
-      path === '/report' ||
-      path === '/ar'
-    )
-      return 'map';
-    if (
-      path.startsWith('/campaign') ||
-      path.startsWith('/capital') ||
-      path.startsWith('/investor') ||
-      path.startsWith('/portal') ||
-      path === '/console' ||
-      path === '/portfolio'
-    )
-      return 'campaign';
-    if (
-      path.startsWith('/adbusting') ||
-      path.startsWith('/ecology') ||
-      path.startsWith('/rivers') ||
-      path.startsWith('/warzones') ||
-      path === '/inhome'
-    )
-      return 'adbusting';
-    if (path === '/lab/nft') return 'nft';
-    return 'default';
-  }
+  // The image the app actually applies for a route: only a route's own static
+  // image (routeMeta). Stored PageMeta.og_image values are NOT applied anywhere
+  // (see resolveMeta in seoContext.jsx), and Home, About and Location pages
+  // intentionally have no preview image at all.
+  const ogFor = (path) => getRouteMeta(path).image || null;
 
   return (
     <div>
@@ -353,7 +315,7 @@ export default function SeoAdminPanel() {
         <button
           onClick={saveAll}
           disabled={savingAll.active || !records}
-          className="ml-auto flex items-center gap-1.5 border border-silver/60 bg-silver/5 px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-silver transition-colors hover:bg-silver hover:text-void disabled:opacity-50"
+          className="ml-auto flex items-center gap-1.5 border border-silver/60 bg-silver/5 px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-silver transition-colors hover:bg-silver hover:text-void disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ozone/10 disabled:hover:text-ozone"
         >
           {savingAll.active ? (
             <Loader2 className="h-3 w-3 animate-spin" />
@@ -366,15 +328,17 @@ export default function SeoAdminPanel() {
         </button>
         <button
           onClick={generateAllMissing}
-          disabled={bulkGen.active || !records}
-          className="flex items-center gap-1.5 border border-ozone bg-ozone/10 px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-ozone transition-colors hover:bg-ozone hover:text-void disabled:opacity-50"
+          disabled
+          title="Disabled: generated cards are not applied to any page"
+          aria-disabled="true"
+          className="flex items-center gap-1.5 border border-ozone bg-ozone/10 px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-ozone transition-colors hover:bg-ozone hover:text-void disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ozone/10 disabled:hover:text-ozone"
         >
           {bulkGen.active ? (
             <Loader2 className="h-3 w-3 animate-spin" />
           ) : (
             <Sparkles className="h-3 w-3" />
           )}
-          {bulkGen.active ? `Generating ${bulkGen.done}/${bulkGen.total}…` : 'Generate all missing'}
+          Generate all missing
         </button>
       </div>
       {bulkGen.active && (
@@ -384,10 +348,11 @@ export default function SeoAdminPanel() {
       )}
 
       <p className="px-4 pb-3 font-mono text-[10px] leading-relaxed text-silver/45">
-        Edit per-route titles, descriptions, and noindex. Generate a branded 1200×630 social-share
-        card from the OOH brand kit — each card is saved to the route and served as its{' '}
-        <code className="text-ozone">og:image</code>. Dynamic pages (store items, blog posts,
-        locations) inherit their section fallback and override at render time.
+        Edit per-route titles, descriptions, and noindex — these are applied. Custom preview images
+        are switched off site-wide: generated cards are not applied to any page (they were 1024×1024
+        JPEG data served as .png, not the declared 1200×630). Each row's preview shows the image the
+        site actually applies; Home, About and Location pages intentionally have none. Previously
+        stored cards are kept as-is and can be re-enabled later.
       </p>
 
       <div className="divide-y divide-slate2/40">
@@ -443,18 +408,20 @@ export default function SeoAdminPanel() {
                     ) : (
                       <div className="flex h-full items-center justify-center">
                         <ImageIcon className="h-5 w-5 text-slate2" />
+                        <span className="sr-only">No preview image is applied to this page</span>
                       </div>
                     )}
-                    {rec?.og_generated && (
-                      <span className="absolute right-1 top-1 border border-ozone/50 bg-void/80 px-1 py-0.5 font-mono text-[6px] uppercase tracking-[0.1em] text-ozone">
-                        auto
-                      </span>
-                    )}
                   </div>
+                  <p className="mt-1 w-[148px] font-mono text-[8px] uppercase leading-snug tracking-[0.1em] text-silver/40">
+                    {og ? 'Applied image' : 'No preview image'}
+                    {rec?.og_image ? ' · stored card not applied' : ''}
+                  </p>
                   <button
                     onClick={() => generateOg(route.path)}
-                    disabled={genPath === route.path}
-                    className="mt-1.5 flex w-[148px] items-center justify-center gap-1.5 border border-ozone/50 bg-ozone/10 px-2 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-ozone transition-colors hover:bg-ozone hover:text-void disabled:opacity-50"
+                    disabled
+                    aria-disabled="true"
+                    title="Disabled: generated cards are not applied to any page"
+                    className="mt-1.5 flex w-[148px] items-center justify-center gap-1.5 border border-ozone/50 bg-ozone/10 px-2 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-ozone transition-colors hover:bg-ozone hover:text-void disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ozone/10 disabled:hover:text-ozone"
                   >
                     {genPath === route.path ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -499,7 +466,7 @@ export default function SeoAdminPanel() {
                     <button
                       onClick={() => save(route.path)}
                       disabled={savingPath === route.path}
-                      className="flex items-center gap-1.5 border border-ozone bg-ozone px-3 py-1 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-void transition-colors hover:bg-flare hover:border-flare disabled:opacity-50"
+                      className="flex items-center gap-1.5 border border-ozone bg-ozone px-3 py-1 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-void transition-colors hover:bg-flare hover:border-flare disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ozone/10 disabled:hover:text-ozone"
                     >
                       {savingPath === route.path ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
