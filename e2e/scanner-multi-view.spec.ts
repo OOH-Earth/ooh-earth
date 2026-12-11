@@ -70,7 +70,7 @@ test.describe('multi-view scan request', () => {
   test('two photos go in ONE request, cover first, and the result reports both', async ({
     page,
   }) => {
-    const bodies = await openScanner(page, () => ({ images_analyzed: 2 }));
+    const bodies = await openScanner(page, () => ({ images_submitted: 2 }));
     await add(page, 2);
     await run(page).click();
     await expect(page.getByText(/Detection results/i)).toBeVisible();
@@ -79,12 +79,12 @@ test.describe('multi-view scan request', () => {
     expect(bodies[0].file_urls[0]).toBe(bodies[0].file_url);
     expect(new Set(bodies[0].file_urls).size).toBe(2);
     await expect(page.getByTestId('photo-scope-note')).toHaveText(
-      '2 photos were analysed together as views of one location.',
+      '2 photos were submitted together for one analysis as views of one location.',
     );
   });
 
   test('changing the cover reorders the request and keeps every photo', async ({ page }) => {
-    const bodies = await openScanner(page, () => ({ images_analyzed: 2 }));
+    const bodies = await openScanner(page, () => ({ images_submitted: 2 }));
     await add(page, 2);
     await page.getByRole('button', { name: 'Use photo 2 as cover' }).click();
     await run(page).click();
@@ -96,7 +96,7 @@ test.describe('multi-view scan request', () => {
     ]);
   });
 
-  test('a service that does not report images_analyzed is shown as cover-only', async ({
+  test('a service that does not report images_submitted is shown as cover-only', async ({
     page,
   }) => {
     await openScanner(page, () => ({}));
@@ -111,7 +111,7 @@ test.describe('multi-view scan request', () => {
   test('more photos than the analysis limit: 6 sent, the rest named as not analysed', async ({
     page,
   }) => {
-    const bodies = await openScanner(page, (b) => ({ images_analyzed: b.file_urls.length }));
+    const bodies = await openScanner(page, (b) => ({ images_submitted: b.file_urls.length }));
     await add(page, 8);
     await expect(page.getByTestId('photo-scope-note')).toContainText(
       '6 of 8) will be sent together',
@@ -120,13 +120,13 @@ test.describe('multi-view scan request', () => {
     await expect(page.getByText(/Detection results/i)).toBeVisible();
     expect(bodies[0].file_urls).toHaveLength(6);
     await expect(page.getByTestId('photo-scope-note')).toHaveText(
-      '6 photos were analysed together as views of one location. The other 2 photos are saved as extra views (not analysed).',
+      '6 photos were submitted together for one analysis as views of one location. The other 2 photos are saved as extra views (not analysed).',
     );
     await expect(page.getByTestId('photo-strip-tile')).toHaveCount(8);
   });
 
   test('a double activation sends one request', async ({ page }) => {
-    const bodies = await openScanner(page, () => ({ images_analyzed: 2 }));
+    const bodies = await openScanner(page, () => ({ images_submitted: 2 }));
     await add(page, 2);
     await run(page).dblclick();
     await expect(page.getByText(/Detection results/i)).toBeVisible();
@@ -135,7 +135,9 @@ test.describe('multi-view scan request', () => {
 
   test('a failed scan keeps every photo, and a retry is a new single request', async ({ page }) => {
     let calls = 0;
-    const bodies = await openScanner(page, () => (++calls === 1 ? 'fail' : { images_analyzed: 2 }));
+    const bodies = await openScanner(page, () =>
+      ++calls === 1 ? 'fail' : { images_submitted: 2 },
+    );
     await add(page, 2);
     await run(page).click();
     await expect(page.getByText('Scan failed').first()).toBeVisible();
@@ -148,10 +150,10 @@ test.describe('multi-view scan request', () => {
   });
 
   test('Scan another clears the analysis note', async ({ page }) => {
-    await openScanner(page, () => ({ images_analyzed: 2 }));
+    await openScanner(page, () => ({ images_submitted: 2 }));
     await add(page, 2);
     await run(page).click();
-    await expect(page.getByTestId('photo-scope-note')).toContainText('analysed together');
+    await expect(page.getByTestId('photo-scope-note')).toContainText('submitted together');
     await page.getByText('Enter coordinates manually').click();
     await page.getByPlaceholder('Latitude').fill('13.7563');
     await page.getByPlaceholder('Longitude').fill('100.5018');

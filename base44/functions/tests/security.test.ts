@@ -1915,7 +1915,7 @@ Deno.test('scanAd multi-view: every accepted image reaches the model once, in or
   assertEquals(calls.length, 2, 'one model call for the whole set');
   assertEquals(calls[1].file_urls, urls);
   assertEquals(calls[1].prompt.includes(MULTI_VIEW_INSTRUCTION), true);
-  assertEquals((await multi.json()).images_analyzed, 3);
+  assertEquals((await multi.json()).images_submitted, 3);
 
   // Bounds: at most MAX_SCAN_IMAGES; over-limit is rejected, never trimmed.
   const max = Array.from({ length: MAX_SCAN_IMAGES }, (_, i) => u(i + 10));
@@ -1935,6 +1935,9 @@ Deno.test('scanAd multi-view: every accepted image reaches the model once, in or
     400,
     'cross-tenant URL inside a set is rejected',
   );
+  const badMsg = (await (await run({ file_urls: [u(1), 'https://attacker.example/x.jpg'] })).json())
+    .error;
+  assertEquals(badMsg.startsWith('file_urls[1]'), true, 'error names the offending entry');
   assertEquals((await run({ file_urls: [u(1), u(1)] })).status, 400, 'duplicates rejected');
   assertEquals((await run({ file_urls: [] })).status, 400, 'empty array rejected');
   assertEquals((await run({ file_urls: 'not-an-array' })).status, 400);

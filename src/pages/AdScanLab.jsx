@@ -74,7 +74,7 @@ const REVIEW_TEXT_FIELDS = [
 /**
  * Read-only strip of the photos in this scan. Rendered on every step so the
  * image never disappears once analysis starts. Each tile has its own loading
- * and error state; the cover (the only image sent to analysis) is labelled.
+ * and error state; the cover (the first view sent to analysis) is labelled.
  */
 function PhotoStrip({ photos, analysis }) {
   const [state, setState] = useState({}); // url -> 'ok' | 'error'
@@ -115,7 +115,7 @@ function PhotoStrip({ photos, analysis }) {
 }
 
 // Says what is (before a scan) or was (after) analysed. After a scan the wording
-// comes from the response: a service that does not report images_analyzed is
+// comes from the response: a service that does not report images_submitted is
 // treated as cover-only, so the page never claims more than happened.
 function scopeNoteText(count, analysis) {
   if (analysis) {
@@ -127,7 +127,7 @@ function scopeNoteText(count, analysis) {
         ? ` ${rest === 1 ? 'The other photo is' : `The other ${rest} photos are`} saved as extra views (not analysed).`
         : '';
     if (analysed === 1) return `Only the cover photo was analysed.${extras}`;
-    return `${analysed} photos were analysed together as views of one location.${extras}`;
+    return `${analysed} photos were submitted together for one analysis as views of one location.${extras}`;
   }
   if (count <= 1) return 'This photo will be analysed.';
   if (count <= MAX_ANALYSED)
@@ -279,6 +279,8 @@ export default function AdScanLab() {
   const runScan = async () => {
     if (!photos.length || scanningRef.current) return;
     scanningRef.current = true;
+    // Snapshot: everything below describes the photos actually sent.
+    const snapshot = photos;
     setScanning(true);
     setDetection(null);
     setAnalysis(null);
@@ -288,14 +290,14 @@ export default function AdScanLab() {
       // One request, one report: the cover first, then the other views in order.
       // file_url stays the cover so a service that only knows the single-image
       // contract still analyses it.
-      const sent = photos.slice(0, MAX_ANALYSED);
+      const sent = snapshot.slice(0, MAX_ANALYSED);
       const body =
-        sent.length > 1 ? { file_url: photos[0], file_urls: sent } : { file_url: photos[0] };
+        sent.length > 1 ? { file_url: snapshot[0], file_urls: sent } : { file_url: snapshot[0] };
       const resp = await base44.functions.invoke('scanAd', body);
-      const reported = Number(resp.data?.images_analyzed);
+      const reported = Number(resp.data?.images_submitted);
       const analysed =
         Number.isInteger(reported) && reported >= 1 && reported <= sent.length ? reported : 1;
-      setAnalysis({ analysed, total: photos.length });
+      setAnalysis({ analysed, total: snapshot.length });
       const det = resp.data?.detection?.response || resp.data?.detection || resp.data;
       setDetection(det);
       // AI output is a starting draft, not a fact — seed the editable review
@@ -560,7 +562,7 @@ export default function AdScanLab() {
             <PhotoStrip photos={photos} />
             <span className="font-mono text-[9px] text-silver/40">
               {photos.length > 1
-                ? `Sending ${Math.min(photos.length, MAX_ANALYSED)} photos together as views of one location.`
+                ? `Sending ${Math.min(photos.length, MAX_ANALYSED)} photos together as views of one location${photos.length > MAX_ANALYSED ? `; the other ${photos.length - MAX_ANALYSED} stay as extra views` : ''}.`
                 : 'Sending this photo for analysis.'}
             </span>
           </div>

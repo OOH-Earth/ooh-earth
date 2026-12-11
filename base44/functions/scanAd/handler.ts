@@ -87,9 +87,11 @@ export async function handleScanAd(
     } else {
       urls = [body.file_url];
     }
-    if (!urls.every((u) => validateMediaUrl(u, appId))) {
+    const badIndex = urls.findIndex((u) => !validateMediaUrl(u, appId));
+    if (badIndex !== -1) {
+      const field = body.file_urls !== undefined ? `file_urls[${badIndex}]` : 'file_url';
       return Response.json(
-        { error: 'file_url must be an HTTPS Base44 media image URL' },
+        { error: `${field} must be an HTTPS Base44 media image URL` },
         { status: 400 },
       );
     }
@@ -100,7 +102,9 @@ export async function handleScanAd(
       model: 'claude_sonnet_4_6',
       response_json_schema: detectionSchema,
     });
-    return Response.json({ detection: result, images_analyzed: urls.length });
+    // Number of images handed to the model in this one request. The integration does
+    // not report per-image use, so this is 'submitted', not a claim about what it used.
+    return Response.json({ detection: result, images_submitted: urls.length });
   } catch (error) {
     console.error('scanAd error:', error instanceof Error ? error.message : 'unknown');
     return Response.json({ error: 'Scan unavailable' }, { status: 502 });
