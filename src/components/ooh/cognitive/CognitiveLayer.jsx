@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import useHaptics from '@/hooks/useHaptics';
 import AmbientPulse from '@/components/ooh/cognitive/AmbientPulse';
 import ContextualNudge from '@/components/ooh/cognitive/ContextualNudge';
+import JoinInvitation from '@/components/ooh/cognitive/JoinInvitation';
 import Subvocal from '@/components/ooh/cognitive/Subvocal';
 import ReadAloud from '@/components/ooh/cognitive/ReadAloud';
 
@@ -21,6 +22,7 @@ export default function CognitiveLayer() {
     <>
       <AmbientPulse />
       <ContextualNudge />
+      <JoinInvitation />
       <Subvocal />
       <ReadAloud />
     </>
