@@ -48,6 +48,9 @@ const SECTOR_LABELS = {
 };
 
 const MAX_PHOTOS = 9;
+// Views sent together for ONE analysis. Mirrors MAX_SCAN_IMAGES in
+// base44/functions/scanAd/handler.ts; photos past this stay as extra gallery views.
+const MAX_ANALYSED = 6;
 
 const SURFACE_TYPES = [
   'billboard',
@@ -73,7 +76,7 @@ const REVIEW_TEXT_FIELDS = [
  * image never disappears once analysis starts. Each tile has its own loading
  * and error state; the cover (the only image sent to analysis) is labelled.
  */
-function PhotoStrip({ photos }) {
+function PhotoStrip({ photos, analysis }) {
   const [state, setState] = useState({}); // url -> 'ok' | 'error'
   if (!photos.length) return null;
   return (
@@ -106,20 +109,39 @@ function PhotoStrip({ photos }) {
           </div>
         ))}
       </div>
-      <PhotoScopeNote count={photos.length} />
+      <PhotoScopeNote count={photos.length} analysis={analysis} />
     </div>
   );
 }
 
-function PhotoScopeNote({ count }) {
+// Says what is (before a scan) or was (after) analysed. After a scan the wording
+// comes from the response: a service that does not report images_analyzed is
+// treated as cover-only, so the page never claims more than happened.
+function scopeNoteText(count, analysis) {
+  if (analysis) {
+    const { analysed, total } = analysis;
+    const rest = total - analysed;
+    if (total === 1) return 'This photo was analysed.';
+    const extras =
+      rest > 0
+        ? ` ${rest === 1 ? 'The other photo is' : `The other ${rest} photos are`} saved as extra views (not analysed).`
+        : '';
+    if (analysed === 1) return `Only the cover photo was analysed.${extras}`;
+    return `${analysed} photos were analysed together as views of one location.${extras}`;
+  }
+  if (count <= 1) return 'This photo will be analysed.';
+  if (count <= MAX_ANALYSED)
+    return `${count} photos will be sent together as views of one location, cover first. The result will say how many were analysed.`;
+  return `The cover and the next ${MAX_ANALYSED - 1} photos (${MAX_ANALYSED} of ${count}) will be sent together as views of one location. The other ${count - MAX_ANALYSED} are saved as extra views and not analysed.`;
+}
+
+function PhotoScopeNote({ count, analysis }) {
   return (
     <p
       data-testid="photo-scope-note"
       className="font-mono text-[10px] leading-relaxed text-silver/50"
     >
-      {count > 1
-        ? `Only the cover photo is analysed. The other ${count - 1} photo${count > 2 ? 's are' : ' is'} saved as extra views of the same location (not analysed).`
-        : 'This photo will be analysed.'}
+      {scopeNoteText(count, analysis)}
     </p>
   );
 }
@@ -147,6 +169,10 @@ export default function AdScanLab() {
   const uploadTrigger = useKeyboardFilePicker(uploading);
   const [scanning, setScanning] = useState(false);
   const [detection, setDetection] = useState(null);
+  // {analysed, total}: what the last scan reported analysing, shown after the scan.
+  const [analysis, setAnalysis] = useState(null);
+  // Synchronous guard against a double activation sending two paid analyses.
+  const scanningRef = useRef(false);
   const [review, setReview] = useState(null); // user-editable copy of AI fields; null while no ad detected
   const [cataloging, setCataloging] = useState(false);
   // The disabled={cataloging} attribute on the Catalog button only takes
@@ -251,13 +277,25 @@ export default function AdScanLab() {
   const makeCover = (i) => setPhotos((prev) => [prev[i], ...prev.filter((_, idx) => idx !== i)]);
 
   const runScan = async () => {
-    if (!photos.length) return;
+    if (!photos.length || scanningRef.current) return;
+    scanningRef.current = true;
     setScanning(true);
     setDetection(null);
+    setAnalysis(null);
     setReview(null);
     setCataloged(null);
     try {
-      const resp = await base44.functions.invoke('scanAd', { file_url: photos[0] });
+      // One request, one report: the cover first, then the other views in order.
+      // file_url stays the cover so a service that only knows the single-image
+      // contract still analyses it.
+      const sent = photos.slice(0, MAX_ANALYSED);
+      const body =
+        sent.length > 1 ? { file_url: photos[0], file_urls: sent } : { file_url: photos[0] };
+      const resp = await base44.functions.invoke('scanAd', body);
+      const reported = Number(resp.data?.images_analyzed);
+      const analysed =
+        Number.isInteger(reported) && reported >= 1 && reported <= sent.length ? reported : 1;
+      setAnalysis({ analysed, total: photos.length });
       const det = resp.data?.detection?.response || resp.data?.detection || resp.data;
       setDetection(det);
       // AI output is a starting draft, not a fact — seed the editable review
@@ -268,6 +306,7 @@ export default function AdScanLab() {
     } catch {
       toast({ title: 'Scan failed', variant: 'destructive' });
     } finally {
+      scanningRef.current = false;
       setScanning(false);
     }
   };
@@ -339,6 +378,7 @@ export default function AdScanLab() {
     gpsRef.current = {};
     setPhotos([]);
     setDetection(null);
+    setAnalysis(null);
     setReview(null);
     setCataloged(null);
     setPhotoCoords(null);
@@ -519,7 +559,9 @@ export default function AdScanLab() {
             </span>
             <PhotoStrip photos={photos} />
             <span className="font-mono text-[9px] text-silver/40">
-              Only the cover photo is sent for analysis.
+              {photos.length > 1
+                ? `Sending ${Math.min(photos.length, MAX_ANALYSED)} photos together as views of one location.`
+                : 'Sending this photo for analysis.'}
             </span>
           </div>
         )}
@@ -529,7 +571,7 @@ export default function AdScanLab() {
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-silver/40">
               Step 03 — Detection results
             </div>
-            <PhotoStrip photos={photos} />
+            <PhotoStrip photos={photos} analysis={analysis} />
 
             {/* ── Detection dossier ── terminal window frame */}
             <div className="relative border border-slate2 bg-card crt-scanlines">

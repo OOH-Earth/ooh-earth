@@ -66,6 +66,7 @@ export default defineConfig({
         'intelligent-map.spec.ts',
         'ad-scanner.spec.ts',
         'scanner-image-nav.spec.ts',
+        'scanner-multi-view.spec.ts',
         'ai-request-containment.spec.ts',
         'public-space-facility.spec.ts',
         'public-space-scanner.spec.ts',

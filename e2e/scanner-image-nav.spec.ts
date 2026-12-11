@@ -7,9 +7,9 @@ import { mockBase44 } from './fixtures/mockBase44';
 //  1. the photo vanished once analysis started / after cataloguing
 //  2. the bottom-bar "Ad Scanner" button did nothing when already on the page
 //  3. several selected images looked like only the first was analysed
-// Contract kept: the cover photo is the single analysed image; the others are
-// extra views saved as LocationPhoto rows. The UI must say so, never drop files
-// silently, and never claim multi-image analysis.
+// Contract: the selected photos are views of one asset, sent together for one
+// analysis (see scanner-multi-view.spec.ts). The UI must say what was analysed,
+// never drop files silently, and never claim more than the service reported.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const IMG1 = path.join(__dirname, 'fixtures', 'test-image.png');
@@ -131,14 +131,12 @@ test.describe('scanner photos stay visible after analysis starts', () => {
     await expect(tiles).toHaveCount(2);
   });
 
-  test('the page says only the cover is analysed and the rest are extra views', async ({
-    page,
-  }) => {
+  test('the page says the photos are sent together, before any scan', async ({ page }) => {
     await openScanner(page, user);
     await fileInput(page).setInputFiles([IMG1, IMG2]);
     await expect(page.locator('button[aria-label="Remove photo"]')).toHaveCount(2);
     await expect(page.getByTestId('photo-scope-note')).toContainText(
-      'Only the cover photo is analysed',
+      '2 photos will be sent together as views of one location, cover first',
     );
   });
 });
@@ -167,8 +165,9 @@ test.describe('scanner multi-image honesty', () => {
     await page.getByRole('button', { name: /Run detection/i }).click();
     await expect(page.getByText(/Detection results/i)).toBeVisible();
     expect(scanned).toHaveLength(1);
-    expect(scanned[0]).toContain('mock-upload-2.jpg');
-    expect(scanned[0]).not.toContain('mock-upload-1.jpg');
+    const body = JSON.parse(scanned[0]);
+    expect(body.file_url).toContain('mock-upload-2.jpg');
+    expect(body.file_urls[0]).toContain('mock-upload-2.jpg');
   });
 });
 
