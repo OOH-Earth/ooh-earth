@@ -114,7 +114,7 @@ test.describe('multi-view scan request', () => {
     const bodies = await openScanner(page, (b) => ({ images_submitted: b.file_urls.length }));
     await add(page, 8);
     await expect(page.getByTestId('photo-scope-note')).toContainText(
-      '6 of 8) will be sent together',
+      '6 of 8) are sent with this scan',
     );
     await run(page).click();
     await expect(page.getByText(/Detection results/i)).toBeVisible();

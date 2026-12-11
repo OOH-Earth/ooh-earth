@@ -131,8 +131,8 @@ function scopeNoteText(count, analysis) {
   }
   if (count <= 1) return 'This photo will be analysed.';
   if (count <= MAX_ANALYSED)
-    return `${count} photos will be sent together as views of one location, cover first. The result will say how many were analysed.`;
-  return `The cover and the next ${MAX_ANALYSED - 1} photos (${MAX_ANALYSED} of ${count}) will be sent together as views of one location. The other ${count - MAX_ANALYSED} are saved as extra views and not analysed.`;
+    return `${count} photos are sent with this scan, cover first. This note will say how many were actually analysed.`;
+  return `The cover and the next ${MAX_ANALYSED - 1} photos (${MAX_ANALYSED} of ${count}) are sent with this scan. The other ${count - MAX_ANALYSED} are saved as extra views and not analysed. This note will say how many were actually analysed.`;
 }
 
 function PhotoScopeNote({ count, analysis = null }) {
@@ -562,7 +562,7 @@ export default function AdScanLab() {
             <PhotoStrip photos={photos} />
             <span className="font-mono text-[9px] text-silver/40">
               {photos.length > 1
-                ? `Sending ${Math.min(photos.length, MAX_ANALYSED)} photos together as views of one location${photos.length > MAX_ANALYSED ? `; the other ${photos.length - MAX_ANALYSED} stay as extra views` : ''}.`
+                ? `Sending ${Math.min(photos.length, MAX_ANALYSED)} photos with this scan, cover first${photos.length > MAX_ANALYSED ? `; the other ${photos.length - MAX_ANALYSED} stay as extra views` : ''}. The result reports how many were analysed.`
                 : 'Sending this photo for analysis.'}
             </span>
           </div>

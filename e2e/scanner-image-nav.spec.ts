@@ -136,7 +136,7 @@ test.describe('scanner photos stay visible after analysis starts', () => {
     await fileInput(page).setInputFiles([IMG1, IMG2]);
     await expect(page.locator('button[aria-label="Remove photo"]')).toHaveCount(2);
     await expect(page.getByTestId('photo-scope-note')).toContainText(
-      '2 photos will be sent together as views of one location, cover first',
+      '2 photos are sent with this scan, cover first',
     );
   });
 });
