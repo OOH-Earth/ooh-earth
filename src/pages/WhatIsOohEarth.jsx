@@ -40,7 +40,7 @@ export default function WhatIsOohEarth() {
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight tracking-[-0.02em] text-silver md:text-5xl">
           What is OOH Earth?
         </h1>
-        <div className="mt-6 space-y-5">
+        <div data-testid="intro" className="mt-6 space-y-5">
           <p className={BODY}>
             OOH Earth is an early-stage, open-source app for mapping advertising, street art and the
             changing use of shared spaces.
@@ -61,17 +61,19 @@ export default function WhatIsOohEarth() {
               <Link to="/map" className={LINK}>
                 map
               </Link>{' '}
-              of documented records, with moderation status shown where available.
+              showing documented records that have been reviewed.
             </li>
             <li>
               A{' '}
               <Link to="/report" className={LINK}>
                 report page
               </Link>{' '}
-              for adding a located photograph with optional field notes. New records are reviewed
-              before they appear publicly.
+              for adding a located photograph with optional field notes. A new record is visible
+              only to its creator until it has been reviewed.
             </li>
-            <li>Open-source code, with the licences listed under Sources and licences below.</li>
+            <li>
+              Open-source code under AGPL-3.0, with site content under CC BY-SA 4.0 (details below).
+            </li>
           </ul>
         </section>
 
@@ -80,7 +82,7 @@ export default function WhatIsOohEarth() {
             A worked example
           </h2>
           <p className="mt-3 inline-block border border-ozone px-2 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-ozone">
-            Illustration &mdash; not a real record
+            Illustrative example
           </p>
           <p className={`mt-4 ${BODY}`}>
             This is an illustration of the kind of entry the app is built for, not a real record. A
@@ -181,7 +183,7 @@ export default function WhatIsOohEarth() {
           </h2>
           <p className={`mt-4 ${BODY}`}>
             The code and its licence (AGPL-3.0) are public at{' '}
-            <a href={REPO} className={LINK} rel="noopener">
+            <a href={REPO} className={`${LINK} [overflow-wrap:anywhere]`} rel="noopener">
               {REPO}
             </a>
             . Site content is offered under CC BY-SA 4.0; the licence notice is in the same

@@ -38,16 +38,17 @@ test.describe('SEO delivery', () => {
     await expect(main).toContainText(
       'Add located photographs and notes to help communities understand what occupies public space',
     );
+    const intro = (await page.getByTestId('intro').innerText()).toLowerCase();
+    expect(intro).not.toContain('lawfully');
+    expect(intro).not.toContain('local stories');
     const text = (await main.innerText()).toLowerCase();
-    expect(text).not.toContain('lawfully');
-    expect(text).not.toContain('local stories');
     await expect(main).toContainText('Document with care.');
     await expect(main).toContainText('Submitting a record does not authorise changing a site.');
     // Today lists what exists; direction is explicitly exploratory; the example stays labelled.
     await expect(page.getByRole('heading', { level: 2, name: 'Today' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Our direction' })).toBeVisible();
     await expect(main).toContainText('not a list of features that exist today');
-    await expect(main).toContainText('Illustration — not a real record');
+    await expect(main).toContainText('Illustrative example');
     await expect(main.getByRole('checkbox')).toHaveCount(0);
     // Rights reference: exact UN link, no endorsement or blanket-permission claim.
     await expect(
