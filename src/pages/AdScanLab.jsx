@@ -76,7 +76,7 @@ const REVIEW_TEXT_FIELDS = [
  * image never disappears once analysis starts. Each tile has its own loading
  * and error state; the cover (the first view sent to analysis) is labelled.
  */
-function PhotoStrip({ photos, analysis }) {
+function PhotoStrip({ photos, analysis = null }) {
   const [state, setState] = useState({}); // url -> 'ok' | 'error'
   if (!photos.length) return null;
   return (
@@ -135,7 +135,7 @@ function scopeNoteText(count, analysis) {
   return `The cover and the next ${MAX_ANALYSED - 1} photos (${MAX_ANALYSED} of ${count}) will be sent together as views of one location. The other ${count - MAX_ANALYSED} are saved as extra views and not analysed.`;
 }
 
-function PhotoScopeNote({ count, analysis }) {
+function PhotoScopeNote({ count, analysis = null }) {
   return (
     <p
       data-testid="photo-scope-note"
