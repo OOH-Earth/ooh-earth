@@ -162,4 +162,51 @@ test.describe('multi-view scan request', () => {
     await page.getByRole('button', { name: /Scan another/i }).click();
     await expect(page.getByTestId('photo-scope-note')).toHaveCount(0);
   });
+
+  test('leaving mid-scan and scanning again: the late first reply never overwrites the new scan', async ({
+    page,
+  }) => {
+    await openScanner(page, () => ({}));
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let n = 0;
+    await page.route('**/functions/scanAd', async (route) => {
+      const mine = ++n;
+      if (mine === 1) await gate; // first scan answers late, after the user has moved on
+      await route.fulfill({
+        json: {
+          detection: {
+            is_advertising: true,
+            brand_name: mine === 1 ? 'Stale Brand' : 'Fresh Brand',
+            surface_type: 'billboard',
+          },
+          images_submitted: 1,
+        },
+      });
+    });
+    await add(page, 2);
+    await run(page).click();
+    await expect(page.getByText(/Analyzing image/i)).toBeVisible();
+
+    // The user leaves (there is no cancel control) and comes back to a fresh page.
+    const go = (p: string) =>
+      page.evaluate((to) => {
+        window.history.pushState({}, '', to);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }, p);
+    await go('/map');
+    await expect(page.getByRole('heading', { name: /Ad Scanner/i })).toHaveCount(0);
+    await go('/lab/scanner');
+    await expect(page.getByRole('heading', { name: /Ad Scanner/i })).toBeVisible();
+    await add(page, 1);
+    await run(page).click();
+    await expect(page.getByText('Fresh Brand').first()).toBeVisible();
+
+    release(); // the abandoned first request now answers
+    await page.waitForTimeout(500);
+    await expect(page.getByText('Fresh Brand').first()).toBeVisible();
+    await expect(page.getByText('Stale Brand')).toHaveCount(0);
+    await expect(page.getByTestId('photo-strip-tile')).toHaveCount(1);
+    await expect(page.getByTestId('photo-scope-note')).toHaveText('This photo was analysed.');
+  });
 });
