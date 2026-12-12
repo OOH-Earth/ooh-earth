@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Nav from '@/components/ooh/Nav';
 import SiteFooter from '@/components/ooh/SiteFooter';
@@ -26,7 +26,7 @@ function MedalGlyph({ earned }) {
       height="72"
       role="img"
       aria-label={earned ? `${MEDAL_NAME} medal, earned` : `${MEDAL_NAME} medal, not yet earned`}
-      className={earned ? 'text-ozone' : 'text-slate2'}
+      className={earned ? 'text-ozone' : 'text-silver/60'}
     >
       <polygon
         points="32,4 56,18 56,46 32,60 8,46 8,18"
@@ -50,19 +50,14 @@ function MedalGlyph({ earned }) {
 export default function CrewEmblem() {
   const [{ state, persisted }, setStore] = useState(() => loadState());
 
-  useEffect(() => {
-    document.title = 'Crew emblem — OOH Earth';
-  }, []);
-
-  const update = useCallback((next) => {
-    setStore(saveState(next));
-  }, []);
-
-  const onEmblem = (emblem) => update({ ...state, emblem });
-  const onReset = () => update(resetEmblem(state));
-  const onComplete = useCallback((completed) => {
-    setStore((cur) => saveState(awardFirstPerspective(cur.state, completed)));
-  }, []);
+  // Every change goes through the functional form so it always builds on the latest state.
+  const apply = useCallback((fn) => setStore((cur) => saveState(fn(cur.state))), []);
+  const onEmblem = (emblem) => apply((st) => ({ ...st, emblem }));
+  const onReset = () => apply((st) => resetEmblem(st));
+  const onComplete = useCallback(
+    (completed) => apply((st) => awardFirstPerspective(st, completed)),
+    [apply],
+  );
 
   const earned = !!state.medals[MEDAL_ID];
   const earnedOn = earned ? new Date(state.medals[MEDAL_ID]).toLocaleDateString() : null;
@@ -122,7 +117,7 @@ export default function CrewEmblem() {
           </h2>
           <div className="mt-6 flex flex-wrap items-center gap-5" data-testid="medal-panel">
             <MedalGlyph earned={earned} />
-            <div className="max-w-[56ch]">
+            <div className="max-w-[56ch]" role="status">
               <p className="font-mono text-[13px] uppercase tracking-[0.15em] text-silver">
                 {MEDAL_NAME} — {earned ? `earned ${earnedOn}` : 'not earned yet'}
               </p>

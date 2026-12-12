@@ -40,6 +40,29 @@ test.describe('Crew emblem MVP', () => {
     await expect(page.getByLabel('Display name (optional)')).toHaveValue('');
   });
 
+  test('a multi-word name can be typed with spaces', async ({ page }) => {
+    await open(page);
+    const input = page.getByLabel('Display name (optional)');
+    await input.click();
+    await page.keyboard.type('Night Crew 7');
+    await expect(input).toHaveValue('Night Crew 7');
+    await page.reload();
+    await expect(input).toHaveValue('Night Crew 7');
+  });
+
+  test('a corrupt stored blob starts clean without claiming storage is blocked', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('ooh-crew-v1', '{not json'));
+    await open(page);
+    await expect(page.getByTestId('storage-note')).toContainText('Saved on this device');
+  });
+
+  test('earning the medal is announced in a status region', async ({ page }) => {
+    await open(page);
+    await expect(page.getByTestId('medal-panel').locator('[role="status"]')).toHaveCount(1);
+  });
+
   test('the extra pattern is locked until the medal is earned', async ({ page }) => {
     await open(page);
     await expect(page.getByRole('radio', { name: /Meridian/ })).toBeDisabled();

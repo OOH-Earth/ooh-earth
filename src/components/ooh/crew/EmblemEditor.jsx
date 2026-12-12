@@ -60,9 +60,9 @@ export default function EmblemEditor({ state, onChange, onReset }) {
         <div className="border border-slate2 bg-black/40 p-4">
           <EmblemSvg emblem={emblem} size={168} />
         </div>
-        {emblem.name && (
+        {emblem.name.trim() && (
           <p className="max-w-[200px] break-words font-mono text-[13px] uppercase tracking-[0.12em] text-silver">
-            {emblem.name}
+            {emblem.name.trim()}
           </p>
         )}
       </div>

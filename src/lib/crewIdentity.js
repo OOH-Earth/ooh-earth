@@ -55,12 +55,13 @@ export function sanitizeEmblem(input, medals) {
       ? e.pattern
       : DEFAULT_EMBLEM.pattern;
   // Plain text only: strip control characters and angle brackets, cap the length.
+  // Not trimmed here: this runs on every keystroke, so a trailing space must survive
+  // (display code trims).
   const name =
     typeof e.name === 'string'
       ? Array.from(e.name.replace(/[\u0000-\u001f\u007f<>]/g, ''))
           .slice(0, NAME_MAX)
           .join('')
-          .trim()
       : '';
   return { shape, pattern, color, name };
 }
@@ -85,13 +86,20 @@ export function sanitizeState(raw) {
 let memory = null;
 
 export function loadState() {
+  let raw;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { state: sanitizeState(JSON.parse(raw)), persisted: true };
-    return { state: memory ? sanitizeState(memory) : emptyState(), persisted: true };
+    raw = localStorage.getItem(STORAGE_KEY);
   } catch {
     return { state: memory ? sanitizeState(memory) : emptyState(), persisted: false };
   }
+  if (raw) {
+    try {
+      return { state: sanitizeState(JSON.parse(raw)), persisted: true };
+    } catch {
+      /* corrupt blob: storage works, start clean (the next save replaces it) */
+    }
+  }
+  return { state: memory ? sanitizeState(memory) : emptyState(), persisted: true };
 }
 
 export function saveState(state) {

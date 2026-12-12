@@ -66,6 +66,8 @@ function Pattern({ id }) {
 
 export default function EmblemSvg({ emblem, size = 160, title = '' }) {
   const uid = useId().replace(/:/g, '');
+  // Rendering only: callers pass an already-sanitized emblem; the stand-in medal here just
+  // lets every pattern draw. Nothing returned is stored or used to authorise anything.
   const e = sanitizeEmblem(emblem, { firstPerspective: new Date().toISOString() });
   const color = COLORS.find((c) => c.id === e.color).value;
   const shape = SHAPES.find((s) => s.id === e.shape).label;
