@@ -210,7 +210,7 @@ test.describe('Crew emblem MVP', () => {
   test('switching themes keeps the page usable and the emblem intact', async ({ page }) => {
     await open(page);
     await page.getByRole('radio', { name: 'Octagon' }).check();
-    for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /^Theme:/ }).click();
+    for (let i = 0; i < 7; i++) await page.getByRole('button', { name: /^Theme:/ }).click();
     expect(await emblemLabel(page)).toContain('Octagon');
     await expect(page.getByRole('heading', { name: '3. Your medal' })).toBeVisible();
   });
