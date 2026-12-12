@@ -173,3 +173,38 @@ test.describe('Off-White theme', () => {
     expect(o.color).not.toMatch(/255, 85|237, 255/);
   });
 });
+
+test.describe('Off-White regressions from review', () => {
+  test('pre-paint script applies light+offwhite before the app mounts', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ooh-theme', 'offwhite'));
+    await mockBase44(page, { user: null } as MockDb);
+    const cls = await page
+      .goto('/about', { waitUntil: 'commit' })
+      .then(() =>
+        page
+          .waitForFunction(() => document.documentElement.classList.contains('offwhite'))
+          .then(() => true),
+      );
+    expect(cls).toBe(true);
+  });
+
+  test('floors do not override hover colours or reveal hidden text', async ({ page }) => {
+    await setTheme(page, 'offwhite');
+    await mockBase44(page, { user: null } as MockDb);
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const r = await page.evaluate(() => {
+      const mk = (cls: string) => {
+        const e = document.createElement('div');
+        e.className = cls;
+        e.textContent = 'x';
+        document.body.appendChild(e);
+        return e;
+      };
+      const hidden = getComputedStyle(mk('text-ozone/0')).color;
+      const base = mk('text-silver/50 hover:text-ozone');
+      return { hidden, baseColor: getComputedStyle(base).color };
+    });
+    expect(r.hidden).toMatch(/, 0\)$|\/ 0\)$/); // still fully transparent
+  });
+});

@@ -1727,85 +1727,80 @@ body.map-fullscreen .ooh-mobile-nav {
 }
 
 /* Off-White: low-opacity text utilities fall below WCAG AA on a pale base (e.g. text-silver/40
-   is ~2:1). Floor them at a readable alpha. Visual-only; other themes are unaffected. */
-.offwhite .text-darkgray\/50 {
+   is ~2:1), so floor readable alphas (30-64%). :where() keeps specificity at a single class so
+   hover:/focus: variants still win; alphas under 30% are decorative or hidden states and are
+   left alone. Visual-only; other themes are unaffected. */
+:where(.offwhite) .text-darkgray\/50 {
   color: rgb(var(--c-darkgray) / 0.65);
 }
-.offwhite .text-dim\/30 {
+:where(.offwhite) .text-dim\/30 {
   color: rgb(var(--c-dim) / 0.85);
 }
-.offwhite .text-dim\/40 {
+:where(.offwhite) .text-dim\/40 {
   color: rgb(var(--c-dim) / 0.85);
 }
-.offwhite .text-dim\/45 {
+:where(.offwhite) .text-dim\/45 {
   color: rgb(var(--c-dim) / 0.85);
 }
-.offwhite .text-dim\/50 {
+:where(.offwhite) .text-dim\/50 {
   color: rgb(var(--c-dim) / 0.85);
 }
-.offwhite .text-dim\/60 {
+:where(.offwhite) .text-dim\/60 {
   color: rgb(var(--c-dim) / 0.85);
 }
-.offwhite .text-dim\/70 {
+:where(.offwhite) .text-dim\/70 {
   color: rgb(var(--c-dim) / 0.85);
 }
-.offwhite .text-dim\/75 {
+:where(.offwhite) .text-dim\/75 {
   color: rgb(var(--c-dim) / 0.85);
 }
-.offwhite .text-dim\/80 {
+:where(.offwhite) .text-dim\/80 {
   color: rgb(var(--c-dim) / 0.85);
 }
-.offwhite .text-ozone\/0 {
-  color: rgb(var(--c-ozone) / 0.85);
-}
-.offwhite .text-ozone\/50 {
-  color: rgb(var(--c-ozone) / 0.85);
-}
-.offwhite .text-ozone\/60 {
-  color: rgb(var(--c-ozone) / 0.85);
-}
-.offwhite .text-ozone\/70 {
-  color: rgb(var(--c-ozone) / 0.85);
-}
-.offwhite .text-ozone\/80 {
-  color: rgb(var(--c-ozone) / 0.85);
-}
-.offwhite .text-silver\/25 {
-  color: rgb(var(--c-silver) / 0.65);
-}
-.offwhite .text-silver\/30 {
-  color: rgb(var(--c-silver) / 0.65);
-}
-.offwhite .text-silver\/35 {
-  color: rgb(var(--c-silver) / 0.65);
-}
-.offwhite .text-silver\/40 {
-  color: rgb(var(--c-silver) / 0.65);
-}
-.offwhite .text-silver\/45 {
-  color: rgb(var(--c-silver) / 0.65);
-}
-.offwhite .text-silver\/50 {
-  color: rgb(var(--c-silver) / 0.65);
-}
-.offwhite .text-silver\/55 {
-  color: rgb(var(--c-silver) / 0.65);
-}
-.offwhite .text-silver\/60 {
-  color: rgb(var(--c-silver) / 0.65);
-}
-
-.offwhite .text-flare\/60 {
+:where(.offwhite) .text-flare\/60 {
   color: rgb(var(--c-flare) / 0.9);
 }
-.offwhite .text-flare\/70 {
+:where(.offwhite) .text-flare\/70 {
   color: rgb(var(--c-flare) / 0.9);
 }
-.offwhite .text-flare\/75 {
+:where(.offwhite) .text-flare\/75 {
   color: rgb(var(--c-flare) / 0.9);
 }
-.offwhite .text-flare\/80 {
+:where(.offwhite) .text-flare\/80 {
   color: rgb(var(--c-flare) / 0.9);
+}
+:where(.offwhite) .text-ozone\/50 {
+  color: rgb(var(--c-ozone) / 0.85);
+}
+:where(.offwhite) .text-ozone\/60 {
+  color: rgb(var(--c-ozone) / 0.85);
+}
+:where(.offwhite) .text-ozone\/70 {
+  color: rgb(var(--c-ozone) / 0.85);
+}
+:where(.offwhite) .text-ozone\/80 {
+  color: rgb(var(--c-ozone) / 0.85);
+}
+:where(.offwhite) .text-silver\/30 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.offwhite) .text-silver\/35 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.offwhite) .text-silver\/40 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.offwhite) .text-silver\/45 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.offwhite) .text-silver\/50 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.offwhite) .text-silver\/55 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.offwhite) .text-silver\/60 {
+  color: rgb(var(--c-silver) / 0.65);
 }
 
 /* Off-White: the global focus ring is neon #edff00, invisible on #F1F1F1. Use the dark accent. */
