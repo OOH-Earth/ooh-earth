@@ -57,7 +57,7 @@ export default function EmblemEditor({ state, onChange, onReset }) {
   return (
     <div className="grid gap-8 md:grid-cols-[200px_1fr]">
       <div className="flex flex-col items-center gap-3 md:items-start">
-        <div className="border border-slate2 bg-black/40 p-4">
+        <div className="border border-slate2 bg-[#050805] p-4">
           <EmblemSvg emblem={emblem} size={168} />
         </div>
         {emblem.name.trim() && (
