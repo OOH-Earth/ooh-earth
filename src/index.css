@@ -72,6 +72,40 @@
     --flare: 22 100% 50%;
   }
 
+  /* Off-White theme — #F1F1F1 base, dark text, deep accessible green accent.
+     Applied together with `.light` (structural overrides); this block only re-tints
+     the tokens. The neon Matrix green is NOT used here (1.2:1 on #F1F1F1); the accent
+     is #066E34 (5.7:1 on the base, 6.1:1 on cards). Visual-only. */
+  .offwhite {
+    --background: 0 0% 94.5%;
+    --foreground: 0 0% 6.7%;
+    --card: 0 0% 98%;
+    --card-foreground: 0 0% 6.7%;
+    --popover: 0 0% 98%;
+    --popover-foreground: 0 0% 6.7%;
+    --primary: 148 90% 23%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 91%;
+    --secondary-foreground: 0 0% 6.7%;
+    --muted: 0 0% 90%;
+    --muted-foreground: 0 0% 33%;
+    --border: 0 0% 54%;
+    --input: 0 0% 54%;
+    --c-void: 241 241 241;
+    --c-silver: 17 17 17;
+    --c-slate2: 138 138 138;
+    --c-dim: 85 85 85;
+    --c-darkgray: 58 58 58;
+    --c-ozone: 6 110 52;
+    --c-flare: 180 40 30;
+    --accent: 148 90% 23%;
+    --accent-foreground: 0 0% 100%;
+    --ring: 148 90% 23%;
+    --flare: 4 72% 40%;
+    --destructive: 4 72% 40%;
+    --destructive-foreground: 0 0% 100%;
+  }
+
   /* Matrix theme — cyberpunk green-on-black with magenta flare */
   .matrix {
     --font-heading: 'Share Tech Mono', ui-monospace, monospace;
@@ -1690,4 +1724,96 @@ body.map-fullscreen .ooh-mobile-nav {
   body.printing-field-id .no-print {
     display: none !important;
   }
+}
+
+/* Off-White: low-opacity text utilities fall below WCAG AA on a pale base (e.g. text-silver/40
+   is ~2:1). Floor them at a readable alpha. Visual-only; other themes are unaffected. */
+.offwhite .text-darkgray\/50 {
+  color: rgb(var(--c-darkgray) / 0.65);
+}
+.offwhite .text-dim\/30 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+.offwhite .text-dim\/40 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+.offwhite .text-dim\/45 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+.offwhite .text-dim\/50 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+.offwhite .text-dim\/60 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+.offwhite .text-dim\/70 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+.offwhite .text-dim\/75 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+.offwhite .text-dim\/80 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+.offwhite .text-ozone\/0 {
+  color: rgb(var(--c-ozone) / 0.85);
+}
+.offwhite .text-ozone\/50 {
+  color: rgb(var(--c-ozone) / 0.85);
+}
+.offwhite .text-ozone\/60 {
+  color: rgb(var(--c-ozone) / 0.85);
+}
+.offwhite .text-ozone\/70 {
+  color: rgb(var(--c-ozone) / 0.85);
+}
+.offwhite .text-ozone\/80 {
+  color: rgb(var(--c-ozone) / 0.85);
+}
+.offwhite .text-silver\/25 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+.offwhite .text-silver\/30 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+.offwhite .text-silver\/35 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+.offwhite .text-silver\/40 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+.offwhite .text-silver\/45 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+.offwhite .text-silver\/50 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+.offwhite .text-silver\/55 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+.offwhite .text-silver\/60 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+
+.offwhite .text-flare\/60 {
+  color: rgb(var(--c-flare) / 0.9);
+}
+.offwhite .text-flare\/70 {
+  color: rgb(var(--c-flare) / 0.9);
+}
+.offwhite .text-flare\/75 {
+  color: rgb(var(--c-flare) / 0.9);
+}
+.offwhite .text-flare\/80 {
+  color: rgb(var(--c-flare) / 0.9);
+}
+
+/* Off-White: the global focus ring is neon #edff00, invisible on #F1F1F1. Use the dark accent. */
+.offwhite a:focus-visible,
+.offwhite button:focus-visible,
+.offwhite input:focus-visible,
+.offwhite textarea:focus-visible,
+.offwhite select:focus-visible,
+.offwhite [tabindex]:focus-visible {
+  outline: 2px solid rgb(var(--c-ozone));
 }

@@ -7,6 +7,7 @@ import { Loader2, Palette, Star } from 'lucide-react';
 const META = {
   dark: { label: 'Dark' },
   light: { label: 'Light' },
+  offwhite: { label: 'Off-White' },
   matrix: { label: 'Matrix' },
   beta: { label: 'BETA' },
   crafty: { label: 'Crafty' },

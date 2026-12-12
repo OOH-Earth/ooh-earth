@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Sun, Moon, Terminal, Bug, PenTool, Landmark } from 'lucide-react';
+import { Sun, SunDim, Moon, Terminal, Bug, PenTool, Landmark } from 'lucide-react';
 import {
   THEME_ORDER,
   THEME_DEFAULT,
@@ -13,6 +13,7 @@ import {
 const META = {
   dark: { icon: Moon, label: 'Dark' },
   light: { icon: Sun, label: 'Light' },
+  offwhite: { icon: SunDim, label: 'Off-White' },
   matrix: { icon: Terminal, label: 'Matrix' },
   beta: { icon: Bug, label: 'BETA' },
   crafty: { icon: PenTool, label: 'Crafty' },
