@@ -1,4 +1,11 @@
 const MAX_FILE_URL_LENGTH = 2048;
+// Upper bound on views of one asset per scan (cost and payload bound).
+export const MAX_SCAN_IMAGES = 6;
+
+export const MULTI_VIEW_INSTRUCTION =
+  'The attached images are DIFFERENT VIEWS OF ONE advertising asset, in order; the first image is the main (cover) view. ' +
+  'Consider all of them together and return ONE report for that single asset. Do not return one report per image, ' +
+  'and do not combine details from views that clearly show different assets.';
 const MEDIA_HOST = 'media.base44.com';
 // Base44's UploadFile integration returns files under this API host, which
 // redirects to MEDIA_HOST — the redirect isn't followed here, so the API
@@ -59,21 +66,45 @@ export async function handleScanAd(
     }
 
     const body = await req.json().catch(() => ({}));
-    const { file_url } = body;
-    if (!validateMediaUrl(file_url, getEnv('BASE44_APP_ID'))) {
+    const appId = getEnv('BASE44_APP_ID');
+    // `file_urls` (views of one asset, cover first) wins; legacy single-image
+    // clients keep sending `file_url`.
+    let urls: unknown[];
+    if (body.file_urls !== undefined) {
+      if (!Array.isArray(body.file_urls) || body.file_urls.length === 0) {
+        return Response.json({ error: 'file_urls must be a non-empty array' }, { status: 400 });
+      }
+      if (body.file_urls.length > MAX_SCAN_IMAGES) {
+        return Response.json(
+          { error: `file_urls accepts at most ${MAX_SCAN_IMAGES} images` },
+          { status: 400 },
+        );
+      }
+      if (new Set(body.file_urls).size !== body.file_urls.length) {
+        return Response.json({ error: 'file_urls must not contain duplicates' }, { status: 400 });
+      }
+      urls = body.file_urls;
+    } else {
+      urls = [body.file_url];
+    }
+    const badIndex = urls.findIndex((u) => !validateMediaUrl(u, appId));
+    if (badIndex !== -1) {
+      const field = body.file_urls !== undefined ? `file_urls[${badIndex}]` : 'file_url';
       return Response.json(
-        { error: 'file_url must be an HTTPS Base44 media image URL' },
+        { error: `${field} must be an HTTPS Base44 media image URL` },
         { status: 400 },
       );
     }
 
     const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
-      prompt,
-      file_urls: [file_url],
+      prompt: urls.length > 1 ? `${prompt}\n\n${MULTI_VIEW_INSTRUCTION}` : prompt,
+      file_urls: urls,
       model: 'claude_sonnet_4_6',
       response_json_schema: detectionSchema,
     });
-    return Response.json({ detection: result });
+    // Number of images handed to the model in this one request. The integration does
+    // not report per-image use, so this is 'submitted', not a claim about what it used.
+    return Response.json({ detection: result, images_submitted: urls.length });
   } catch (error) {
     console.error('scanAd error:', error instanceof Error ? error.message : 'unknown');
     return Response.json({ error: 'Scan unavailable' }, { status: 502 });
