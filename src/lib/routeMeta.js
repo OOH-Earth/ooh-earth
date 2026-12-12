@@ -23,6 +23,11 @@ const D =
   'OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative resistance.';
 
 export const META = {
+  '/crew': {
+    title: 'Crew emblem — OOH Earth',
+    desc: 'A small creative experience: design an abstract emblem, try a practice map and earn one medal. Saved on your device only.',
+    image: null,
+  },
   '/what-is-ooh-earth': {
     title: 'What is OOH Earth? — OOH Earth',
     desc: 'OOH Earth is an early-stage, open-source app for mapping advertising, street art and the changing use of shared spaces. What exists today, our direction, and how to take part.',

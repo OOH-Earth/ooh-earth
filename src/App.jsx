@@ -55,6 +55,7 @@ const Report = lazy(() => import('@/pages/Report'));
 const MediaCorps = lazy(() => import('@/pages/MediaCorps'));
 const About = lazy(() => import('@/pages/About'));
 const WhatIsOohEarth = lazy(() => import('@/pages/WhatIsOohEarth'));
+const CrewEmblem = lazy(() => import('@/pages/CrewEmblem'));
 const Support = lazy(() => import('@/pages/Support'));
 const Contact = lazy(() => import('@/pages/Contact'));
 const Plans = lazy(() => import('@/pages/Plans'));
@@ -176,6 +177,7 @@ const AuthenticatedApp = () => {
             <Route path="/media-corps" element={<MediaCorps />} />
             <Route path="/about" element={<About />} />
             <Route path="/what-is-ooh-earth" element={<WhatIsOohEarth />} />
+            <Route path="/crew" element={<CrewEmblem />} />
             <Route path="/support" element={<Support />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/plans" element={<Plans />} />
