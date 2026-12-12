@@ -163,6 +163,13 @@ export default function About() {
                 to keep track of your records.
               </li>
               <li>
+                Try the{' '}
+                <Link to="/crew" className={LINK}>
+                  crew emblem
+                </Link>
+                , a small creative experience saved on your device.
+              </li>
+              <li>
                 Send questions, corrections or ideas through the{' '}
                 <Link to="/contact" className={LINK}>
                   contact page

@@ -2,7 +2,7 @@ import { base44 } from '@/api/base44Client';
 
 // Single source of truth for theme ids, the site default, and the
 // admin-controlled enabled list (persisted in the SiteSetting entity).
-export const THEME_ORDER = ['dark', 'light', 'matrix', 'beta', 'crafty', 'guild'];
+export const THEME_ORDER = ['dark', 'light', 'offwhite', 'matrix', 'beta', 'crafty', 'guild'];
 export const THEME_DEFAULT = 'matrix';
 export const SETTING_KEY = 'themes_enabled';
 
@@ -44,7 +44,10 @@ export function writeThemeCache(value) {
 
 export function applyTheme(theme) {
   const root = document.documentElement;
-  root.classList.toggle('light', theme === 'light');
+  // Off-White is a light variant: it reuses every structural `.light` override and only
+  // re-tints the tokens (see `.offwhite` in index.css).
+  root.classList.toggle('light', theme === 'light' || theme === 'offwhite');
+  root.classList.toggle('offwhite', theme === 'offwhite');
   root.classList.toggle('matrix', theme === 'matrix');
   root.classList.toggle('beta', theme === 'beta');
   root.classList.toggle('crafty', theme === 'crafty');
