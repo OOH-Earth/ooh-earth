@@ -74,7 +74,22 @@ test('Map makes no InvokeLLM request; removed layers are disabled even if saved'
   expect(spy.llm).toEqual([]);
 });
 
-for (const route of ['/ecology', '/warzones']) {
+// The Ecology portal is no longer an unavailable stub: it is a sourced map (iNaturalist
+// observation metadata plus reference layers). What must still hold is containment: it never
+// calls InvokeLLM and reaches only the documented data/tile hosts.
+test('/ecology makes no InvokeLLM request and only reaches its documented hosts', async ({
+  page,
+}) => {
+  const spy = await installRequestSpy(page);
+  await page.goto('/ecology');
+  await settle(page);
+  expect(spy.llm).toEqual([]);
+  const documented =
+    /(^|\.)(inaturalist\.org|cartocdn\.com|openstreetmap\.org|naturalearthdata\.com)$/;
+  expect([...spy.unexpectedExternal].filter((h) => !documented.test(h))).toEqual([]);
+});
+
+for (const route of ['/warzones']) {
   test(`${route} explains unavailability, no counts, no requests`, async ({ page }) => {
     const spy = await installRequestSpy(page);
     await page.goto(route);
