@@ -1,0 +1,737 @@
+diff --git a/index.html b/index.html
+index 5589a1f..b8d6985 100644
+--- a/index.html
++++ b/index.html
+@@ -17,13 +17,13 @@
+     <meta property="og:url" content="https://oohearth.app/" />
+     <meta
+       name="description"
+-      content="OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative resistance."
++      content="OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative expression."
+     />
+     <meta property="og:site_name" content="OOH Earth" />
+     <meta property="og:title" content="OOH Earth — Street Art & Adbusting Maps" />
+     <meta
+       property="og:description"
+-      content="OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative resistance."
++      content="OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative expression."
+     />
+     <meta property="og:type" content="website" />
+     <meta
+@@ -35,7 +35,7 @@
+     <meta name="twitter:title" content="OOH Earth — Street Art & Adbusting Maps" />
+     <meta
+       name="twitter:description"
+-      content="OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative resistance."
++      content="OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative expression."
+     />
+     <meta
+       name="twitter:image"
+diff --git a/src/components/ooh/AccountMenu.jsx b/src/components/ooh/AccountMenu.jsx
+index e0e4293..4ce2d08 100644
+--- a/src/components/ooh/AccountMenu.jsx
++++ b/src/components/ooh/AccountMenu.jsx
+@@ -97,8 +97,7 @@ export default function AccountMenu() {
+                 Guest access
+               </div>
+               <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-dim">
+-                You're browsing the open map. Sign in to file offenses, earn rank, and shape the
+-                DAO.
++                You're browsing the open map. Sign in to file reports, earn rank, and shape the DAO.
+               </p>
+             </div>
+             <div className="p-2">
+diff --git a/src/components/ooh/AuthShell.jsx b/src/components/ooh/AuthShell.jsx
+index 79784b6..b61a713 100644
+--- a/src/components/ooh/AuthShell.jsx
++++ b/src/components/ooh/AuthShell.jsx
+@@ -56,9 +56,9 @@ export default function AuthShell({ children }) {
+               <span className="text-ozone">visual commons.</span>
+             </h1>
+             <p className="mt-4 max-w-md font-mono text-xs leading-loose text-silver/60">
+-              Map corporate advertising in public space, put every offense on the record, and
+-              coordinate the creative response — one city at a time. Community-funded, copyleft, and
+-              not for sale.
++              Map advertising in public space, add what you see to the public record, and take part
++              in creative responses — one city at a time. Community-funded, copyleft, and not for
++              sale.
+             </p>
+           </div>
+ 
+diff --git a/src/components/ooh/CampaignAtlas.jsx b/src/components/ooh/CampaignAtlas.jsx
+index 482eed6..bfa7634 100644
+--- a/src/components/ooh/CampaignAtlas.jsx
++++ b/src/components/ooh/CampaignAtlas.jsx
+@@ -98,7 +98,7 @@ export default function CampaignAtlas() {
+             </h2>
+           </div>
+           <p className="max-w-sm font-display text-sm font-normal leading-[1.4] text-darkgray">
+-            Not ads — interventions. Each plate is a creative resistance logged in the field and
++            Not ads — interventions. Each plate is a creative intervention logged in the field and
+             archived for the public record, mapped to its UN SDG outcome. Traverse the meridian to
+             inspect.
+           </p>
+diff --git a/src/components/ooh/CityGrid.jsx b/src/components/ooh/CityGrid.jsx
+index 5926ce4..8cdff32 100644
+--- a/src/components/ooh/CityGrid.jsx
++++ b/src/components/ooh/CityGrid.jsx
+@@ -132,7 +132,7 @@ export default function CityGrid() {
+         />
+         <Group
+           title="Global South"
+-          subtitle="Under-documented — advertising offenses go unrecorded."
++          subtitle="Under-documented — much advertising goes unrecorded."
+           cities={SOUTH}
+           highlighted
+         />
+diff --git a/src/components/ooh/CityPulse.jsx b/src/components/ooh/CityPulse.jsx
+index 42b9d1b..ca407d6 100644
+--- a/src/components/ooh/CityPulse.jsx
++++ b/src/components/ooh/CityPulse.jsx
+@@ -94,7 +94,7 @@ export default function CityPulse() {
+         <div className="flex flex-col gap-4 border-b border-slate2/40 pb-6 md:flex-row md:items-end md:justify-between">
+           <div>
+             <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
+-              // Resistance index by city
++              // Air & advertising index by city
+             </span>
+             <h2 className="mt-3 font-display text-5xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-7xl">
+               Where the
+@@ -103,9 +103,9 @@ export default function CityPulse() {
+             </h2>
+           </div>
+           <p className="max-w-sm font-display text-sm font-normal leading-[1.4] text-darkgray">
+-            A composite score per city — blending documented advertising offenses against live PM2.5
+-            air pollution. The higher the index, the harder the air is working against the people
+-            who breathe it.
++            A composite score per city — blending documented advertising against live PM2.5 air
++            pollution. The higher the index, the harder the air is working against the people who
++            breathe it.
+           </p>
+         </div>
+ 
+@@ -113,7 +113,7 @@ export default function CityPulse() {
+           <div className="flex items-center gap-3 py-16">
+             <Loader2 className="h-5 w-5 animate-spin text-ozone" />
+             <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-dim">
+-              // computing resistance index…
++              // computing index…
+             </span>
+           </div>
+         ) : rows.length === 0 ? (
+@@ -174,7 +174,7 @@ export default function CityPulse() {
+           </div>
+         )}
+         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.25em] text-dim">
+-          // Index = offense density (50%) + PM2.5 over WHO limit (50%) · live air data via
++          // Index = advertising density (50%) + PM2.5 over WHO limit (50%) · live air data via
+           Open-Meteo
+         </p>
+       </div>
+diff --git a/src/components/ooh/DonationMomentum.jsx b/src/components/ooh/DonationMomentum.jsx
+index ddd312b..42ba69b 100644
+--- a/src/components/ooh/DonationMomentum.jsx
++++ b/src/components/ooh/DonationMomentum.jsx
+@@ -19,7 +19,7 @@ export default function DonationMomentum() {
+           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+             <div>
+               <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
+-                // Field offensive — live
++                // Community support — live
+               </span>
+               <h2 className="mt-2 font-display text-3xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-5xl">
+                 {CAMPAIGN.tagline}
+@@ -30,7 +30,7 @@ export default function DonationMomentum() {
+               className="flex shrink-0 items-center gap-2 border-2 border-ozone px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-void transition-colors hover:bg-flare hover:border-flare"
+               style={{ backgroundColor: '#EDFF00' }}
+             >
+-              <Rocket className="h-3.5 w-3.5" /> Fund the offensive
++              <Rocket className="h-3.5 w-3.5" /> Support OOH Earth
+             </Link>
+           </div>
+ 
+diff --git a/src/components/ooh/FieldWorkflow.jsx b/src/components/ooh/FieldWorkflow.jsx
+index f9b8c61..97eb63a 100644
+--- a/src/components/ooh/FieldWorkflow.jsx
++++ b/src/components/ooh/FieldWorkflow.jsx
+@@ -16,7 +16,7 @@ const STEPS = [
+   {
+     n: '01',
+     t: 'Spot a billboard in your area',
+-    d: 'Notice the surface. Every offense starts with someone who stops walking.',
++    d: 'Notice the surface. Every record starts with someone who stops walking.',
+     Icon: MapPin,
+   },
+   {
+@@ -27,8 +27,8 @@ const STEPS = [
+   },
+   {
+     n: '03',
+-    t: 'Tag the offense category',
+-    d: 'Classify the harm across the nine categories of corporate advertising.',
++    t: 'Choose the advertising category',
++    d: 'Classify what you see across the nine categories of advertising.',
+     Icon: Tag,
+   },
+   {
+@@ -57,7 +57,7 @@ const STEPS = [
+   },
+   {
+     n: '08',
+-    t: 'Document the creative resistance',
++    t: 'Document the creative response',
+     d: 'Log the subvertising action. The counter-narrative becomes the archive.',
+     Icon: Brush,
+   },
+diff --git a/src/components/ooh/ImpactLedger.jsx b/src/components/ooh/ImpactLedger.jsx
+index d68b336..8832fc4 100644
+--- a/src/components/ooh/ImpactLedger.jsx
++++ b/src/components/ooh/ImpactLedger.jsx
+@@ -12,7 +12,7 @@ export default function ImpactLedger() {
+             Open a channel
+           </h2>
+           <p className="mt-4 max-w-md font-display text-sm font-normal leading-[1.4] text-darkgray">
+-            Direct line to the resistance. Signal an intervention, request field support, or route a
++            Direct line to the team. Signal an intervention, request field support, or route a
+             brief.
+           </p>
+ 
+diff --git a/src/components/ooh/Leaderboard.jsx b/src/components/ooh/Leaderboard.jsx
+index e5ca945..e0b9414 100644
+--- a/src/components/ooh/Leaderboard.jsx
++++ b/src/components/ooh/Leaderboard.jsx
+@@ -70,7 +70,7 @@ export default function Leaderboard() {
+             // Member Leaderboard
+           </span>
+           <h2 className="font-display text-3xl font-black uppercase tracking-tight2 text-silver md:text-5xl">
+-            Resistance Index
++            Contributor Leaderboard
+           </h2>
+           <p className="mt-2 max-w-2xl font-display text-sm leading-relaxed text-darkgray">
+             Field contributions ranked by points. File reports, get verified, add photo evidence to
+@@ -82,7 +82,7 @@ export default function Leaderboard() {
+           <Trophy className="h-5 w-5 shrink-0 text-ozone" />
+           <div>
+             <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-dim">
+-              Combined resistance score
++              Combined contributor score
+             </div>
+             <div className="font-display text-2xl font-black tabular text-silver">
+               {totalPoints.toLocaleString()}
+diff --git a/src/components/ooh/LiveActivityFeed.jsx b/src/components/ooh/LiveActivityFeed.jsx
+index 8b0c2f7..8783a4a 100644
+--- a/src/components/ooh/LiveActivityFeed.jsx
++++ b/src/components/ooh/LiveActivityFeed.jsx
+@@ -9,7 +9,7 @@ import { MapPin, Hand, Monitor, Coins, UserPlus, BadgeCheck, Radio } from 'lucid
+ const TYPES = {
+   report: {
+     icon: MapPin,
+-    label: 'Offense logged',
++    label: 'Record logged',
+     color: 'text-ozone',
+     dot: 'rgb(var(--c-ozone))',
+   },
+@@ -50,7 +50,7 @@ export default function LiveActivityFeed() {
+     if (e.type === 'create')
+       push({
+         type: 'report',
+-        title: e.data?.title || 'Offense logged',
++        title: e.data?.title || 'Record logged',
+         meta: e.data?.address || 'field report',
+         href: activityTargetPath('Location', e),
+       });
+diff --git a/src/components/ooh/Mandate.jsx b/src/components/ooh/Mandate.jsx
+index 6925a3d..fd0a25f 100644
+--- a/src/components/ooh/Mandate.jsx
++++ b/src/components/ooh/Mandate.jsx
+@@ -25,8 +25,8 @@ const DOCTRINE = [
+   {
+     icon: Network,
+     n: '04',
+-    title: 'Distributed resistance',
+-    body: 'Open-source field protocol so any city can stand up a chapter. No headquarters, no gatekeepers — local autonomy, shared doctrine.',
++    title: 'Community-led chapters',
++    body: 'Open-source field protocol so any city can stand up a chapter. No headquarters, no gatekeepers — local autonomy, shared practice.',
+     sdg: 'SDG 10 · 17',
+   },
+ ];
+@@ -40,7 +40,7 @@ const GOALS = [
+   {
+     n: '16',
+     title: 'Peace, justice & strong institutions',
+-    body: 'Corporate accountability and a public-record archive of advertising offenses.',
++    body: 'A public record of documented advertising, open to communities and researchers.',
+   },
+   {
+     n: '12',
+diff --git a/src/components/ooh/MetroKit.jsx b/src/components/ooh/MetroKit.jsx
+index 86074a2..11b5ee1 100644
+--- a/src/components/ooh/MetroKit.jsx
++++ b/src/components/ooh/MetroKit.jsx
+@@ -119,7 +119,7 @@ export default function MetroKit() {
+             <div className="flex items-start justify-between gap-4">
+               <div>
+                 <h3 className="font-display text-lg font-bold tracking-[-0.01em] text-foreground">
+-                  9 Offense Categories
++                  9 Advertising Categories
+                 </h3>
+                 <p className="mt-1 font-display text-[13px] leading-relaxed text-muted-foreground">
+                   Every ad tells a story the advertiser doesn't want you to read — from
+@@ -168,11 +168,11 @@ export default function MetroKit() {
+             </div>
+           </article>
+ 
+-          {/* 2 · Global Offense Map — inverted card */}
++          {/* 2 · Global Atlas Map — inverted card */}
+           <article className="group metro-invert flex flex-col gap-5 rounded-xl border border-border bg-primary p-6 text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-ozone/40 hover:shadow-[0_18px_44px_-18px_rgba(237,255,0,0.22)] active:scale-[0.99]">
+             <div>
+               <h3 className="font-display text-lg font-bold tracking-[-0.01em]">
+-                Global Offense Map
++                Global Atlas Map
+               </h3>
+               <p className="mt-1 font-display text-[13px] leading-relaxed text-primary-foreground/60">
+                 A simple view that shows only the field actions active right now across documented
+diff --git a/src/components/ooh/MiniMapStack.jsx b/src/components/ooh/MiniMapStack.jsx
+index 4936deb..e6188d9 100644
+--- a/src/components/ooh/MiniMapStack.jsx
++++ b/src/components/ooh/MiniMapStack.jsx
+@@ -73,8 +73,7 @@ export default function MiniMapStack() {
+               The terrain, <span className="text-ozone text-glow-ozone">now</span>
+             </h2>
+             <p className="mt-3 max-w-md font-body text-sm text-darkgray">
+-              A live cross-section of documented advertising offenses, streamed straight from the
+-              field.
++              A live cross-section of documented advertising, streamed straight from the field.
+             </p>
+           </div>
+           <Link
+diff --git a/src/components/ooh/MovementContext.jsx b/src/components/ooh/MovementContext.jsx
+index 1f1cc92..c4d64b5 100644
+--- a/src/components/ooh/MovementContext.jsx
++++ b/src/components/ooh/MovementContext.jsx
+@@ -30,7 +30,7 @@ function Stat({ icon: Icon, value, label }) {
+ export default function MovementContext({
+   className = '',
+   heading = "We're day-one. The movement isn't.",
+-  intro = "OOH Earth is a new, community-funded, copyleft platform — early access, seeking founding backers. But the resistance we're mapping is not new. Organised subvertising has been reclaiming public space since 2012.",
++  intro = "OOH Earth is a new, community-funded, copyleft platform — early access, seeking founding backers. But the movement we're mapping is not new. Organised subvertising has been reclaiming public space since 2012.",
+ }) {
+   return (
+     <section className={`border border-slate2/60 bg-card ${className}`}>
+diff --git a/src/components/ooh/NavMenu.jsx b/src/components/ooh/NavMenu.jsx
+index 6e9bf6b..b61759f 100644
+--- a/src/components/ooh/NavMenu.jsx
++++ b/src/components/ooh/NavMenu.jsx
+@@ -108,7 +108,7 @@ const SITEMAP = [
+       { to: '/ecology', label: 'Ecology', status: 'live' },
+       { to: '/rivers', label: 'Rivers', status: 'live' },
+       { to: '/warzones', label: 'War Zones', status: 'live' },
+-      { to: '/campaign', label: 'Fund the Offensive', status: 'testing' },
++      { to: '/campaign', label: 'Support OOH Earth', status: 'testing' },
+       { to: '/media-corps', label: 'Media Corps Map', status: 'live' },
+       { to: null, label: 'AFC Correspondents', status: 'planned' },
+     ],
+@@ -275,7 +275,7 @@ const ICON = {
+   Console: LayoutDashboard,
+   Guides: BookOpen,
+   'Streaks & Nudges': TrendingUp,
+-  'Fund the Offensive': Heart,
++  'Support OOH Earth': Heart,
+   'On-chain Treasury': Coins,
+   'Plans / Roadmap': Layers,
+   Store: ShoppingBag,
+@@ -728,7 +728,7 @@ export default function NavMenu({ open, onClose, onTour }) {
+             </div>
+             <div className="border-t border-slate2/60 px-5 py-3">
+               <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-dim/60">
+-                // resistance
++                // community
+               </span>
+             </div>
+           </motion.div>
+diff --git a/src/components/ooh/OperativeNetwork.jsx b/src/components/ooh/OperativeNetwork.jsx
+index a38f630..80c83b2 100644
+--- a/src/components/ooh/OperativeNetwork.jsx
++++ b/src/components/ooh/OperativeNetwork.jsx
+@@ -50,7 +50,7 @@ export default function OperativeNetwork() {
+               // Member network
+             </span>
+             <h2 className="mt-3 font-display text-5xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-7xl">
+-              The resistance
++              The community
+               <br />
+               is organized
+             </h2>
+@@ -93,7 +93,7 @@ export default function OperativeNetwork() {
+ 
+         <p className="mt-2 max-w-2xl font-mono text-[10px] leading-relaxed tracking-[0.1em] text-dim">
+           OOH Earth is a day-one platform — early access, seeking founding backers. The counts above
+-          are ours and honest. The wider resistance is not new: since ~{MOVEMENT.since} the global
++          are ours and honest. The wider movement is not new: since ~{MOVEMENT.since} the global
+           subvertising movement has grown to an estimated{' '}
+           <span className="text-flare">~{fmtK(MOVEMENT.subvertisers)}+ subverters</span> across{' '}
+           <span className="text-flare">{MOVEMENT.collectives}+ collectives</span> in{' '}
+diff --git a/src/components/ooh/QuickCapture.jsx b/src/components/ooh/QuickCapture.jsx
+index 8d5a9a9..fac345c 100644
+--- a/src/components/ooh/QuickCapture.jsx
++++ b/src/components/ooh/QuickCapture.jsx
+@@ -263,7 +263,7 @@ export default function QuickCapture({ open, onClose }) {
+               </span>
+             </div>
+             <h3 className="mt-2 font-display text-xl font-bold tracking-[-0.02em] text-silver">
+-              Photograph the offense
++              Photograph the advertising
+             </h3>
+             <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-dim">
+               Cover photo first · add supporting views below
+diff --git a/src/components/ooh/SpotIdentifyTag.jsx b/src/components/ooh/SpotIdentifyTag.jsx
+index f3a7de2..0b6ce0d 100644
+--- a/src/components/ooh/SpotIdentifyTag.jsx
++++ b/src/components/ooh/SpotIdentifyTag.jsx
+@@ -18,7 +18,7 @@ export default function SpotIdentifyTag() {
+       <div className="mx-auto max-w-7xl px-4 py-20 md:px-8 md:py-28">
+         <Reveal>
+           <span className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-ozone">
+-            // resistance with infrastructure
++            // creativity with infrastructure
+           </span>
+           <h2 className="mt-4 font-display text-4xl font-bold leading-[0.95] tracking-[-0.02em] text-silver md:text-6xl">
+             Adbusting that keeps
+diff --git a/src/components/ooh/fieldid/FieldIdBack.jsx b/src/components/ooh/fieldid/FieldIdBack.jsx
+index a5ba55d..8d24870 100644
+--- a/src/components/ooh/fieldid/FieldIdBack.jsx
++++ b/src/components/ooh/fieldid/FieldIdBack.jsx
+@@ -1,5 +1,5 @@
+ const CODE = [
+-  'Document every corporate advertising offense on the public record.',
++  'Document advertising in public space on the public record.',
+   'Reclaim the visual commons — no vandalism, no harm, no destruction.',
+   'Operate with integrity: open-source.',
+ ];
+diff --git a/src/components/ooh/fundConfig.js b/src/components/ooh/fundConfig.js
+index a664059..53a8be6 100644
+--- a/src/components/ooh/fundConfig.js
++++ b/src/components/ooh/fundConfig.js
+@@ -3,7 +3,7 @@
+ export const CAMPAIGN = {
+   goalUsd: 50000,
+   raisedUsd: 0,
+-  tagline: 'Fund the Field Offensive',
++  tagline: 'Support community creativity',
+   urgency:
+     'Support the tools and community work behind documenting outdoor advertising, creative adbusting, and public-space research. The advertising complex spends billions to shape public space — we build an open record and creative response.',
+   wallets: {
+diff --git a/src/components/ooh/gamification/GamificationWidget.jsx b/src/components/ooh/gamification/GamificationWidget.jsx
+index 4025ece..065acff 100644
+--- a/src/components/ooh/gamification/GamificationWidget.jsx
++++ b/src/components/ooh/gamification/GamificationWidget.jsx
+@@ -12,8 +12,8 @@ function LoginPrompt() {
+         </span>
+       </div>
+       <p className="mt-3 font-display text-sm leading-relaxed text-darkgray">
+-        Log in to track your XP, earn merit badges, complete daily missions, and climb the
+-        resistance leaderboard.
++        Log in to track your XP, earn merit badges, complete daily missions, and climb the community
++        leaderboard.
+       </p>
+       <div className="mt-4 flex gap-2">
+         <Link
+diff --git a/src/components/ooh/guides/JourneySteps.jsx b/src/components/ooh/guides/JourneySteps.jsx
+index 1df8c6b..8e782e9 100644
+--- a/src/components/ooh/guides/JourneySteps.jsx
++++ b/src/components/ooh/guides/JourneySteps.jsx
+@@ -14,7 +14,7 @@ const STEPS = [
+     title: 'Explore the Atlas',
+     to: '/map',
+     route: 'Maps',
+-    body: 'Switch between 2D map and 3D globe. Filter markers by type and status, tap any pin for the offense card, and claim a lead to adopt a landmark for intervention.',
++    body: 'Switch between 2D map and 3D globe. Filter markers by type and status, tap any pin for its record card, and claim a lead to adopt a landmark for intervention.',
+     actions: ['2D / 3D globe', 'Filter markers', 'Claim a lead', 'GeoJSON export'],
+   },
+   {
+@@ -22,7 +22,7 @@ const STEPS = [
+     title: 'Spot, identify & report',
+     to: '/report',
+     route: 'Report',
+-    body: 'Capture a photo of an advertising offense, geo-tag it, categorize the offense and submit. Captures queue offline-first and auto-sync when connectivity returns — watch the Sync badge.',
++    body: 'Capture a photo of an advertisement, geo-tag it, choose its category and submit. Captures queue offline-first and auto-sync when connectivity returns — watch the Sync badge.',
+     actions: ['Capture photo', 'Geo-tag', 'Offline queue', 'Sync badge'],
+   },
+   {
+@@ -54,7 +54,7 @@ const STEPS = [
+     title: 'Fund the campaign',
+     to: '/campaign',
+     route: 'Fund',
+-    body: 'Back the offensive via Stripe checkout, copy a crypto treasury address, or leave a funding lead. Every contribution is logged on the public record and tracked by the live DonationWatcher.',
++    body: 'Support the project via Stripe checkout, copy a crypto treasury address, or leave a funding lead. Every contribution is logged on the public record and tracked by the live DonationWatcher.',
+     actions: ['Stripe checkout', 'Crypto treasury', 'Funding lead', 'DonationWatcher'],
+   },
+   {
+@@ -70,7 +70,7 @@ const STEPS = [
+     title: 'Build with the kit',
+     to: '/kit',
+     route: 'UI Kit',
+-    body: 'Contributors open the open-source brand & UI kit to copy color tokens, type styles, components and theme modes into Framer, Tailwind or plain CSS — extend the resistance.',
++    body: 'Contributors open the open-source brand & UI kit to copy color tokens, type styles, components and theme modes into Framer, Tailwind or plain CSS — help the project grow.',
+     actions: ['Copy tokens', 'Type scale', 'Components', 'Theme modes'],
+   },
+ ];
+diff --git a/src/components/ooh/sitemapData.js b/src/components/ooh/sitemapData.js
+index 58bb1fb..2f53ab6 100644
+--- a/src/components/ooh/sitemapData.js
++++ b/src/components/ooh/sitemapData.js
+@@ -183,7 +183,7 @@ export const SITEMAP_GROUPS = [
+   {
+     group: 'Campaigns · Thematic Atlases',
+     accent: 'text-[#39FF14]',
+-    desc: 'Issue-scoped views of the atlas. Public map portals for each front of the offensive.',
++    desc: 'Issue-scoped views of the atlas. Public map portals for each theme of the atlas.',
+     routes: [
+       {
+         path: '/adbusting',
+@@ -210,7 +210,7 @@ export const SITEMAP_GROUPS = [
+         name: 'Ecology',
+         vis: 'public',
+         status: 'live',
+-        ux: 'Environmental front: greenwashing offenses and ecological reclaim of ad space.',
++        ux: 'Environmental view: advertising and the ecological use of shared space.',
+         audience: 'All visitors',
+         auth: 'none',
+         flows: ['/map', '/report'],
+@@ -422,7 +422,7 @@ export const SITEMAP_GROUPS = [
+     routes: [
+       {
+         path: '/campaign',
+-        name: 'Fund the Offensive',
++        name: 'Support OOH Earth',
+         vis: 'public',
+         status: 'testing',
+         ux: 'Treasury funding hub: crypto receive addresses, Stripe checkout, live donation-momentum meter, and impact ledger. The primary revenue funnel.',
+diff --git a/src/components/ooh/support/SupportFaq.jsx b/src/components/ooh/support/SupportFaq.jsx
+index ef0af1d..05254ff 100644
+--- a/src/components/ooh/support/SupportFaq.jsx
++++ b/src/components/ooh/support/SupportFaq.jsx
+@@ -19,7 +19,7 @@ const FAQS = [
+     a: 'Straight to the OOH Earth treasury — platform development, field tools, and community outreach. Card donations run through Stripe; crypto lands directly on-chain.',
+   },
+   {
+-    q: 'How do I report an advertising offense?',
++    q: 'How do I report advertising I see?',
+     a: 'Open /report, drop a pin, add a photo and the access key if you know it. It saves to the public record as pending until a moderator verifies it.',
+   },
+   {
+diff --git a/src/lib/routeMeta.js b/src/lib/routeMeta.js
+index 8e20b3d..cde73b5 100644
+--- a/src/lib/routeMeta.js
++++ b/src/lib/routeMeta.js
+@@ -20,7 +20,7 @@ export const OG_IMAGES = {
+ };
+ 
+ const D =
+-  'OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative resistance.';
++  'OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative expression.';
+ 
+ export const META = {
+   '/what-is-ooh-earth': {
+@@ -36,7 +36,7 @@ export const META = {
+   },
+   '/adbusting': {
+     title: 'Adbusting Portal — OOH Earth',
+-    desc: 'Creative resistance against outdoor advertising. Subverting, reclaiming, and replacing corporate messaging in public space.',
++    desc: 'Creative responses to outdoor advertising — reimagining messages in shared public space with community art.',
+     image: OG_IMAGES.adbusting,
+   },
+   '/ecology': {
+@@ -75,7 +75,7 @@ export const META = {
+     image: OG_IMAGES.default,
+   },
+   '/campaign': {
+-    title: 'Fund the Offensive — OOH Earth',
++    title: 'Support community creativity — OOH Earth',
+     desc: 'Support OOH Earth’s community-funded work documenting outdoor advertising and developing creative adbusting tools.',
+     image: OG_IMAGES.campaign,
+   },
+diff --git a/src/pages/Home.jsx b/src/pages/Home.jsx
+index f73474c..1bb0262 100644
+--- a/src/pages/Home.jsx
++++ b/src/pages/Home.jsx
+@@ -45,7 +45,7 @@ const LiveActivityFeed = lazy(() => import('@/components/ooh/LiveActivityFeed'))
+ const HOME_TOUR = [
+   {
+     title: 'OOH Earth',
+-    body: 'An open-source, community-funded atlas of public-space advertising — and the resistance reclaiming it. This tour walks you through the front line.',
++    body: 'An open-source, community-funded atlas of public-space advertising — and the people reimagining it. This tour walks you through the app.',
+   },
+   {
+     target: '[data-tour="globe"]',
+@@ -58,7 +58,7 @@ const HOME_TOUR = [
+     body: 'Toggle Solar Smoke light mode, haptics, sound and read-aloud. Everything stays calm and quiet by default — turn up what you need.',
+   },
+   {
+-    title: 'Join the resistance',
++    title: 'Join the community',
+     body: 'File a report, claim a lead, or fund the treasury. The Command Center (top-right) opens every channel and tool. Press the Tour button on any page to walk it.',
+     cta: true,
+   },
+diff --git a/src/pages/Plans.jsx b/src/pages/Plans.jsx
+index a664a92..a32cbb8 100644
+--- a/src/pages/Plans.jsx
++++ b/src/pages/Plans.jsx
+@@ -21,7 +21,7 @@ const FREE_PLANS = [
+     tagline: 'Private by default — no account needed',
+     features: [
+       'Browse the live map of documented advertising',
+-      'Report offenses across 9 categories — no account needed',
++      'Document advertising across 9 categories — no account needed',
+       'AI-assisted capture: scan a billboard, log it in seconds',
+       'Reimagine any ad in AR — the space returned to art',
+     ],
+@@ -112,7 +112,7 @@ const FAQ = [
+   },
+   {
+     q: 'What is the goal of the OOH Earth platform?',
+-    a: 'It is a radical platform designed for mapping, resisting, and replacing corporate outdoor advertising with public art, culture, and truth.',
++    a: 'It is an open-source platform for mapping and understanding outdoor advertising in shared space, and for reimagining it with community art, culture, and participation.',
+   },
+ ];
+ 
+@@ -282,16 +282,16 @@ export default function Plans() {
+               // Plans & Support
+             </span>
+             <h1 className="mt-3 font-display text-4xl font-bold leading-[1.02] tracking-[-0.02em] text-silver md:text-6xl">
+-              Fuel the movement.
++              Support the work.
+               <br />
+               Build the tools.
+               <br />
+-              Take back the streets.
++              Share the streets.
+             </h1>
+             <p className="mt-5 max-w-xl font-display text-sm font-normal leading-[1.4] text-darkgray md:text-base">
+-              OOH Earth is a radical platform for mapping, resisting, and replacing corporate
+-              outdoor advertising with public art, culture, and truth. The tools are free for
+-              everyone — support keeps them that way.
++              OOH Earth is an open-source platform for mapping and understanding outdoor
++              advertising, and for reimagining shared space with community art and culture. The
++              tools are free for everyone — support keeps them that way.
+             </p>
+           </div>
+         </section>
+@@ -310,19 +310,16 @@ export default function Plans() {
+                 <ul className="mt-6 space-y-3 font-display text-sm leading-[1.4] text-darkgray">
+                   <li>
+                     For everyone who believes ads shouldn't own the view — document what's out
+-                    there, share what you find, and support the people reclaiming their streets.
++                    there, share what you find, and support the people caring for their streets.
+                   </li>
+                   <li>
+                     No corporate compromise. Just people who believe public space belongs to the
+                     public.
+                   </li>
++                  <li>A public realm that belongs to the people who live in it.</li>
+                   <li>
+-                    Fewer ads make for calmer, happier streets — and a public realm that belongs to
+-                    the people who live in it.
+-                  </li>
+-                  <li>
+-                    Join a global network documenting corporate visual pollution. Every pin on the
+-                    map is data the advertising industry doesn't want public.
++                    Join a global network documenting advertising in public space. Every pin on the
++                    map is a public record anyone can explore.
+                   </li>
+                 </ul>
+               </div>
+@@ -344,9 +341,8 @@ export default function Plans() {
+               <div className="flex items-center gap-4">
+                 <Globe2 className="h-8 w-8 text-ozone" />
+                 <p className="max-w-xl font-display text-base font-medium leading-[1.35] text-silver md:text-lg">
+-                  Tools that make documenting corporate advertising simple — flagging offenses
+-                  across 9 categories, connecting communities from São Paulo to Mumbai, Lagos to
+-                  London.
++                  Tools that make documenting advertising simple — recording it across 9 categories,
++                  connecting communities from São Paulo to Mumbai, Lagos to London.
+                 </p>
+               </div>
+             </div>
+@@ -406,7 +402,7 @@ export default function Plans() {
+               // Supporter · Fuel the build
+             </span>
+             <h2 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-6xl">
+-              Pick how you back the movement
++              Pick how you support the project
+             </h2>
+             <p className="mt-3 max-w-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-dim">
+               // Three tiers · one commons · cancel anytime
+@@ -604,7 +600,7 @@ export default function Plans() {
+             </div>
+             <p className="mt-4 max-w-3xl font-mono text-[10px] leading-relaxed tracking-[0.05em] text-dim">
+               Secure checkout by Stripe. Recurring until cancelled — manage or cancel anytime, no
+-              email needed. Some supporter benefits roll out as the movement grows; every payment
++              email needed. Some supporter benefits roll out as the project grows; every payment
+               funds the open, ad-free commons. To change tiers, open{' '}
+               <span className="text-silver">Manage / cancel</span>.
+             </p>
+diff --git a/src/pages/Store.jsx b/src/pages/Store.jsx
+index 9cbb382..924e184 100644
+--- a/src/pages/Store.jsx
++++ b/src/pages/Store.jsx
+@@ -25,7 +25,7 @@ import ComponentGallery from '@/components/ooh/store/ComponentGallery';
+ const STORE_TOUR = [
+   {
+     title: 'OOH Store',
+-    body: 'Field research, digital products, and drops — all built on this platform and sourced from our own data. Every sale funds the Field Offensive.',
++    body: 'Field research, digital products, and drops — all built on this platform and sourced from our own data. Every sale supports OOH Earth’s work.',
+   },
+   {
+     title: 'How it works',
+@@ -364,7 +364,7 @@ export default function Store() {
+             </h1>
+             <p className="mt-3 max-w-2xl font-display text-sm leading-[1.6] text-darkgray md:text-base">
+               Field research, digital products, mockups, and drops — sourced from our own data and
+-              built on oohearth.app. Every sale funds the Field Offensive: no ads.
++              built on oohearth.app. Every sale supports OOH Earth's work: no ads.
+             </p>
+             <div className="mt-4">
+               <Link
+diff --git a/src/pages/SuperCard.jsx b/src/pages/SuperCard.jsx
+index 2095202..680605e 100644
+--- a/src/pages/SuperCard.jsx
++++ b/src/pages/SuperCard.jsx
+@@ -270,7 +270,7 @@ export default function SuperCard() {
+                 <div className="hi-vis-stripes absolute inset-x-0 top-0 h-1" />
+                 <ShieldCheck className="mx-auto h-8 w-8 text-ozone" />
+                 <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.02em] text-silver md:text-5xl">
+-                  Every card funds the resistance
++                  Every card supports OOH Earth’s work
+                 </h2>
+                 <p className="mx-auto mt-3 max-w-md font-body text-sm leading-[1.6] text-darkgray">
+                   Document. Tag. Credential. Prove your standing. Order your physical NFC Field Card
+diff --git a/src/pages/Support.jsx b/src/pages/Support.jsx
+index c7cf864..9016659 100644
+--- a/src/pages/Support.jsx
++++ b/src/pages/Support.jsx
+@@ -40,13 +40,13 @@ export default function Support() {
+           <div className="mx-auto max-w-5xl">
+             <Breadcrumbs items={[{ label: 'Support' }]} className="mb-5" />
+             <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
+-              // Support · Help & fund the resistance
++              // Support · Help & community funding
+             </span>
+             <h1 className="mt-3 font-display text-4xl font-bold leading-[1.04] tracking-[-0.02em] md:text-6xl">
+               Help &amp; <span className="text-ozone">funding</span>
+             </h1>
+             <p className="mt-4 max-w-xl font-display text-sm leading-[1.5] text-darkgray md:text-base">
+-              Get answers, reach the agency, or back the offensive. OOH Earth is open-source and
++              Get answers, reach the agency, or support the project. OOH Earth is open-source and
+               community-funded.
+             </p>
+           </div>
+@@ -142,7 +142,7 @@ export default function Support() {
+               <div className="flex flex-wrap items-baseline justify-between gap-4">
+                 <div>
+                   <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
+-                    // Fund the offensive
++                    // Support OOH Earth
+                   </span>
+                   <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] md:text-3xl">
+                     Back the movement
