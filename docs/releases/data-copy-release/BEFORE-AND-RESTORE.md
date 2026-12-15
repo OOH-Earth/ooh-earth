@@ -310,3 +310,11 @@ Feature flags: none exist for these surfaces; behaviour is controlled in code (`
 ## 7. Remaining open follow-ups (not resolved by this release)
 - Site-wide Open-Meteo usage (nav air-quality widget, CityPulse, GlobeHud, AirCommons, TelemetryBar, AmbientPulse, ArLens) — licence unresolved.
 - The unverified "nonprofit core" claim (CommandCenter.jsx, OnChain.jsx) and the token/crypto copy and links — separate owner decision.
+
+## 8. Release outcome (added after deploy, 2026-12-15)
+- Squash-merged into `maintenance/ui-release-base-infra`: #456 `2d5d2a3`, #457 `f04380e`, #458 `23928ce` (merged tree identical to the qualified candidate `bfc15a2`; BACKUP-qualified build `7449a96` differs only in an e2e spec).
+- Production frontend deployed from `23928ce` (production-id build, no rebuild during promotion); served 380/380 identical to the deployed artifact; `release-manifest.json` git_sha `23928cea6cadf5b87dcc2971429d91d070493eec`.
+- Rollback: production-id build of `b14b1e4`, 379 files, hash-verified identical to the live bytes before deploy, kept in the private release records (`2026-12-15-data-copy/rollback-b14b1e4`, list `rollback-b14b1e4-sha256.txt`). Redeploy with `base44 site deploy --no-build --yes --app-id <prod>` from that folder.
+- PageMeta (title/description only; image, canonical, noindex untouched): /campaign, /adbusting, /rivers updated; before-values in section 4. Restore script kept privately (`RESTORE-pagemeta.sh`).
+- After screenshots: `screenshots/after/` (live production, phone and laptop).
+- Not changed / still open: `routeMeta.js` `/rivers` description still has the old "fight to keep riverbanks ad-free" string (live PageMeta overrides it; fix in a later code change); the Store catalogue product text mentioning "advertising offenses" comes from backend data, not this release. Site-wide Open-Meteo usage and the unverified "nonprofit core" claim remain open follow-ups.
