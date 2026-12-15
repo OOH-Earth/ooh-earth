@@ -74,7 +74,13 @@ function normalise(group, json) {
 
 // viewport: { zoom, bounds: {west,south,east,north} } | null. enabled: array of group ids.
 export function useObservations(viewport, enabled) {
-  const [state, setState] = useState({ status: 'idle', points: [], totals: {}, note: null });
+  const [state, setState] = useState({
+    status: 'idle',
+    points: [],
+    totals: {},
+    failed: /** @type {string[]} */ ([]),
+    note: null,
+  });
   const abortRef = useRef(null);
   const enabledKey = enabled.join('|');
 
@@ -93,16 +99,16 @@ export function useObservations(viewport, enabled) {
   useEffect(() => {
     abortRef.current?.abort();
     if (!view || !enabled.length) {
-      setState({ status: 'idle', points: [], totals: {}, note: null });
+      setState({ status: 'idle', points: [], totals: {}, failed: [], note: null });
       return undefined;
     }
     if (view.zoom < OBS_MIN_ZOOM) {
-      setState({ status: 'zoom', points: [], totals: {}, note: null });
+      setState({ status: 'zoom', points: [], totals: {}, failed: [], note: null });
       return undefined;
     }
     const { bounds } = view;
     if (bounds.north - bounds.south > MAX_SPAN_DEG || bounds.east - bounds.west > MAX_SPAN_DEG) {
-      setState({ status: 'zoom', points: [], totals: {}, note: null });
+      setState({ status: 'zoom', points: [], totals: {}, failed: [], note: null });
       return undefined;
     }
     const controller = new AbortController();
@@ -126,7 +132,7 @@ export function useObservations(viewport, enabled) {
       if (controller.signal.aborted) return;
       const ok = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
       if (!ok.length) {
-        setState({ status: 'error', points: [], totals: {}, note: null });
+        setState({ status: 'error', points: [], totals: {}, failed: [], note: null });
         return;
       }
       const totals = {};
