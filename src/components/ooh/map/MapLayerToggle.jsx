@@ -15,7 +15,7 @@ import { isUnsupportedLayer, UNSUPPORTED_LAYER_NOTE } from './layers/unsupported
 // Layer groups — ordered by campaign priority.
 // STREET     → Adbusting, Graffiti, Ad Spots & Art (base marker layer)
 // ECOLOGY    → Mushrooms, Flora
-// RIVERS     → Hydrology & Pollution tracking
+// RIVERS     → River network and observed stations
 // WAR        → War Zones (conflict alerts)
 // RADIO      → Live Signals
 //

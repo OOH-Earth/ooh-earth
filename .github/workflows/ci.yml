@@ -39,6 +39,8 @@ jobs:
       - run: npm ci
       - name: Workflow guard
         run: npm run test:ci-workflow-guard
+      - name: Hydro adapter unit tests (offline)
+        run: npm run test:hydro
       - name: Typecheck
         run: |
           npm run typecheck > typecheck.log 2>&1; code=$?
