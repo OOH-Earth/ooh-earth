@@ -47,10 +47,14 @@ export default function MediaCorps() {
   const [globalSouthOnly, setGlobalSouthOnly] = useState(false);
   const [fitAllNonce, setFitAllNonce] = useState(0);
 
-  // null while loading, [] once loaded (empty or errored) -- matches the
-  // two Loader2 checks below (`corps === null`), unchanged from the
-  // previous plain useEffect/useState fetch.
-  const { data: corpsData, isLoading: corpsLoading } = useQuery({
+  // null while loading, [] once loaded. A failed load is tracked separately (corpsError) so it is
+  // never presented as "the registry is empty".
+  const {
+    data: corpsData,
+    isLoading: corpsLoading,
+    isError: corpsError,
+    refetch: refetchCorps,
+  } = useQuery({
     queryKey: ['media-corps'],
     queryFn: () => base44.entities.MediaCorp.list('name'),
   });
@@ -404,22 +408,42 @@ export default function MediaCorps() {
                   >
                     <div className="pointer-events-auto max-w-xs border border-slate2 bg-void/90 p-5 backdrop-blur-md">
                       <p className="font-display text-sm font-bold text-silver">
-                        {corps.length === 0
-                          ? 'No media corps published yet'
-                          : 'No corps match these filters'}
+                        {corpsError
+                          ? 'The registry could not be loaded'
+                          : corps.length === 0
+                            ? 'No media corps published yet'
+                            : 'No corps match these filters'}
                       </p>
                       <p className="mt-1 text-xs text-darkgray">
-                        {corps.length === 0
-                          ? 'The registry is empty right now. Know an outdoor media owner? File a report.'
-                          : 'Try a different search or clear the filters.'}
+                        {corpsError
+                          ? 'Something went wrong reaching it. This does not mean the registry is empty. Please try again.'
+                          : corps.length === 0
+                            ? 'No companies have been published yet, and we have not claimed any coverage. If you know an outdoor media owner, add what you saw to a report or get in touch.'
+                            : 'Try a different search or clear the filters.'}
                       </p>
-                      {corps.length === 0 ? (
-                        <Link
-                          to="/report"
+                      {corpsError ? (
+                        <button
+                          type="button"
+                          onClick={() => refetchCorps()}
                           className="mt-3 inline-flex min-h-9 items-center border border-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ozone hover:bg-ozone hover:text-void"
                         >
-                          File a report
-                        </Link>
+                          Try again
+                        </button>
+                      ) : corps.length === 0 ? (
+                        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                          <Link
+                            to="/report"
+                            className="inline-flex min-h-9 items-center border border-ozone px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-ozone hover:bg-ozone hover:text-void"
+                          >
+                            File a report
+                          </Link>
+                          <Link
+                            to="/contact"
+                            className="inline-flex min-h-9 items-center border border-slate2 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-silver hover:border-ozone hover:text-ozone"
+                          >
+                            Contact us
+                          </Link>
+                        </div>
                       ) : (
                         <button
                           type="button"
