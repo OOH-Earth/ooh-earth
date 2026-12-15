@@ -250,7 +250,11 @@ export default function MediaCorps() {
         >
           <div className="border-b border-slate2/60 px-4 py-2.5 flex items-center justify-between">
             <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-dim">
-              // {sidebarCorps.length} corps{searchAsMove && mapBounds ? ' in view' : ''}
+              {corpsError
+                ? '// registry unavailable'
+                : corps !== null && corps.length === 0
+                  ? '// no companies yet'
+                  : `// ${sidebarCorps.length} corps${searchAsMove && mapBounds ? ' in view' : ''}`}
             </span>
             {searchAsMove && viewMode !== 'list' && (
               <span className="font-mono text-[7px] uppercase tracking-[0.15em] text-ozone/60">
