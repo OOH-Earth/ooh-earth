@@ -220,7 +220,7 @@ export const SITEMAP_GROUPS = [
         name: 'Rivers',
         vis: 'public',
         status: 'live',
-        ux: 'Waterways campaign portal — pollution accountability tied to outdoor advertising.',
+        ux: 'Rivers portal — river network and observed station readings (USGS, UK Environment Agency), with sources and ages shown.',
         audience: 'All visitors',
         auth: 'none',
         flows: ['/map'],

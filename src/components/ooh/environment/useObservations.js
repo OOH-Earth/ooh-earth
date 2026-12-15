@@ -137,6 +137,8 @@ export function useObservations(viewport, enabled) {
         status: 'ready',
         points: ok.flatMap((g) => g.points),
         totals,
+        // Groups whose request failed: they must read as "unavailable", never as "no observations".
+        failed: enabled.filter((_, i) => settled[i].status !== 'fulfilled'),
         note: ok.length < enabled.length ? 'Some observation groups could not be loaded.' : null,
       });
     }, DEBOUNCE_MS);

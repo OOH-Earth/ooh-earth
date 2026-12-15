@@ -208,7 +208,7 @@ export async function stubEnvironmentNetwork(page: Page, mode: NetworkMode = 'gr
 }
 
 // ---- iNaturalist + Open-Meteo stand-ins for the Ecology page ----
-export type ApiMode = 'ok' | 'empty' | 'error';
+export type ApiMode = 'ok' | 'empty' | 'error' | 'fungi-error';
 
 const isoDaysAgo = (d: number) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
 
@@ -276,6 +276,9 @@ export async function stubEcologyApis(
       inatRequests.push(url);
       if (inatMode === 'error') return route.fulfill({ status: 500, body: 'nope' });
       const group = url.searchParams.get('iconic_taxa') === 'Plantae' ? 'plants' : 'fungi';
+      if (inatMode === 'fungi-error' && group === 'fungi') {
+        return route.fulfill({ status: 500, body: 'nope' });
+      }
       const rows = inatMode === 'empty' ? [] : INAT_FIXTURE[group as 'plants' | 'fungi'];
       return route.fulfill({
         json: {

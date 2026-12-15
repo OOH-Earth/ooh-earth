@@ -90,10 +90,7 @@ export default function RiversPortal() {
   }, [selectedName, hydro.stations, siteNames]);
 
   const filterTags = useMemo(() => {
-    return [
-      { value: 'all', label: 'All', count: hydro.stations.length },
-      { value: 'observed', label: 'Observed stations', count: hydro.stations.length },
-    ];
+    return [{ value: 'all', label: 'Observed stations', count: hydro.stations.length }];
   }, [hydro.stations.length]);
 
   /** @type {any[]} */

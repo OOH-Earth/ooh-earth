@@ -80,6 +80,9 @@ export default function EcologyPortal() {
     if (obs.status === 'loading') return 'Loading observations…';
     if (obs.status === 'error') return 'iNaturalist is unavailable right now. Try again shortly.';
     if (obs.status !== 'ready') return null;
+    if (obs.failed?.includes(group)) {
+      return 'These observations could not be loaded right now. That does not mean there are none. Try again shortly.';
+    }
     const mine = obs.points.filter((p) => p.group === group);
     if (!mine.length) {
       return `No research-grade observations in the last ${RECENT_DAYS} days in view. That is not evidence that nothing lives here.`;

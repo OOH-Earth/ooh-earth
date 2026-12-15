@@ -176,6 +176,18 @@ test.describe('Ecology — layers and observations', () => {
     await expect(page.getByRole('button', { name: /turkey tail/ })).toHaveCount(0);
   });
 
+  test('one failed observation group reads as unavailable, never as "no observations"', async ({
+    page,
+  }) => {
+    const { map } = await openEcology(page, { inat: 'fungi-error' });
+    await expect(map).toHaveAttribute('data-status', 'ready', { timeout: 20_000 });
+    await zoomTo(page, map, 6.5);
+    const legend = await openLayers(page);
+    await expect(legend).toContainText('could not be loaded right now', { timeout: 15_000 });
+    await expect(legend).toContainText('does not mean there are none');
+    await expect(legend).toContainText('Showing the latest');
+  });
+
   test('no observations in view says so without claiming nothing lives there', async ({ page }) => {
     const { map } = await openEcology(page, { inat: 'empty' });
     await expect(map).toHaveAttribute('data-status', 'ready', { timeout: 20_000 });
