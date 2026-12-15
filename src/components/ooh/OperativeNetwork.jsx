@@ -50,7 +50,7 @@ export default function OperativeNetwork() {
               // Member network
             </span>
             <h2 className="mt-3 font-display text-5xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-7xl">
-              The resistance
+              The community
               <br />
               is organized
             </h2>
@@ -93,7 +93,7 @@ export default function OperativeNetwork() {
 
         <p className="mt-2 max-w-2xl font-mono text-[10px] leading-relaxed tracking-[0.1em] text-dim">
           OOH Earth is a day-one platform — early access, seeking founding backers. The counts above
-          are ours and honest. The wider resistance is not new: since ~{MOVEMENT.since} the global
+          are ours and honest. The wider movement is not new: since ~{MOVEMENT.since} the global
           subvertising movement has grown to an estimated{' '}
           <span className="text-flare">~{fmtK(MOVEMENT.subvertisers)}+ subverters</span> across{' '}
           <span className="text-flare">{MOVEMENT.collectives}+ collectives</span> in{' '}

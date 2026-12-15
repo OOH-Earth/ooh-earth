@@ -263,7 +263,7 @@ export default function QuickCapture({ open, onClose }) {
               </span>
             </div>
             <h3 className="mt-2 font-display text-xl font-bold tracking-[-0.02em] text-silver">
-              Photograph the offense
+              Photograph the advertising
             </h3>
             <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-dim">
               Cover photo first · add supporting views below

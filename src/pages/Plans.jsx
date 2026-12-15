@@ -21,7 +21,7 @@ const FREE_PLANS = [
     tagline: 'Private by default — no account needed',
     features: [
       'Browse the live map of documented advertising',
-      'Report offenses across 9 categories — no account needed',
+      'Document advertising across 9 categories — no account needed',
       'AI-assisted capture: scan a billboard, log it in seconds',
       'Reimagine any ad in AR — the space returned to art',
     ],
@@ -112,7 +112,7 @@ const FAQ = [
   },
   {
     q: 'What is the goal of the OOH Earth platform?',
-    a: 'It is a radical platform designed for mapping, resisting, and replacing corporate outdoor advertising with public art, culture, and truth.',
+    a: 'It is an open-source platform for mapping and understanding outdoor advertising in shared space, and for reimagining it with community art, culture, and participation.',
   },
 ];
 
@@ -282,16 +282,16 @@ export default function Plans() {
               // Plans & Support
             </span>
             <h1 className="mt-3 font-display text-4xl font-bold leading-[1.02] tracking-[-0.02em] text-silver md:text-6xl">
-              Fuel the movement.
+              Support the work.
               <br />
               Build the tools.
               <br />
-              Take back the streets.
+              Share the streets.
             </h1>
             <p className="mt-5 max-w-xl font-display text-sm font-normal leading-[1.4] text-darkgray md:text-base">
-              OOH Earth is a radical platform for mapping, resisting, and replacing corporate
-              outdoor advertising with public art, culture, and truth. The tools are free for
-              everyone — support keeps them that way.
+              OOH Earth is an open-source platform for mapping and understanding outdoor
+              advertising, and for reimagining shared space with community art and culture. The
+              tools are free for everyone — support keeps them that way.
             </p>
           </div>
         </section>
@@ -310,19 +310,16 @@ export default function Plans() {
                 <ul className="mt-6 space-y-3 font-display text-sm leading-[1.4] text-darkgray">
                   <li>
                     For everyone who believes ads shouldn't own the view — document what's out
-                    there, share what you find, and support the people reclaiming their streets.
+                    there, share what you find, and support the people caring for their streets.
                   </li>
                   <li>
                     No corporate compromise. Just people who believe public space belongs to the
                     public.
                   </li>
+                  <li>A public realm that belongs to the people who live in it.</li>
                   <li>
-                    Fewer ads make for calmer, happier streets — and a public realm that belongs to
-                    the people who live in it.
-                  </li>
-                  <li>
-                    Join a global network documenting corporate visual pollution. Every pin on the
-                    map is data the advertising industry doesn't want public.
+                    Join a global network documenting advertising in public space. Every pin on the
+                    map is a public record anyone can explore.
                   </li>
                 </ul>
               </div>
@@ -344,9 +341,8 @@ export default function Plans() {
               <div className="flex items-center gap-4">
                 <Globe2 className="h-8 w-8 text-ozone" />
                 <p className="max-w-xl font-display text-base font-medium leading-[1.35] text-silver md:text-lg">
-                  Tools that make documenting corporate advertising simple — flagging offenses
-                  across 9 categories, connecting communities from São Paulo to Mumbai, Lagos to
-                  London.
+                  Tools that make documenting advertising simple — recording it across 9 categories,
+                  connecting communities from São Paulo to Mumbai, Lagos to London.
                 </p>
               </div>
             </div>
@@ -406,7 +402,7 @@ export default function Plans() {
               // Supporter · Fuel the build
             </span>
             <h2 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-6xl">
-              Pick how you back the movement
+              Pick how you support the project
             </h2>
             <p className="mt-3 max-w-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-dim">
               // Three tiers · one commons · cancel anytime
@@ -604,7 +600,7 @@ export default function Plans() {
             </div>
             <p className="mt-4 max-w-3xl font-mono text-[10px] leading-relaxed tracking-[0.05em] text-dim">
               Secure checkout by Stripe. Recurring until cancelled — manage or cancel anytime, no
-              email needed. Some supporter benefits roll out as the movement grows; every payment
+              email needed. Some supporter benefits roll out as the project grows; every payment
               funds the open, ad-free commons. To change tiers, open{' '}
               <span className="text-silver">Manage / cancel</span>.
             </p>

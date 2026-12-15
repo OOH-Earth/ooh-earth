@@ -73,8 +73,7 @@ export default function MiniMapStack() {
               The terrain, <span className="text-ozone text-glow-ozone">now</span>
             </h2>
             <p className="mt-3 max-w-md font-body text-sm text-darkgray">
-              A live cross-section of documented advertising offenses, streamed straight from the
-              field.
+              A live cross-section of documented advertising, streamed straight from the field.
             </p>
           </div>
           <Link

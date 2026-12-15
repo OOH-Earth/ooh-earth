@@ -30,7 +30,7 @@ function Stat({ icon: Icon, value, label }) {
 export default function MovementContext({
   className = '',
   heading = "We're day-one. The movement isn't.",
-  intro = "OOH Earth is a new, community-funded, copyleft platform — early access, seeking founding backers. But the resistance we're mapping is not new. Organised subvertising has been reclaiming public space since 2012.",
+  intro = "OOH Earth is a new, community-funded, copyleft platform — early access, seeking founding backers. But the movement we're mapping is not new. Organised subvertising has been reclaiming public space since 2012.",
 }) {
   return (
     <section className={`border border-slate2/60 bg-card ${className}`}>

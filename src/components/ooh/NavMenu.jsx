@@ -108,7 +108,7 @@ const SITEMAP = [
       { to: '/ecology', label: 'Ecology', status: 'live' },
       { to: '/rivers', label: 'Rivers', status: 'live' },
       { to: '/warzones', label: 'War Zones', status: 'live' },
-      { to: '/campaign', label: 'Fund the Offensive', status: 'testing' },
+      { to: '/campaign', label: 'Support OOH Earth', status: 'testing' },
       { to: '/media-corps', label: 'Media Corps Map', status: 'live' },
       { to: null, label: 'AFC Correspondents', status: 'planned' },
     ],
@@ -275,7 +275,7 @@ const ICON = {
   Console: LayoutDashboard,
   Guides: BookOpen,
   'Streaks & Nudges': TrendingUp,
-  'Fund the Offensive': Heart,
+  'Support OOH Earth': Heart,
   'On-chain Treasury': Coins,
   'Plans / Roadmap': Layers,
   Store: ShoppingBag,
@@ -728,7 +728,7 @@ export default function NavMenu({ open, onClose, onTour }) {
             </div>
             <div className="border-t border-slate2/60 px-5 py-3">
               <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-dim/60">
-                // resistance
+                // community
               </span>
             </div>
           </motion.div>

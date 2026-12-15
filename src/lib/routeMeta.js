@@ -20,7 +20,7 @@ export const OG_IMAGES = {
 };
 
 const D =
-  'OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative resistance.';
+  'OOH Earth is an open-source, community-funded adbusting platform that documents outdoor advertising and supports community-led creative expression.';
 
 export const META = {
   '/what-is-ooh-earth': {
@@ -36,7 +36,7 @@ export const META = {
   },
   '/adbusting': {
     title: 'Adbusting Portal — OOH Earth',
-    desc: 'Creative resistance against outdoor advertising. Subverting, reclaiming, and replacing corporate messaging in public space.',
+    desc: 'Creative responses to outdoor advertising — reimagining messages in shared public space with community art.',
     image: OG_IMAGES.adbusting,
   },
   '/ecology': {
@@ -75,7 +75,7 @@ export const META = {
     image: OG_IMAGES.default,
   },
   '/campaign': {
-    title: 'Fund the Offensive — OOH Earth',
+    title: 'Support community creativity — OOH Earth',
     desc: 'Support OOH Earth’s community-funded work documenting outdoor advertising and developing creative adbusting tools.',
     image: OG_IMAGES.campaign,
   },

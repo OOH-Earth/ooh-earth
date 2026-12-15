@@ -16,7 +16,7 @@ const STEPS = [
   {
     n: '01',
     t: 'Spot a billboard in your area',
-    d: 'Notice the surface. Every offense starts with someone who stops walking.',
+    d: 'Notice the surface. Every record starts with someone who stops walking.',
     Icon: MapPin,
   },
   {
@@ -27,8 +27,8 @@ const STEPS = [
   },
   {
     n: '03',
-    t: 'Tag the offense category',
-    d: 'Classify the harm across the nine categories of corporate advertising.',
+    t: 'Choose the advertising category',
+    d: 'Classify what you see across the nine categories of advertising.',
     Icon: Tag,
   },
   {
@@ -57,7 +57,7 @@ const STEPS = [
   },
   {
     n: '08',
-    t: 'Document the creative resistance',
+    t: 'Document the creative response',
     d: 'Log the subvertising action. The counter-narrative becomes the archive.',
     Icon: Brush,
   },

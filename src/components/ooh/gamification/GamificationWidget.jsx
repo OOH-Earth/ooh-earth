@@ -12,8 +12,8 @@ function LoginPrompt() {
         </span>
       </div>
       <p className="mt-3 font-display text-sm leading-relaxed text-darkgray">
-        Log in to track your XP, earn merit badges, complete daily missions, and climb the
-        resistance leaderboard.
+        Log in to track your XP, earn merit badges, complete daily missions, and climb the community
+        leaderboard.
       </p>
       <div className="mt-4 flex gap-2">
         <Link

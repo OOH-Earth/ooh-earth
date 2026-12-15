@@ -19,7 +19,7 @@ export default function DonationMomentum() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-                // Field offensive — live
+                // Community support — live
               </span>
               <h2 className="mt-2 font-display text-3xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-5xl">
                 {CAMPAIGN.tagline}
@@ -30,7 +30,7 @@ export default function DonationMomentum() {
               className="flex shrink-0 items-center gap-2 border-2 border-ozone px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-void transition-colors hover:bg-flare hover:border-flare"
               style={{ backgroundColor: '#EDFF00' }}
             >
-              <Rocket className="h-3.5 w-3.5" /> Fund the offensive
+              <Rocket className="h-3.5 w-3.5" /> Support OOH Earth
             </Link>
           </div>
 

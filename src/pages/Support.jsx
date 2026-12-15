@@ -40,13 +40,13 @@ export default function Support() {
           <div className="mx-auto max-w-5xl">
             <Breadcrumbs items={[{ label: 'Support' }]} className="mb-5" />
             <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-              // Support · Help & fund the resistance
+              // Support · Help & community funding
             </span>
             <h1 className="mt-3 font-display text-4xl font-bold leading-[1.04] tracking-[-0.02em] md:text-6xl">
               Help &amp; <span className="text-ozone">funding</span>
             </h1>
             <p className="mt-4 max-w-xl font-display text-sm leading-[1.5] text-darkgray md:text-base">
-              Get answers, reach the agency, or back the offensive. OOH Earth is open-source and
+              Get answers, reach the agency, or support the project. OOH Earth is open-source and
               community-funded.
             </p>
           </div>
@@ -142,7 +142,7 @@ export default function Support() {
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-                    // Fund the offensive
+                    // Support OOH Earth
                   </span>
                   <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] md:text-3xl">
                     Back the movement

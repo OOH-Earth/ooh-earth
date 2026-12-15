@@ -3,7 +3,7 @@
 export const CAMPAIGN = {
   goalUsd: 50000,
   raisedUsd: 0,
-  tagline: 'Fund the Field Offensive',
+  tagline: 'Support community creativity',
   urgency:
     'Support the tools and community work behind documenting outdoor advertising, creative adbusting, and public-space research. The advertising complex spends billions to shape public space — we build an open record and creative response.',
   wallets: {

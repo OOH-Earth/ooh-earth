@@ -70,7 +70,7 @@ export default function Leaderboard() {
             // Member Leaderboard
           </span>
           <h2 className="font-display text-3xl font-black uppercase tracking-tight2 text-silver md:text-5xl">
-            Resistance Index
+            Contributor Leaderboard
           </h2>
           <p className="mt-2 max-w-2xl font-display text-sm leading-relaxed text-darkgray">
             Field contributions ranked by points. File reports, get verified, add photo evidence to
@@ -82,7 +82,7 @@ export default function Leaderboard() {
           <Trophy className="h-5 w-5 shrink-0 text-ozone" />
           <div>
             <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-dim">
-              Combined resistance score
+              Combined contributor score
             </div>
             <div className="font-display text-2xl font-black tabular text-silver">
               {totalPoints.toLocaleString()}

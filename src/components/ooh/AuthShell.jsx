@@ -56,9 +56,9 @@ export default function AuthShell({ children }) {
               <span className="text-ozone">visual commons.</span>
             </h1>
             <p className="mt-4 max-w-md font-mono text-xs leading-loose text-silver/60">
-              Map corporate advertising in public space, put every offense on the record, and
-              coordinate the creative response — one city at a time. Community-funded, copyleft, and
-              not for sale.
+              Map advertising in public space, add what you see to the public record, and take part
+              in creative responses — one city at a time. Community-funded, copyleft, and not for
+              sale.
             </p>
           </div>
 

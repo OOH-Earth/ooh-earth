@@ -119,7 +119,7 @@ export default function MetroKit() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="font-display text-lg font-bold tracking-[-0.01em] text-foreground">
-                  9 Offense Categories
+                  9 Advertising Categories
                 </h3>
                 <p className="mt-1 font-display text-[13px] leading-relaxed text-muted-foreground">
                   Every ad tells a story the advertiser doesn't want you to read — from
@@ -168,11 +168,11 @@ export default function MetroKit() {
             </div>
           </article>
 
-          {/* 2 · Global Offense Map — inverted card */}
+          {/* 2 · Global Atlas Map — inverted card */}
           <article className="group metro-invert flex flex-col gap-5 rounded-xl border border-border bg-primary p-6 text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-ozone/40 hover:shadow-[0_18px_44px_-18px_rgba(237,255,0,0.22)] active:scale-[0.99]">
             <div>
               <h3 className="font-display text-lg font-bold tracking-[-0.01em]">
-                Global Offense Map
+                Global Atlas Map
               </h3>
               <p className="mt-1 font-display text-[13px] leading-relaxed text-primary-foreground/60">
                 A simple view that shows only the field actions active right now across documented

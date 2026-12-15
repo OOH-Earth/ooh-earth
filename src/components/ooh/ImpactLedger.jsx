@@ -12,7 +12,7 @@ export default function ImpactLedger() {
             Open a channel
           </h2>
           <p className="mt-4 max-w-md font-display text-sm font-normal leading-[1.4] text-darkgray">
-            Direct line to the resistance. Signal an intervention, request field support, or route a
+            Direct line to the team. Signal an intervention, request field support, or route a
             brief.
           </p>
 

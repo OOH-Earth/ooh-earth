@@ -45,7 +45,7 @@ const LiveActivityFeed = lazy(() => import('@/components/ooh/LiveActivityFeed'))
 const HOME_TOUR = [
   {
     title: 'OOH Earth',
-    body: 'An open-source, community-funded atlas of public-space advertising — and the resistance reclaiming it. This tour walks you through the front line.',
+    body: 'An open-source, community-funded atlas of public-space advertising — and the people reimagining it. This tour walks you through the app.',
   },
   {
     target: '[data-tour="globe"]',
@@ -58,7 +58,7 @@ const HOME_TOUR = [
     body: 'Toggle Solar Smoke light mode, haptics, sound and read-aloud. Everything stays calm and quiet by default — turn up what you need.',
   },
   {
-    title: 'Join the resistance',
+    title: 'Join the community',
     body: 'File a report, claim a lead, or fund the treasury. The Command Center (top-right) opens every channel and tool. Press the Tour button on any page to walk it.',
     cta: true,
   },
