@@ -170,6 +170,7 @@ test.describe('Media Corps map', () => {
     await expect(status).toContainText('The registry could not be loaded', { timeout: 45_000 });
     await expect(status).toContainText('does not mean the registry is empty');
     await expect(page.getByText('No media corps published yet')).toHaveCount(0);
+    await expect(page.getByText(/\b0 corps|No match/)).toHaveCount(0);
     // Recovery: the service comes back and Try again loads the registry.
     await page.unroute('**/api/apps/*/entities/MediaCorp*');
     await page.route('**/api/apps/*/entities/MediaCorp*', (route) =>
