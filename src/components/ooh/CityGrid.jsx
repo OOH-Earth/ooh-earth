@@ -132,7 +132,7 @@ export default function CityGrid() {
         />
         <Group
           title="Global South"
-          subtitle="Under-documented — advertising offenses go unrecorded."
+          subtitle="Under-documented — much advertising goes unrecorded."
           cities={SOUTH}
           highlighted
         />

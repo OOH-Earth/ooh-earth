@@ -132,7 +132,7 @@ test.describe('positioning alignment', () => {
       );
 
       await page.goto('/campaign');
-      await expect(page.getByText('Fund the Field Offensive')).toBeVisible();
+      await expect(page.getByText('Support community creativity')).toBeVisible();
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
         'content',
         /community-funded work.*outdoor advertising.*creative adbusting/i,

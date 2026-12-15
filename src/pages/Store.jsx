@@ -25,7 +25,7 @@ import ComponentGallery from '@/components/ooh/store/ComponentGallery';
 const STORE_TOUR = [
   {
     title: 'OOH Store',
-    body: 'Field research, digital products, and drops — all built on this platform and sourced from our own data. Every sale funds the Field Offensive.',
+    body: 'Field research, digital products, and drops — all built on this platform and sourced from our own data. Every sale supports OOH Earth’s work.',
   },
   {
     title: 'How it works',
@@ -364,7 +364,7 @@ export default function Store() {
             </h1>
             <p className="mt-3 max-w-2xl font-display text-sm leading-[1.6] text-darkgray md:text-base">
               Field research, digital products, mockups, and drops — sourced from our own data and
-              built on oohearth.app. Every sale funds the Field Offensive: no ads.
+              built on oohearth.app. Every sale supports OOH Earth's work: no ads.
             </p>
             <div className="mt-4">
               <Link

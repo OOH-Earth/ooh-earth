@@ -25,8 +25,8 @@ const DOCTRINE = [
   {
     icon: Network,
     n: '04',
-    title: 'Distributed resistance',
-    body: 'Open-source field protocol so any city can stand up a chapter. No headquarters, no gatekeepers — local autonomy, shared doctrine.',
+    title: 'Community-led chapters',
+    body: 'Open-source field protocol so any city can stand up a chapter. No headquarters, no gatekeepers — local autonomy, shared practice.',
     sdg: 'SDG 10 · 17',
   },
 ];
@@ -40,7 +40,7 @@ const GOALS = [
   {
     n: '16',
     title: 'Peace, justice & strong institutions',
-    body: 'Corporate accountability and a public-record archive of advertising offenses.',
+    body: 'A public record of documented advertising, open to communities and researchers.',
   },
   {
     n: '12',

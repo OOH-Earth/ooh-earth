@@ -19,7 +19,7 @@ const FAQS = [
     a: 'Straight to the OOH Earth treasury — platform development, field tools, and community outreach. Card donations run through Stripe; crypto lands directly on-chain.',
   },
   {
-    q: 'How do I report an advertising offense?',
+    q: 'How do I report advertising I see?',
     a: 'Open /report, drop a pin, add a photo and the access key if you know it. It saves to the public record as pending until a moderator verifies it.',
   },
   {

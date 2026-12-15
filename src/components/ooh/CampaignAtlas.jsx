@@ -98,7 +98,7 @@ export default function CampaignAtlas() {
             </h2>
           </div>
           <p className="max-w-sm font-display text-sm font-normal leading-[1.4] text-darkgray">
-            Not ads — interventions. Each plate is a creative resistance logged in the field and
+            Not ads — interventions. Each plate is a creative intervention logged in the field and
             archived for the public record, mapped to its UN SDG outcome. Traverse the meridian to
             inspect.
           </p>

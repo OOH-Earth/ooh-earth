@@ -9,7 +9,7 @@ import { MapPin, Hand, Monitor, Coins, UserPlus, BadgeCheck, Radio } from 'lucid
 const TYPES = {
   report: {
     icon: MapPin,
-    label: 'Offense logged',
+    label: 'Record logged',
     color: 'text-ozone',
     dot: 'rgb(var(--c-ozone))',
   },
@@ -50,7 +50,7 @@ export default function LiveActivityFeed() {
     if (e.type === 'create')
       push({
         type: 'report',
-        title: e.data?.title || 'Offense logged',
+        title: e.data?.title || 'Record logged',
         meta: e.data?.address || 'field report',
         href: activityTargetPath('Location', e),
       });

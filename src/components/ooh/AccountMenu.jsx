@@ -97,8 +97,7 @@ export default function AccountMenu() {
                 Guest access
               </div>
               <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-dim">
-                You're browsing the open map. Sign in to file offenses, earn rank, and shape the
-                DAO.
+                You're browsing the open map. Sign in to file reports, earn rank, and shape the DAO.
               </p>
             </div>
             <div className="p-2">

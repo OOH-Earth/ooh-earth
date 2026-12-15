@@ -270,7 +270,7 @@ export default function SuperCard() {
                 <div className="hi-vis-stripes absolute inset-x-0 top-0 h-1" />
                 <ShieldCheck className="mx-auto h-8 w-8 text-ozone" />
                 <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.02em] text-silver md:text-5xl">
-                  Every card funds the resistance
+                  Every card supports OOH Earth’s work
                 </h2>
                 <p className="mx-auto mt-3 max-w-md font-body text-sm leading-[1.6] text-darkgray">
                   Document. Tag. Credential. Prove your standing. Order your physical NFC Field Card

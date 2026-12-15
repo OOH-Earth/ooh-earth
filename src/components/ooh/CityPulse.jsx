@@ -94,7 +94,7 @@ export default function CityPulse() {
         <div className="flex flex-col gap-4 border-b border-slate2/40 pb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-              // Resistance index by city
+              // Air & advertising index by city
             </span>
             <h2 className="mt-3 font-display text-5xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-7xl">
               Where the
@@ -103,9 +103,9 @@ export default function CityPulse() {
             </h2>
           </div>
           <p className="max-w-sm font-display text-sm font-normal leading-[1.4] text-darkgray">
-            A composite score per city — blending documented advertising offenses against live PM2.5
-            air pollution. The higher the index, the harder the air is working against the people
-            who breathe it.
+            A composite score per city — blending documented advertising against live PM2.5 air
+            pollution. The higher the index, the harder the air is working against the people who
+            breathe it.
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export default function CityPulse() {
           <div className="flex items-center gap-3 py-16">
             <Loader2 className="h-5 w-5 animate-spin text-ozone" />
             <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-dim">
-              // computing resistance index…
+              // computing index…
             </span>
           </div>
         ) : rows.length === 0 ? (
@@ -174,7 +174,7 @@ export default function CityPulse() {
           </div>
         )}
         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.25em] text-dim">
-          // Index = offense density (50%) + PM2.5 over WHO limit (50%) · live air data via
+          // Index = advertising density (50%) + PM2.5 over WHO limit (50%) · live air data via
           Open-Meteo
         </p>
       </div>

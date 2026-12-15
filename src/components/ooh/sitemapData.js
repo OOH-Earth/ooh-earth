@@ -183,7 +183,7 @@ export const SITEMAP_GROUPS = [
   {
     group: 'Campaigns · Thematic Atlases',
     accent: 'text-[#39FF14]',
-    desc: 'Issue-scoped views of the atlas. Public map portals for each front of the offensive.',
+    desc: 'Issue-scoped views of the atlas. Public map portals for each theme of the atlas.',
     routes: [
       {
         path: '/adbusting',
@@ -210,7 +210,7 @@ export const SITEMAP_GROUPS = [
         name: 'Ecology',
         vis: 'public',
         status: 'live',
-        ux: 'Environmental front: greenwashing offenses and ecological reclaim of ad space.',
+        ux: 'Environmental view: advertising and the ecological use of shared space.',
         audience: 'All visitors',
         auth: 'none',
         flows: ['/map', '/report'],
@@ -422,7 +422,7 @@ export const SITEMAP_GROUPS = [
     routes: [
       {
         path: '/campaign',
-        name: 'Fund the Offensive',
+        name: 'Support community creativity',
         vis: 'public',
         status: 'testing',
         ux: 'Treasury funding hub: crypto receive addresses, Stripe checkout, live donation-momentum meter, and impact ledger. The primary revenue funnel.',

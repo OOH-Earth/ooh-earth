@@ -14,7 +14,7 @@ const STEPS = [
     title: 'Explore the Atlas',
     to: '/map',
     route: 'Maps',
-    body: 'Switch between 2D map and 3D globe. Filter markers by type and status, tap any pin for the offense card, and claim a lead to adopt a landmark for intervention.',
+    body: 'Switch between 2D map and 3D globe. Filter markers by type and status, tap any pin for its record card, and claim a lead to adopt a landmark for intervention.',
     actions: ['2D / 3D globe', 'Filter markers', 'Claim a lead', 'GeoJSON export'],
   },
   {
@@ -22,7 +22,7 @@ const STEPS = [
     title: 'Spot, identify & report',
     to: '/report',
     route: 'Report',
-    body: 'Capture a photo of an advertising offense, geo-tag it, categorize the offense and submit. Captures queue offline-first and auto-sync when connectivity returns — watch the Sync badge.',
+    body: 'Capture a photo of an advertisement, geo-tag it, choose its category and submit. Captures queue offline-first and auto-sync when connectivity returns — watch the Sync badge.',
     actions: ['Capture photo', 'Geo-tag', 'Offline queue', 'Sync badge'],
   },
   {
@@ -54,7 +54,7 @@ const STEPS = [
     title: 'Fund the campaign',
     to: '/campaign',
     route: 'Fund',
-    body: 'Back the offensive via Stripe checkout, copy a crypto treasury address, or leave a funding lead. Every contribution is logged on the public record and tracked by the live DonationWatcher.',
+    body: 'Support the project via Stripe checkout, copy a crypto treasury address, or leave a funding lead. Every contribution is logged on the public record and tracked by the live DonationWatcher.',
     actions: ['Stripe checkout', 'Crypto treasury', 'Funding lead', 'DonationWatcher'],
   },
   {
@@ -70,7 +70,7 @@ const STEPS = [
     title: 'Build with the kit',
     to: '/kit',
     route: 'UI Kit',
-    body: 'Contributors open the open-source brand & UI kit to copy color tokens, type styles, components and theme modes into Framer, Tailwind or plain CSS — extend the resistance.',
+    body: 'Contributors open the open-source brand & UI kit to copy color tokens, type styles, components and theme modes into Framer, Tailwind or plain CSS — help the project grow.',
     actions: ['Copy tokens', 'Type scale', 'Components', 'Theme modes'],
   },
 ];

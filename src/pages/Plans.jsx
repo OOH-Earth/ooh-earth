@@ -21,7 +21,7 @@ const FREE_PLANS = [
     tagline: 'Private by default — no account needed',
     features: [
       'Browse the live map of documented advertising',
-      'Report offenses across 9 categories — no account needed',
+      'Document advertising across 9 categories — no account needed',
       'AI-assisted capture: scan a billboard, log it in seconds',
       'Reimagine any ad in AR — the space returned to art',
     ],
@@ -112,7 +112,7 @@ const FAQ = [
   },
   {
     q: 'What is the goal of the OOH Earth platform?',
-    a: 'It is a radical platform designed for mapping, resisting, and replacing corporate outdoor advertising with public art, culture, and truth.',
+    a: 'It is an open-source platform for mapping and understanding outdoor advertising in shared space, and for reimagining it with community art, culture, and participation.',
   },
 ];
 
@@ -289,9 +289,9 @@ export default function Plans() {
               Take back the streets.
             </h1>
             <p className="mt-5 max-w-xl font-display text-sm font-normal leading-[1.4] text-darkgray md:text-base">
-              OOH Earth is a radical platform for mapping, resisting, and replacing corporate
-              outdoor advertising with public art, culture, and truth. The tools are free for
-              everyone — support keeps them that way.
+              OOH Earth is an open-source platform for mapping and understanding outdoor
+              advertising, and for reimagining shared space with community art and culture. The
+              tools are free for everyone — support keeps them that way.
             </p>
           </div>
         </section>
@@ -344,9 +344,8 @@ export default function Plans() {
               <div className="flex items-center gap-4">
                 <Globe2 className="h-8 w-8 text-ozone" />
                 <p className="max-w-xl font-display text-base font-medium leading-[1.35] text-silver md:text-lg">
-                  Tools that make documenting corporate advertising simple — flagging offenses
-                  across 9 categories, connecting communities from São Paulo to Mumbai, Lagos to
-                  London.
+                  Tools that make documenting advertising simple — recording it across 9 categories,
+                  connecting communities from São Paulo to Mumbai, Lagos to London.
                 </p>
               </div>
             </div>

@@ -1,5 +1,5 @@
 const CODE = [
-  'Document every corporate advertising offense on the public record.',
+  'Document advertising in public space on the public record.',
   'Reclaim the visual commons — no vandalism, no harm, no destruction.',
   'Operate with integrity: open-source.',
 ];
