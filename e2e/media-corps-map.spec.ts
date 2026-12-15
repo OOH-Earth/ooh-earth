@@ -52,7 +52,11 @@ const TILE_PNG = Buffer.from(
   'base64',
 );
 
-async function openMediaCorps(page: Page, corps: unknown[] = CORPS) {
+async function openMediaCorps(
+  page: Page,
+  corps: unknown[] = CORPS,
+  opts: { failList?: boolean } = {},
+) {
   await mockBase44(page, { user: null, locations: {} });
   // Registered after mockBase44 so these win. Tiles are stubbed to keep the test hermetic.
   await page.route(
@@ -60,9 +64,11 @@ async function openMediaCorps(page: Page, corps: unknown[] = CORPS) {
     (route) => route.fulfill({ status: 200, contentType: 'image/png', body: TILE_PNG }),
   );
   await page.route('**/api/apps/*/entities/MediaCorp*', (route) =>
-    route.request().method() === 'GET'
-      ? route.fulfill({ json: corps })
-      : route.fulfill({ json: {} }),
+    route.request().method() !== 'GET'
+      ? route.fulfill({ json: {} })
+      : opts.failList
+        ? route.fulfill({ status: 500, json: { error: 'unavailable' } })
+        : route.fulfill({ json: corps }),
   );
   await page.goto('/media-corps');
   await page.locator('.leaflet-container').waitFor({ timeout: 20_000 });
@@ -148,6 +154,34 @@ test.describe('Media Corps map', () => {
       'href',
       '/report',
     );
+    await expect(status.getByRole('link', { name: 'Contact us' })).toHaveAttribute(
+      'href',
+      '/contact',
+    );
+    await expect(status).toContainText('not claimed any coverage');
+  });
+
+  test('a failed load is never shown as an empty registry, and can be retried', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await openMediaCorps(page, [], { failList: true });
+    const status = page.getByRole('status').filter({ hasText: /could not be loaded/ });
+    await expect(status).toContainText('The registry could not be loaded', { timeout: 45_000 });
+    await expect(status).toContainText('does not mean the registry is empty');
+    await expect(page.getByText('No media corps published yet')).toHaveCount(0);
+    await expect(page.getByText(/\b0 corps|No match/)).toHaveCount(0);
+    // Recovery: the service comes back and Try again loads the registry.
+    await page.unroute('**/api/apps/*/entities/MediaCorp*');
+    await page.route('**/api/apps/*/entities/MediaCorp*', (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ json: CORPS })
+        : route.fulfill({ json: {} }),
+    );
+    await status.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.locator('.ooh-media-corp-pin')).toHaveCount(CORPS.length, {
+      timeout: 20_000,
+    });
   });
 
   test('filters with no match explain themselves and can be cleared', async ({ page }) => {
