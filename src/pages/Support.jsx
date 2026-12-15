@@ -142,7 +142,7 @@ export default function Support() {
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-                    // Support community creativity
+                    // Support OOH Earth
                   </span>
                   <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] md:text-3xl">
                     Back the movement

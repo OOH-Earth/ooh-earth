@@ -30,7 +30,7 @@ export default function DonationMomentum() {
               className="flex shrink-0 items-center gap-2 border-2 border-ozone px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-void transition-colors hover:bg-flare hover:border-flare"
               style={{ backgroundColor: '#EDFF00' }}
             >
-              <Rocket className="h-3.5 w-3.5" /> Support community creativity
+              <Rocket className="h-3.5 w-3.5" /> Support OOH Earth
             </Link>
           </div>
 

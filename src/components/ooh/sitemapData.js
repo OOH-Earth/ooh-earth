@@ -422,7 +422,7 @@ export const SITEMAP_GROUPS = [
     routes: [
       {
         path: '/campaign',
-        name: 'Support community creativity',
+        name: 'Support OOH Earth',
         vis: 'public',
         status: 'testing',
         ux: 'Treasury funding hub: crypto receive addresses, Stripe checkout, live donation-momentum meter, and impact ledger. The primary revenue funnel.',
