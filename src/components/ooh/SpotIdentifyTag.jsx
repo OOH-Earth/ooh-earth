@@ -18,7 +18,7 @@ export default function SpotIdentifyTag() {
       <div className="mx-auto max-w-7xl px-4 py-20 md:px-8 md:py-28">
         <Reveal>
           <span className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-ozone">
-            // resistance with infrastructure
+            // creativity with infrastructure
           </span>
           <h2 className="mt-4 font-display text-4xl font-bold leading-[0.95] tracking-[-0.02em] text-silver md:text-6xl">
             Adbusting that keeps
