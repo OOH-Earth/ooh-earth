@@ -215,7 +215,11 @@ export const LEGACY_SAMPLE_NOTE =
   'Legacy demo sample. Values are not a live reading or an assessment.';
 
 // The samples that may be shown (hidden ones are kept as evidence only).
-export const VISIBLE_RIVER_SOURCES = RIVER_SOURCES.filter((s) => !s.hidden);
+// The legacy samples (WQI, pH, turbidity, pollution notes) have no identifiable upstream source,
+// measurement date or method, so NONE of them is displayed anywhere. Observed stations (USGS, UK
+// Environment Agency) are the only water figures shown. Re-enable a sample only with a cited
+// source, date and unit for every figure.
+export const VISIBLE_RIVER_SOURCES = [];
 
 // Pollution level → color + severity label
 export const POLLUTION_META = {

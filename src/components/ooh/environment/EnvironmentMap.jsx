@@ -379,6 +379,9 @@ export default function EnvironmentMap({
       setSelection(null);
       if (openedByKeyboardRef.current) inspectBtnRef.current?.focus();
       openedByKeyboardRef.current = false;
+      // Clear the parent's selection too, or a later list refresh (e.g. a station name loading)
+      // re-selects the point and re-opens the panel the user just closed.
+      onSelectPointRef.current?.(null);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);

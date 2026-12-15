@@ -213,36 +213,11 @@ test.describe('Ecology — layers and observations', () => {
     await expect(inspect).toBeFocused();
   });
 
-  test('conditions are on demand, modelled, timestamped and sourced', async ({ page }) => {
-    const { map, api } = await openEcology(page);
+  test('no modelled-conditions control on the Ecology map', async ({ page }) => {
+    const { map } = await openEcology(page);
     await expect(map).toHaveAttribute('data-status', 'ready', { timeout: 20_000 });
-    // The nav already has its own small air-quality widget; count only this card's requests.
-    const mine = () =>
-      api.weatherRequests.filter(
-        (u) =>
-          u.hostname === 'api.open-meteo.com' || u.searchParams.get('current')?.includes('us_aqi'),
-      );
-    expect(mine()).toHaveLength(0);
-    await page.getByRole('button', { name: /modelled conditions at the map centre/ }).click();
-    const card = page.getByRole('region', { name: 'Conditions at map centre' });
-    await expect(card).toContainText('16.9 µg/m³', { timeout: 15_000 });
-    await expect(card).toContainText('24.3 °C');
-    await expect(card).toContainText('Derived');
-    await expect(card).toContainText('not a station reading');
-    await expect(card).toContainText('2026-10-06T18:00 UTC');
-    await expect(card).toContainText('Open-Meteo');
-    expect(mine()).toHaveLength(2);
-    expect(Number(mine()[0].searchParams.get('latitude'))).toBeCloseTo(13.75, 0);
-    expect(Number(mine()[0].searchParams.get('longitude'))).toBeCloseTo(100.5, 0);
-    await page.getByRole('button', { name: 'Close conditions' }).click();
-    await expect(card).toHaveCount(0);
-  });
-
-  test('conditions failure is reported honestly', async ({ page }) => {
-    const { map } = await openEcology(page, { weather: 'error' });
-    await expect(map).toHaveAttribute('data-status', 'ready', { timeout: 20_000 });
-    await page.getByRole('button', { name: /modelled conditions at the map centre/ }).click();
-    await expect(page.getByText('Current conditions are unavailable right now')).toBeVisible();
+    await expect(page.getByRole('button', { name: /modelled conditions/ })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Conditions at map centre' })).toHaveCount(0);
   });
 
   test('fixture sanity: obscured records exist in the stub so exclusion is real', () => {
@@ -290,9 +265,5 @@ for (const viewport of VIEWPORTS) {
     const lb = (await legend.boundingBox())!;
     expect(lb.x).toBeGreaterThanOrEqual(0);
     expect(lb.x + lb.width).toBeLessThanOrEqual(viewport.width);
-
-    const cond = page.getByRole('button', { name: /modelled conditions/ });
-    await cond.scrollIntoViewIfNeeded();
-    await expect(cond).toBeVisible();
   });
 }

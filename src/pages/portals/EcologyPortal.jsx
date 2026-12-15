@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { Leaf } from 'lucide-react';
 import PortalShell from '@/components/ooh/map/PortalShell';
 import EnvironmentMap from '@/components/ooh/environment/EnvironmentMap';
-import ConditionsCard from '@/components/ooh/environment/ConditionsCard';
 import { ENVIRONMENT_LAYERS } from '@/components/ooh/environment/environmentLayers';
 import {
   OBS_GROUPS,
@@ -13,6 +12,8 @@ import {
 } from '@/components/ooh/environment/useObservations';
 
 // Ecology: reference geography (water, natural cover, protected areas) and real, dated community
+// Modelled conditions (Open-Meteo) are NOT offered here: its free API is limited to non-commercial
+// use and OOH Earth's licence position is unresolved. Do not re-add without a verified plan.
 // observations from iNaturalist, each labelled by what kind of data it is. Replaces the previous
 // LLM-generated "hotspots", which were neither observations nor verifiable.
 const REFERENCE_IDS = ['water', 'habitat', 'protected'];
@@ -198,9 +199,7 @@ export default function EcologyPortal() {
           inspectNoun="feature"
           unitNoun="feature"
           initialView={{ center: [100.5, 13.75], zoom: view === 'globe' ? 1.8 : 2 }}
-        >
-          <ConditionsCard center={viewport?.center} />
-        </EnvironmentMap>
+        />
       )}
     />
   );

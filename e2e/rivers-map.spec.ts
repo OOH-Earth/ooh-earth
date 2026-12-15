@@ -38,7 +38,7 @@ test.describe('Rivers — river network map', () => {
     const legend = page.getByTestId('env-legend');
     await expect(legend).toContainText('River network');
     await expect(legend).toContainText('Reference');
-    await expect(legend).toContainText('Demo / legacy');
+    await expect(legend).not.toContainText('Demo / legacy');
     await expect(legend).toContainText('Natural Earth');
     await expect(legend).toContainText('CARTO');
     await expect(legend).toContainText('not a live reading');
@@ -139,29 +139,15 @@ test.describe('Rivers — river network map', () => {
     await expect(inspect).toBeFocused();
   });
 
-  test('selecting a reference sample from the list opens details labelled demo / legacy', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const { map } = await openRivers(page);
-    await expect(map).toHaveAttribute('data-status', 'ready', { timeout: 20_000 });
-    const card = page.getByRole('button', { name: /Kemble Source/ });
-    await card.focus();
-    await page.keyboard.press('Enter');
-    const detail = page.getByRole('region', { name: 'Kemble Source details' });
-    await expect(detail).toBeVisible();
-    await expect(detail).toContainText('Demo / legacy');
-    await expect(detail).toContainText('not a live reading');
-    await expect(card).toHaveAttribute('aria-pressed', 'true');
-  });
-
   test('the Varanasi sample (provenance required, coordinates ~700 km off) is hidden everywhere', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const { map } = await openRivers(page);
     await expect(map).toHaveAttribute('data-status', 'ready', { timeout: 20_000 });
-    await expect(page.getByRole('button', { name: /Kemble Source/ })).toBeVisible();
+    // The unsourced legacy samples (WQI/pH/turbidity) are not shown at all.
+    await expect(page.getByRole('button', { name: /Kemble Source/ })).toHaveCount(0);
+    await expect(page.getByText(/\bWQI\b|mercury|turbidity/i)).toHaveCount(0);
     await expect(page.getByText(/Varanasi/)).toHaveCount(0);
     // No sample is presented as a monitoring station or a WHO-benchmarked assessment.
     await expect(page.getByText(/Source Monitoring Station|Benchmarked/)).toHaveCount(0);
