@@ -10,7 +10,8 @@ export const SHOW_CRYPTO_PROMOTION = false;
 const WITHDRAWN =
   /^\/(capital(\/.*)?|investor-access|zora|inhome|trash|card|journey|guides|store(\/(?!admin(\/|$)).*)?)$/i;
 /** Pages that stay reachable but are not promoted in menus, footer or sitemap. */
-const UNPROMOTED = /^\/(ecology|rivers|warzones|media-corps)$/i;
+const UNPROMOTED =
+  /^\/(ecology|rivers|warzones|media-corps|investor|console|portal\/(investor|client))$/i;
 
 // Match what the router matches: any case, percent-encoding and extra slashes.
 function normalise(path) {

@@ -242,7 +242,12 @@ const keep = (items) =>
   );
 const SITEMAP = ALL_SITEMAP.map((g) =>
   g.subgroups
-    ? { ...g, subgroups: g.subgroups.map((sg) => ({ ...sg, items: keep(sg.items) })) }
+    ? {
+        ...g,
+        subgroups: g.subgroups
+          .map((sg) => ({ ...sg, items: keep(sg.items) }))
+          .filter((sg) => sg.items.length),
+      }
     : { ...g, items: keep(g.items) },
 );
 const PRIMARY_GROUPS = SITEMAP.filter((g) => g.tier === 'primary').map((g) => g.group);
