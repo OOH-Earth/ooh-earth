@@ -108,16 +108,6 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <a
-                  href="https://oohearthfoundation.framer.wiki/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
-                >
-                  Foundation
-                </a>
-              </li>
-              <li>
                 <Link
                   to="/about"
                   className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"

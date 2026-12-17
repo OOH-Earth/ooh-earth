@@ -1,3 +1,4 @@
+import { isPromotable } from '@/lib/publicPresentation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -80,7 +81,7 @@ import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 // `Ecosystem`'s `subgroups` nest audience-specific surfaces (investor,
 // agency, docs) one level under a single secondary disclosure, so they don't
 // compete with Tools/Campaigns for primary attention but stay fully linked.
-const SITEMAP = [
+const ALL_SITEMAP = [
   {
     group: 'Tools',
     tier: 'primary',
@@ -235,6 +236,12 @@ const SITEMAP = [
   },
 ];
 
+const keep = (items) => items.filter((l) => !l.to || isPromotable(l.to));
+const SITEMAP = ALL_SITEMAP.map((g) =>
+  g.subgroups
+    ? { ...g, subgroups: g.subgroups.map((sg) => ({ ...sg, items: keep(sg.items) })) }
+    : { ...g, items: keep(g.items) },
+);
 const PRIMARY_GROUPS = SITEMAP.filter((g) => g.tier === 'primary').map((g) => g.group);
 
 const slug = (s) =>

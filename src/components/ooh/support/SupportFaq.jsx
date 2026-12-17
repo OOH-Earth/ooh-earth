@@ -16,7 +16,7 @@ const FAQS = [
   },
   {
     q: 'Where does my donation go?',
-    a: 'Straight to the OOH Earth treasury — platform development, field tools, and community outreach. Card donations run through Stripe.',
+    a: 'Donations are paused while we confirm our fiscal hosting arrangements. Write to hello@ooh.earth with questions about earlier contributions.',
   },
   {
     q: 'How do I report advertising I see?',

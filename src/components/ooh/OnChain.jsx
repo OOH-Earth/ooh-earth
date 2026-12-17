@@ -7,7 +7,6 @@ import {
   Map,
   CreditCard,
   Share2,
-  Landmark,
 } from 'lucide-react';
 import TreasuryBalances from '@/components/ooh/TreasuryBalances';
 
@@ -171,13 +170,6 @@ export default function OnChain() {
               title="Adbusting network"
               desc="The social resistance layer — connect, organize and broadcast without the algorithm."
               href="https://streetsocial.framer.ai/"
-            />
-            <EcoTile
-              icon={<Landmark className="h-4 w-4" />}
-              eyebrow="Foundation · BASE"
-              title="The nonprofit core"
-              desc="Governance, treasury and mission docs for the OOH Earth foundation."
-              href="https://oohearthfoundation.framer.wiki/"
             />
           </div>
         </div>

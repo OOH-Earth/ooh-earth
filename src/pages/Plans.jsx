@@ -1,3 +1,5 @@
+import DonationsPaused from '@/components/ooh/DonationsPaused';
+import { DONATIONS_PAUSED } from '@/lib/publicPresentation';
 import { useState, useEffect } from 'react';
 import { Image } from '@/components/ui/image';
 import { Link, useNavigate } from 'react-router-dom';
@@ -104,7 +106,7 @@ const FAQ = [
   },
   {
     q: 'Are my activities on the platform private?',
-    a: 'Yes. We believe privacy is a basic human right. All new sign-ups are completely anonymous, and we ensure all user information is 100% secure. When you create an account, all of your activity remains completely private.',
+    a: 'Not entirely. You sign up with an email address or a Google account. Operative profile details, such as your handle and points, can be seen publicly, and verified reports may be shown on the map with their photo and location. No online service can promise complete security. Write to hello@ooh.earth with privacy questions.',
   },
   {
     q: 'How do supporter plans work?',
@@ -205,6 +207,7 @@ export default function Plans() {
   }, []);
 
   const startCheckout = async (tier, per) => {
+    if (DONATIONS_PAUSED) return;
     if (!user?.id) {
       try {
         sessionStorage.setItem('ooh_plan_intent', JSON.stringify({ tier, period: per }));
@@ -417,7 +420,7 @@ export default function Plans() {
               </div>
             )}
 
-            {resume && !sub && (
+            {resume && !sub && !DONATIONS_PAUSED && (
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-ozone/50 bg-ozone/[0.05] px-4 py-3">
                 <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-ozone">
                   You were about to support as {tierName(resume.tier)} — pick up where you left off?
@@ -578,7 +581,7 @@ export default function Plans() {
                           'Change plan'
                         )}
                       </button>
-                    ) : (
+                    ) : DONATIONS_PAUSED ? null : (
                       <button
                         onClick={() => startCheckout(t.id, period)}
                         disabled={busy === t.id}
@@ -598,12 +601,13 @@ export default function Plans() {
                 );
               })}
             </div>
-            <p className="mt-4 max-w-3xl font-mono text-[10px] leading-relaxed tracking-[0.05em] text-dim">
-              Secure checkout by Stripe. Recurring until cancelled — manage or cancel anytime, no
-              email needed. Some supporter benefits roll out as the project grows; every payment
-              funds the open, ad-free commons. To change tiers, open{' '}
-              <span className="text-silver">Manage / cancel</span>.
-            </p>
+            {DONATIONS_PAUSED ? (
+              <DonationsPaused className="mt-4 max-w-3xl" />
+            ) : (
+              <p className="mt-4 max-w-3xl font-mono text-[10px] leading-relaxed tracking-[0.05em] text-dim">
+                Secure checkout by Stripe. Recurring until cancelled.
+              </p>
+            )}
           </div>
         </section>
 

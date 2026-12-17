@@ -17,7 +17,9 @@ import {
 } from '@/components/ooh/careers/roles';
 
 export default function Careers() {
-  const ROLES = useCareerRoles().filter((r) => r.visible !== false && r.status !== 'draft');
+  const ROLES = useCareerRoles()
+    .filter((r) => r.visible !== false && r.status !== 'draft' && r.type === 'Volunteer')
+    .map((r) => ({ ...r, comp: 'Volunteer · unpaid' }));
   const { user } = useAuth();
   const admin = !!user && isAdmin(user);
   const mailto = `mailto:${APPLY_EMAIL}?subject=Joining OOH Earth`;
@@ -68,7 +70,7 @@ export default function Careers() {
             <span>· {ROLES.filter((r) => r.status === 'live').length} live roles</span>
             <span>· {ROLES.filter((r) => r.status === 'future').length} future needs</span>
             <span>· {ROLES.filter((r) => r.type === 'Volunteer').length} volunteer</span>
-            <span>· Community-funded</span>
+            <span>· Volunteer roles are unpaid</span>
           </div>
         </div>
       </section>
@@ -178,7 +180,7 @@ export default function Careers() {
               What we stand for
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-darkgray">
-              Same standard for a paid contractor and a first-week volunteer. These don't bend.
+              The same standard applies to every contributor.
             </p>
           </Reveal>
           <div className="mt-8 grid grid-cols-1 gap-px border border-slate2/40 bg-slate2/40 sm:grid-cols-2 lg:grid-cols-4">

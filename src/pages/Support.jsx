@@ -6,7 +6,6 @@ import {
   MessageSquare,
   Instagram,
   Twitch,
-  Globe,
   Send,
 } from 'lucide-react';
 import Nav from '@/components/ooh/Nav';
@@ -24,7 +23,6 @@ import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 const CHANNELS = [
   { label: 'Instagram', href: 'https://www.instagram.com/oohstreetmaps/', icon: Instagram },
   { label: 'Twitch', href: 'https://twitch.tv/oohearth', icon: Twitch },
-  { label: 'Foundation', href: 'https://oohearthfoundation.framer.wiki/', icon: Globe },
   { label: 'Advertisers Anonymous', href: 'https://advertisersanonymous.org/', icon: Send },
 ];
 
@@ -157,8 +155,7 @@ export default function Support() {
                 </Link>
               </div>
               <p className="mt-2 max-w-lg font-mono text-[11px] leading-relaxed text-silver/50">
-                Card donations run through Stripe. Earlier on-chain records are unchanged and remain
-                in the treasury console.
+                Earlier contribution records are unchanged.
               </p>
 
               <div className="mt-6 grid gap-6 lg:grid-cols-2">

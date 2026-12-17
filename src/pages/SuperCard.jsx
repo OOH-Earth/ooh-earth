@@ -128,8 +128,7 @@ export default function SuperCard() {
                 Whether you're a street artist documenting abandoned billboards, a mapper
                 cataloguing advertising infrastructure, a policy advocate gathering evidence, or a
                 community organiser leading a documentation drive — the Field Card identifies you as
-                part of a global, community-funded network operating under established UN frameworks
-                for cultural rights and public space access.
+                someone documenting public space with OOH Earth.
               </p>
             </Reveal>
           </div>
@@ -143,7 +142,7 @@ export default function SuperCard() {
                 What the card does
               </span>
               <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.02em] text-silver md:text-4xl">
-                Infrastructure with institutional backing
+                What the card is for
               </h2>
             </Reveal>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">

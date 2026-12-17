@@ -1,6 +1,7 @@
+import DonationsPaused from '@/components/ooh/DonationsPaused';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
-import { ArrowUpRight, HandHeart } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import Nav from '@/components/ooh/Nav';
 import SiteFooter from '@/components/ooh/SiteFooter';
 import HorizonProgress from '@/components/ooh/HorizonProgress';
@@ -191,7 +192,7 @@ export default function About() {
               Support the project
             </h2>
             <p className={`mt-4 ${BODY}`}>
-              OOH Earth is community-funded. The{' '}
+              The{' '}
               <Link to="/campaign" className={LINK}>
                 campaign page
               </Link>{' '}
@@ -201,16 +202,7 @@ export default function About() {
               </Link>{' '}
               lists other ways to help.
             </p>
-            <div className="mt-6">
-              <a
-                href="https://donorbox.org/ooh"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 border border-slate2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ozone"
-              >
-                <HandHeart className="h-4 w-4" /> Donate
-              </a>
-            </div>
+            <DonationsPaused className="mt-6" />
           </section>
         </div>
 

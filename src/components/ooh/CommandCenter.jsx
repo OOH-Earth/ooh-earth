@@ -3,7 +3,7 @@ import { X, ArrowUpRight, SprayCan } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import GraffitiCamera from '@/components/ooh/GraffitiCamera';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
-import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
+import { SHOW_CRYPTO_PROMOTION, isPromotable } from '@/lib/publicPresentation';
 
 // Internal app routes shown as action cards at the top of the panel.
 // `camera` actions open a field camera modal instead of navigating.
@@ -27,17 +27,14 @@ const ACTIONS = [
     camera: 'graffiti',
     priority: true,
   },
-  {
-    name: 'In-Home Digital Busts',
-    desc: 'Document digital advertising intrusions.',
-    to: '/inhome',
-  },
   { name: 'Member Profile', desc: 'Your field ID, points & badges.', to: '/operative' },
   { name: 'Store / Library', desc: 'Research docs, tools, digital drops.', to: '/store' },
   { name: 'Support the mission', desc: 'Sponsor community-funded infrastructure.', to: '/support' },
 ];
 
 const CRYPTO_LINKS = /zora\.co|pump\.fun/;
+// Unreviewed external pages and hosted payment pages.
+const HIDDEN_LINKS = /oohearthfoundation|donorbox\.org|supercard\.framer/;
 
 const GROUPS = [
   {
@@ -112,11 +109,6 @@ const GROUPS = [
         name: 'OOH Earth Field Card',
         desc: 'ID + access + location tagging.',
         href: 'https://supercard.framer.ai/',
-      },
-      {
-        name: 'Foundation [ BASE ]',
-        desc: 'The nonprofit core.',
-        href: 'https://oohearthfoundation.framer.wiki/',
       },
       {
         name: 'OOH Earth [ START ]',
@@ -269,6 +261,8 @@ export default function CommandCenter({ open, onClose }) {
                 <div className="grid gap-px sm:grid-cols-2">
                   {g.links
                     .filter((l) => SHOW_CRYPTO_PROMOTION || !CRYPTO_LINKS.test(l.href))
+                    .filter((l) => !l.to || isPromotable(l.to))
+                    .filter((l) => !HIDDEN_LINKS.test(l.href || ''))
                     .map((l) => {
                       /** @type {any} */
                       const Wrap = l.to ? Link : 'a';

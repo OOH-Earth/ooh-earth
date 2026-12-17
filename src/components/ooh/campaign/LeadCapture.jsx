@@ -5,7 +5,7 @@ import { Loader2, Check, Send } from 'lucide-react';
 export default function LeadCapture() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [amount, setAmount] = useState('');
+
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -23,7 +23,7 @@ export default function LeadCapture() {
       await base44.functions.invoke('captureLead', {
         name,
         email,
-        amount: amount ? Number(amount) : 0,
+        amount: 0,
         message,
       });
       setDone(true);
@@ -47,7 +47,7 @@ export default function LeadCapture() {
             setDone(false);
             setName('');
             setEmail('');
-            setAmount('');
+
             setMessage('');
           }}
           className="mt-4 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-ozone transition-opacity hover:opacity-70"
@@ -68,7 +68,7 @@ export default function LeadCapture() {
     >
       <h3 className="font-display text-xl font-bold text-silver">Pledge / partner</h3>
       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
-        // No money now — drop your signal
+        // No payment — send us a message
       </p>
       <div className="grid grid-cols-2 gap-px overflow-hidden border border-slate2/60 bg-slate2/40">
         <input
@@ -88,13 +88,6 @@ export default function LeadCapture() {
       </div>
       <div className="flex items-center gap-2">
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">$</span>
-        <input
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          inputMode="decimal"
-          placeholder="Pledge amount (optional)"
-          className={inputCls}
-        />
       </div>
       <textarea
         value={message}
@@ -112,7 +105,7 @@ export default function LeadCapture() {
         className="flex w-full items-center justify-center gap-2 border-2 border-ozone bg-ozone px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-void transition-all hover:bg-flare hover:border-flare active:scale-[0.98] disabled:opacity-40"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        {loading ? 'Transmitting…' : 'Transmit pledge'}
+        {loading ? 'Transmitting…' : 'Send message'}
       </button>
     </form>
   );
