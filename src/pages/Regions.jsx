@@ -1,13 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Globe, ArrowLeft, Info } from 'lucide-react';
 import Nav from '@/components/ooh/Nav';
-import {
-  REGIONS,
-  MACROS,
-  REGION_STATUS,
-  REGION_ACCESS,
-  seedRegionCount,
-} from '@/components/ooh/regions';
+import { REGIONS, MACROS, REGION_STATUS, REGION_ACCESS } from '@/components/ooh/regions';
 
 function Badge({ map, k }) {
   const b = map[k];
@@ -22,7 +16,6 @@ function Badge({ map, k }) {
 }
 
 function RegionCard({ r }) {
-  const n = seedRegionCount(r.slug);
   const active = r.status === 'live' || r.status === 'partial';
   return (
     <div
@@ -44,7 +37,7 @@ function RegionCard({ r }) {
       </div>
       <p className="mt-3 flex-1 font-display text-[12px] leading-[1.5] text-darkgray">{r.note}</p>
       <div className="mt-3 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-dim/70">
-        <span>{n} on record</span>
+        <span />
         {r.slug === 'london' ? (
           <Link to="/bus-stops" className="hover:text-ozone">
             Directory →

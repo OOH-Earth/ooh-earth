@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Zap, MapPin, BadgeCheck, Users, Building2, Monitor, Flag, Globe2 } from 'lucide-react';
-import { MOVEMENT, PLATFORM_STATUS, MOVEMENT_NOTE, fmtK } from '@/components/ooh/movementEstimate';
+import { MapPin, BadgeCheck } from 'lucide-react';
+import { PLATFORM_STATUS } from '@/components/ooh/movementEstimate';
 
 // Live streaming "Field Pulse" strip for the orbital HUD. Two clearly-separated
-// layers: (1) a MOVEMENT-WIDE ESTIMATE of global subvertising since 2012 (tagged
-// "EST", never presented as ours) and (2) OOH Earth's own LIVE platform numbers
-// from the audited fieldStats function — kept honest, with a founding-stage status
-// chip so our day-one scale is never mistaken for the movement's.
+// Shows the verified-record count from the fieldStats function and a founding-stage status.
 export default function FieldStatsHud() {
   const [items, setItems] = useState([]);
 
@@ -16,64 +13,20 @@ export default function FieldStatsHud() {
     const load = async () => {
       const out = [];
 
-      // — Movement-wide estimate (since 2012) — clearly tagged EST, not OOH Earth's —
-      out.push({
-        divider: true,
-        tone: 'flare',
-        label: `MOVEMENT · EST · SINCE ${MOVEMENT.since}`,
-        title: MOVEMENT_NOTE,
-      });
-      out.push({
-        icon: Users,
-        label: 'SUBVERTISERS',
-        value: `~${fmtK(MOVEMENT.subvertisers)}+`,
-        est: true,
-      });
-      out.push({
-        icon: Zap,
-        label: 'INTERVENTIONS',
-        value: `~${fmtK(MOVEMENT.interventions)}+`,
-        est: true,
-      });
-      out.push({ icon: Flag, label: 'COLLECTIVES', value: `${MOVEMENT.collectives}+`, est: true });
-      out.push({ icon: Globe2, label: 'COUNTRIES', value: `${MOVEMENT.countries}+`, est: true });
-      out.push({
-        icon: BadgeCheck,
-        label: 'YEARS ACTIVE',
-        value: `${MOVEMENT.years} YRS`,
-        est: true,
-      });
-
       // — OOH Earth platform (live, audited, honest) —
       out.push({ divider: true, tone: 'ozone', label: 'OOH EARTH · LIVE PLATFORM' });
       try {
         const res = await base44.functions.invoke('fieldStats', {});
         const s = res.data || {};
-        if (s.points != null)
-          out.push({
-            icon: Zap,
-            label: 'RESISTANCE',
-            value: `${Number(s.points).toLocaleString()} PTS`,
-            accent: 'text-ozone',
-          });
-        if (s.reports != null) out.push({ icon: MapPin, label: 'LOCATIONS', value: s.reports });
-        if (s.digital_busts != null)
-          out.push({
-            icon: Monitor,
-            label: 'DIGITAL',
-            value: s.digital_busts,
-            accent: 'text-ozone',
-          });
+        // One public definition: records a moderator has verified. Totals that include
+        // unreviewed records, and member/agent/city tallies, are not shown here.
         if (s.verified != null)
           out.push({
             icon: BadgeCheck,
-            label: 'VERIFIED',
+            label: 'VERIFIED RECORDS',
             value: s.verified,
             accent: 'text-[#39FF14]',
           });
-        if (s.operatives != null) out.push({ icon: Users, label: 'MEMBERS', value: s.operatives });
-        if (s.cities != null)
-          out.push({ icon: Building2, label: 'CITIES', value: s.cities, accent: 'text-flare' });
       } catch (e) {
         out.push({ icon: MapPin, label: 'PLATFORM', value: 'SYNCING…' });
       }
