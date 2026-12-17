@@ -12,6 +12,7 @@ import { base44 } from '@/api/base44Client';
 import { trackEvent } from '@/lib/trackEvent';
 import { fundingTotalView, FUNDING_UNAVAILABLE_LABEL } from '@/lib/fundingTotal';
 import { Megaphone, CheckCircle2 } from 'lucide-react';
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 
 const PAYMENT_CONFIRMED_SESSION_KEY = 'ooh_payment_confirmed_session';
 const CONFIRM_POLL_ATTEMPTS = 4;
@@ -136,23 +137,27 @@ export default function Campaign() {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-3">
+          <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2">
             <StripeDonate />
-            <CryptoDonations />
+            {SHOW_CRYPTO_PROMOTION && <CryptoDonations />}
             <LeadCapture />
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3 border border-slate2/40 bg-card/50 p-4">
-            <span className="w-full font-mono text-[9px] uppercase tracking-[0.25em] text-dim">
-              // Crypto native? Connect your wallet
-            </span>
-            <WalletButton chain="solana" />
-            <WalletButton chain="evm" />
-          </div>
+          {SHOW_CRYPTO_PROMOTION && (
+            <>
+              <div className="mt-8 flex flex-wrap items-center gap-3 border border-slate2/40 bg-card/50 p-4">
+                <span className="w-full font-mono text-[9px] uppercase tracking-[0.25em] text-dim">
+                  // Crypto native? Connect your wallet
+                </span>
+                <WalletButton chain="solana" />
+                <WalletButton chain="evm" />
+              </div>
 
-          <div className="mt-10">
-            <DonationWatcher />
-          </div>
+              <div className="mt-10">
+                <DonationWatcher />
+              </div>
+            </>
+          )}
 
           <MovementContext className="mt-12" />
 

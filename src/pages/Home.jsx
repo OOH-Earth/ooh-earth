@@ -8,6 +8,7 @@ import SiteFooter from '@/components/ooh/SiteFooter';
 import HorizonProgress from '@/components/ooh/HorizonProgress';
 import ViewfinderCursor from '@/components/ooh/ViewfinderCursor';
 import { useWalkthrough } from '@/lib/walkthroughContext';
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 
 // Everything below is below-the-fold on first paint (rendered after Hero/
 // MetroSlider/GlobeSection, the only above-the-fold sections). Lazy-loaded
@@ -59,7 +60,7 @@ const HOME_TOUR = [
   },
   {
     title: 'Join the community',
-    body: 'File a report, claim a lead, or fund the treasury. The Command Center (top-right) opens every channel and tool. Press the Tour button on any page to walk it.',
+    body: 'File a report, claim a lead, or support the project. The Command Center (top-right) opens every channel and tool. Press the Tour button on any page to walk it.',
     cta: true,
   },
 ];
@@ -132,9 +133,11 @@ export default function Home() {
           <Reveal>
             <Manifesto />
           </Reveal>
-          <Reveal>
-            <OnChain />
-          </Reveal>
+          {SHOW_CRYPTO_PROMOTION && (
+            <Reveal>
+              <OnChain />
+            </Reveal>
+          )}
           <Reveal>
             <SkyIntel />
           </Reveal>

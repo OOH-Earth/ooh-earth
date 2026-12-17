@@ -19,6 +19,7 @@ import CryptoDonations from '@/components/ooh/campaign/CryptoDonations';
 import WalletButton from '@/components/ooh/WalletButton';
 import ContactForm from '@/components/ooh/support/ContactForm';
 import SupportFaq from '@/components/ooh/support/SupportFaq';
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 
 const CHANNELS = [
   { label: 'Instagram', href: 'https://www.instagram.com/oohstreetmaps/', icon: Instagram },
@@ -156,25 +157,29 @@ export default function Support() {
                 </Link>
               </div>
               <p className="mt-2 max-w-lg font-mono text-[11px] leading-relaxed text-silver/50">
-                Card donations run through Stripe; crypto lands directly in the treasury. No
-                intermediaries, full transparency on the treasury console.
+                Card donations run through Stripe. Earlier on-chain records are unchanged and remain
+                in the treasury console.
               </p>
 
               <div className="mt-6 grid gap-6 lg:grid-cols-2">
                 <StripeDonate />
-                <div className="border border-slate2 bg-void p-6">
-                  <h3 className="font-display text-xl font-bold text-silver">Crypto / on-chain</h3>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
-                    // Direct to treasury · no intermediaries
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <WalletButton chain="solana" />
-                    <WalletButton chain="evm" />
+                {SHOW_CRYPTO_PROMOTION && (
+                  <div className="border border-slate2 bg-void p-6">
+                    <h3 className="font-display text-xl font-bold text-silver">
+                      Crypto / on-chain
+                    </h3>
+                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                      // Direct to treasury · no intermediaries
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <WalletButton chain="solana" />
+                      <WalletButton chain="evm" />
+                    </div>
+                    <div className="mt-5">
+                      <CryptoDonations />
+                    </div>
                   </div>
-                  <div className="mt-5">
-                    <CryptoDonations />
-                  </div>
-                </div>
+                )}
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">

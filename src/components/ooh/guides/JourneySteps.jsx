@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 
 const STEPS = [
   {
@@ -41,21 +42,25 @@ const STEPS = [
     body: 'Track digital-surface busts across metaverse, browser, social and streaming. Switch between 3D scene, signal constellation and grid views, log a new bust, and watch the member roster.',
     actions: ['Log a bust', 'Signal constellation', '3D scene', 'Member roster'],
   },
-  {
-    n: '06',
-    title: 'Go on-chain',
-    to: '/zora',
-    route: 'Zora',
-    body: 'Survey the Zora coin grid and market panel. Connect a wallet (Phantom / Solana or EVM) from the Campaign or Support page to participate in the crypto treasury flow.',
-    actions: ['Zora coin grid', 'Market panel', 'Connect wallet', 'Treasury watch'],
-  },
+  ...(SHOW_CRYPTO_PROMOTION
+    ? [
+        {
+          n: '06',
+          title: 'Go on-chain',
+          to: '/zora',
+          route: 'Zora',
+          body: 'Survey the Zora coin grid and market panel. Connect a wallet (Phantom / Solana or EVM) from the Campaign or Support page to participate in the crypto treasury flow.',
+          actions: ['Zora coin grid', 'Market panel', 'Connect wallet', 'Treasury watch'],
+        },
+      ]
+    : []),
   {
     n: '07',
     title: 'Fund the campaign',
     to: '/campaign',
     route: 'Fund',
-    body: 'Support the project via Stripe checkout, copy a crypto treasury address, or leave a funding lead. Every contribution is logged on the public record and tracked by the live DonationWatcher.',
-    actions: ['Stripe checkout', 'Crypto treasury', 'Funding lead', 'DonationWatcher'],
+    body: 'Support the project via Stripe checkout or leave a funding enquiry.',
+    actions: ['Stripe checkout', 'Funding enquiry'],
   },
   {
     n: '08',
@@ -78,13 +83,15 @@ const STEPS = [
 export default function JourneySteps() {
   return (
     <ol className="space-y-2">
-      {STEPS.map((s) => (
+      {STEPS.map((s, idx) => (
         <li
           key={s.n}
           className="border border-slate2/60 bg-card p-4 transition-colors hover:border-ozone/40"
         >
           <div className="flex items-baseline justify-between">
-            <span className="font-mono text-[9px] tabular text-dim/80">STEP {s.n}</span>
+            <span className="font-mono text-[9px] tabular text-dim/80">
+              STEP {String(idx + 1).padStart(2, '0')}
+            </span>
             <Link
               to={s.to}
               className="font-mono text-[10px] uppercase tracking-[0.25em] text-ozone transition-colors hover:text-flare"

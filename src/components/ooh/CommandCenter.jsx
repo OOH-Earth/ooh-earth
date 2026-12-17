@@ -3,6 +3,7 @@ import { X, ArrowUpRight, SprayCan } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import GraffitiCamera from '@/components/ooh/GraffitiCamera';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 
 // Internal app routes shown as action cards at the top of the panel.
 // `camera` actions open a field camera modal instead of navigating.
@@ -35,6 +36,8 @@ const ACTIONS = [
   { name: 'Store / Library', desc: 'Research docs, tools, digital drops.', to: '/store' },
   { name: 'Support the mission', desc: 'Sponsor community-funded infrastructure.', to: '/support' },
 ];
+
+const CRYPTO_LINKS = /zora\.co|pump\.fun/;
 
 const GROUPS = [
   {
@@ -264,39 +267,41 @@ export default function CommandCenter({ open, onClose }) {
                   <span className="h-px flex-1 bg-white/5" />
                 </div>
                 <div className="grid gap-px sm:grid-cols-2">
-                  {g.links.map((l) => {
-                    /** @type {any} */
-                    const Wrap = l.to ? Link : 'a';
-                    const wrapProps = l.to
-                      ? { to: l.to, onClick: onClose }
-                      : { href: l.href, target: '_blank', rel: 'noreferrer' };
-                    return (
-                      <Wrap
-                        key={l.to || l.href}
-                        {...wrapProps}
-                        data-cursor="view"
-                        className={`group relative flex items-start justify-between gap-3 border p-4 transition-colors ${
-                          l.priority
-                            ? 'border-ozone/30 bg-ozone/[0.04] hover:bg-ozone/10'
-                            : 'border-white/5 bg-card hover:border-white/15'
-                        }`}
-                      >
-                        <div>
-                          <div
-                            className={`font-display text-base font-bold uppercase tracking-tight ${l.priority ? 'text-ozone' : 'text-silver'}`}
-                          >
-                            {l.name}
+                  {g.links
+                    .filter((l) => SHOW_CRYPTO_PROMOTION || !CRYPTO_LINKS.test(l.href))
+                    .map((l) => {
+                      /** @type {any} */
+                      const Wrap = l.to ? Link : 'a';
+                      const wrapProps = l.to
+                        ? { to: l.to, onClick: onClose }
+                        : { href: l.href, target: '_blank', rel: 'noreferrer' };
+                      return (
+                        <Wrap
+                          key={l.to || l.href}
+                          {...wrapProps}
+                          data-cursor="view"
+                          className={`group relative flex items-start justify-between gap-3 border p-4 transition-colors ${
+                            l.priority
+                              ? 'border-ozone/30 bg-ozone/[0.04] hover:bg-ozone/10'
+                              : 'border-white/5 bg-card hover:border-white/15'
+                          }`}
+                        >
+                          <div>
+                            <div
+                              className={`font-display text-base font-bold uppercase tracking-tight ${l.priority ? 'text-ozone' : 'text-silver'}`}
+                            >
+                              {l.name}
+                            </div>
+                            <div className="mt-1 font-mono text-[10px] leading-relaxed text-silver/45">
+                              {l.desc}
+                            </div>
                           </div>
-                          <div className="mt-1 font-mono text-[10px] leading-relaxed text-silver/45">
-                            {l.desc}
-                          </div>
-                        </div>
-                        <ArrowUpRight
-                          className={`mt-0.5 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${l.priority ? 'text-ozone' : 'text-silver/30'}`}
-                        />
-                      </Wrap>
-                    );
-                  })}
+                          <ArrowUpRight
+                            className={`mt-0.5 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${l.priority ? 'text-ozone' : 'text-silver/30'}`}
+                          />
+                        </Wrap>
+                      );
+                    })}
                 </div>
               </div>
             ))}

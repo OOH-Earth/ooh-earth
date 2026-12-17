@@ -16,7 +16,7 @@ const FAQS = [
   },
   {
     q: 'Where does my donation go?',
-    a: 'Straight to the OOH Earth treasury — platform development, field tools, and community outreach. Card donations run through Stripe; crypto lands directly on-chain.',
+    a: 'Straight to the OOH Earth treasury — platform development, field tools, and community outreach. Card donations run through Stripe.',
   },
   {
     q: 'How do I report advertising I see?',
