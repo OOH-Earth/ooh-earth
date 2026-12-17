@@ -15,7 +15,8 @@ import { mockBase44, filterCrashes, ADMIN_USER, type MockDb } from './fixtures/m
 // -- the same silent-swallow-and-render-empty path the original try/catch
 // took, for both a logged-out visitor and a logged-in one.
 
-test.describe('Store — react-query migration regression', () => {
+// Restore this block when the page is restored (src/lib/publicPresentation.js).
+test.describe.skip('Store — react-query migration regression', () => {
   test('anonymous visitor: catalog resolves out of loading state with no items', async ({
     page,
   }) => {
