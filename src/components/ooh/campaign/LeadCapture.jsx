@@ -86,9 +86,6 @@ export default function LeadCapture() {
           className={`${inputCls} border-0 bg-card`}
         />
       </div>
-      <div className="flex items-center gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">$</span>
-      </div>
       <textarea
         value={message}
         onChange={(e) => setMessage(e.target.value)}

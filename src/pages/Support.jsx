@@ -1,13 +1,5 @@
 import { Link } from 'react-router-dom';
-import {
-  HandHeart,
-  ArrowUpRight,
-  LifeBuoy,
-  MessageSquare,
-  Instagram,
-  Twitch,
-  Send,
-} from 'lucide-react';
+import { HandHeart, ArrowUpRight, MessageSquare, Instagram, Twitch, Send } from 'lucide-react';
 import Nav from '@/components/ooh/Nav';
 import SiteFooter from '@/components/ooh/SiteFooter';
 import HorizonProgress from '@/components/ooh/HorizonProgress';
@@ -95,12 +87,6 @@ export default function Support() {
                   ))}
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <Link
-                    to="/guides"
-                    className="inline-flex items-center gap-2 border border-slate2 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
-                  >
-                    <LifeBuoy className="h-3.5 w-3.5" /> Guides
-                  </Link>
                   <Link
                     to="/report"
                     className="inline-flex items-center gap-2 border border-slate2 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"

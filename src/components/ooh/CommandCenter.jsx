@@ -214,7 +214,7 @@ export default function CommandCenter({ open, onClose }) {
                 <span className="h-px flex-1 bg-ozone/20" />
               </div>
               <div className="grid gap-px sm:grid-cols-2">
-                {ACTIONS.map((a) => {
+                {ACTIONS.filter((a) => !a.to || isPromotable(a.to)).map((a) => {
                   /** @type {any} */
                   const Wrap = a.to ? Link : 'button';
                   const wrapProps = a.to
