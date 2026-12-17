@@ -13,6 +13,9 @@ const WITHDRAWN_PATHS = [
   '/journey',
   '/guides',
   '/investor-access',
+  '/investor',
+  '/console',
+  '/portal/investor',
   '/capital/impact-grants',
   '/capital/philanthropic',
   '/capital/retro-pgf',
@@ -23,6 +26,10 @@ const WITHDRAWN_PATHS = [
   '/%7Aora',
   '/zora?ref=x#top',
   '/investor-access?returnTo=https://example.com',
+  '/CONSOLE',
+  '/%69nvestor/',
+  '/console?ref=x#capital',
+  '/Portal/Investor',
 ];
 
 for (const path of WITHDRAWN_PATHS) {
@@ -59,8 +66,8 @@ for (const path of [
   '/blog/store',
   '/careers/card',
   '/lab/coin',
-  '/investor',
-  '/console',
+  '/portal/client',
+  '/investors',
   '/cards',
 ]) {
   test(`${path} is not treated as withdrawn`, () => {
@@ -122,4 +129,51 @@ for (const path of ['/campaign', '/support', '/plans']) {
       ),
     ).toHaveCount(0);
   });
+}
+
+// Signed-out and ordinary registered visitors see the same withdrawal, and no
+// reachable page repeats the withdrawn figures.
+const MEMBER = { id: 'user-member', email: 'member@example.com', role: 'user' };
+const PITCH = /150k|70k–150k|pre-seed|~\$55k|~47\b|~2,000|~12,000|traction-premium/i;
+
+for (const [who, user] of [
+  ['signed out', null],
+  ['registered', MEMBER],
+] as const) {
+  for (const path of ['/investor', '/console', '/portal/investor']) {
+    test(`${who}: ${path} is unavailable with neutral metadata`, async ({ page }) => {
+      await mockBase44(page, { user });
+      await page.goto(path);
+      await expect(page.getByRole('heading', { name: 'This page is unavailable' })).toBeVisible();
+      await expect(page).toHaveTitle('Page unavailable — OOH Earth');
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      expect(await page.content()).not.toMatch(PITCH);
+    });
+  }
+
+  for (const path of [
+    '/',
+    '/about',
+    '/campaign',
+    '/support',
+    '/plans',
+    '/careers',
+    '/careers/partnerships-lead',
+    '/portal/client',
+    '/agency',
+    '/account',
+    '/sitemap',
+    '/lab',
+  ]) {
+    test(`${who}: ${path} shows no withdrawn pitch or investor link`, async ({ page }) => {
+      await mockBase44(page, { user });
+      await page.goto(path);
+      await page.waitForTimeout(2500);
+      expect(await page.locator('body').innerText()).not.toMatch(PITCH);
+      const hrefs = await page
+        .locator('a[href^="/"]')
+        .evaluateAll((links) => links.map((a) => a.getAttribute('href') as string));
+      expect(hrefs.filter(isWithdrawn)).toEqual([]);
+    });
+  }
 }

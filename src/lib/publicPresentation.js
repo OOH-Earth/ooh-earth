@@ -8,10 +8,9 @@ export const SHOW_CRYPTO_PROMOTION = false;
 
 /** Pages withdrawn from public view: their direct URLs show a neutral notice. Code is kept. */
 const WITHDRAWN =
-  /^\/(capital(\/.*)?|investor-access|zora|inhome|trash|card|journey|guides|store(\/(?!admin(\/|$)).*)?)$/i;
+  /^\/(capital(\/.*)?|investor-access|investor|console|portal\/investor|zora|inhome|trash|card|journey|guides|store(\/(?!admin(\/|$)).*)?)$/i;
 /** Pages that stay reachable but are not promoted in menus, footer or sitemap. */
-const UNPROMOTED =
-  /^\/(ecology|rivers|warzones|media-corps|investor|console|portal\/(investor|client))$/i;
+const UNPROMOTED = /^\/(ecology|rivers|warzones|media-corps|portal\/client)$/i;
 
 // Match what the router matches: any case, percent-encoding and extra slashes.
 function normalise(path) {
