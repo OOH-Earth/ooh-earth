@@ -1,3 +1,4 @@
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
@@ -636,7 +637,7 @@ export default function LocationDetail() {
             loc={loc}
             onUpdated={(updated) => queryClient.setQueryData(['location', id], updated)}
           />
-          <MintLocationPanel loc={loc} />
+          {SHOW_CRYPTO_PROMOTION && <MintLocationPanel loc={loc} />}
         </section>
 
         {/* ── Key reference registry (keyed types only) ── */}

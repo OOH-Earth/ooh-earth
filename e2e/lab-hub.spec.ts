@@ -21,7 +21,7 @@ test.describe('LabHub — react-query migration regression', () => {
 
     await page.goto('/lab');
 
-    await expect(page.getByText('Genesis Chip')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('Engineering Spec')).toBeVisible({ timeout: 10_000 });
     expect(filterCrashes(consoleErrors)).toEqual([]);
   });
 });

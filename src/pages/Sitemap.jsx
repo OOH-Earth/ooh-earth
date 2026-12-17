@@ -24,6 +24,7 @@ import {
   STATUS,
 } from '@/components/ooh/sitemapData';
 import { IS_STAGE, APP_ENV } from '@/lib/appEnv';
+import { isPromotable, SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 import Breadcrumbs from '@/components/ooh/Breadcrumbs';
 
 // clearance readers — tolerate flat or nested SDK shapes
@@ -169,7 +170,7 @@ export default function Sitemap() {
 
   const groups = SITEMAP_GROUPS.map((g) => ({
     ...g,
-    routes: g.routes.filter((r) => canSee(r.vis)),
+    routes: g.routes.filter((r) => canSee(r.vis) && isPromotable(r.path)),
   })).filter((g) => g.routes.length > 0);
   const visibleRoutes = groups.flatMap((g) => g.routes);
   const totalRoutes = visibleRoutes.filter((r) => !r.planned && r.path.startsWith('/')).length;
@@ -260,7 +261,7 @@ export default function Sitemap() {
               <Zap className="h-4 w-4" /> Visitor journeys
             </div>
             <div className="mt-4 space-y-3">
-              {JOURNEYS.map((j) => (
+              {JOURNEYS.filter((j) => SHOW_CRYPTO_PROMOTION || j.label !== 'Donor').map((j) => (
                 <Journey key={j.label} j={j} />
               ))}
             </div>

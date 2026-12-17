@@ -6,7 +6,8 @@ import { mockBase44, filterCrashes } from './fixtures/mockBase44';
 // upgrade specifically to catch a rendering regression in the LineChart/
 // YAxis/Tooltip/ResponsiveContainer surface this repo actually uses.
 
-test.describe('ZoraMarketPanel — recharts LineChart renders real market data', () => {
+// Restore this block when the page is restored (src/lib/publicPresentation.js).
+test.describe.skip('ZoraMarketPanel — recharts LineChart renders real market data', () => {
   test('draws the price line and responds to hover once 2+ price points exist', async ({
     page,
   }) => {

@@ -41,6 +41,8 @@ jobs:
         run: npm run test:ci-workflow-guard
       - name: Hydro adapter unit tests (offline)
         run: npm run test:hydro
+      - name: Playwright collection (no silently empty spec files)
+        run: npm run test:collection
       - name: Typecheck
         run: |
           npm run typecheck > typecheck.log 2>&1; code=$?

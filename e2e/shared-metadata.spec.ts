@@ -119,7 +119,8 @@ const ITEMS = {
   s2: { id: 's2', title: 'Item Two', subtitle: 'Sub two.', price_usd: 7, category: 'library' },
 };
 
-test.describe('Store item metadata lifecycle', () => {
+// Restore this block when the page is restored (src/lib/publicPresentation.js).
+test.describe.skip('Store item metadata lifecycle', () => {
   test('item A to item B to missing item, then leaving cleans up', async ({ page }) => {
     await mockBase44(page, { user: null } as MockDb);
     await page.route('**/functions/storeCatalog', (route) => {

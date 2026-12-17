@@ -28,6 +28,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { META } from '../src/lib/routeMeta.js';
+import { isWithdrawn } from '../src/lib/publicPresentation.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(__dirname, '..', 'dist');
@@ -108,7 +109,13 @@ async function main() {
 
   let written = 0;
   for (const route of routes) {
-    const meta = META[route];
+    const meta = isWithdrawn(route)
+      ? {
+          ...META[route],
+          title: 'Page unavailable — OOH Earth',
+          desc: 'This page is not currently available.',
+        }
+      : META[route];
     const html = applyMeta(template, route, meta);
     const outDir = path.join(distDir, route.replace(/^\//, ''));
     await mkdir(outDir, { recursive: true });

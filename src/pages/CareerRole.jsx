@@ -41,7 +41,9 @@ function List({ title, items, mark: Mark = Check, tone = 'text-ozone' }) {
 
 export default function CareerRole() {
   const { id } = useParams();
-  const ROLES = useCareerRoles();
+  const ROLES = useCareerRoles()
+    .filter((r) => r.type === 'Volunteer')
+    .map((r) => /** @type {any} */ ({ ...r, comp: 'Volunteer · unpaid' }));
   const role = ROLES.find((r) => r.id === id && r.visible !== false && r.status !== 'draft');
 
   if (!role) {

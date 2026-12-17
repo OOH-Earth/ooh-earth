@@ -1,3 +1,5 @@
+import DonationsPaused from '@/components/ooh/DonationsPaused';
+import { DONATIONS_PAUSED } from '@/lib/publicPresentation';
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Loader2, CreditCard } from 'lucide-react';
@@ -7,6 +9,10 @@ import { trackEvent } from '@/lib/trackEvent';
 const TIERS = [25, 50, 100, 250];
 
 export default function StripeDonate() {
+  return DONATIONS_PAUSED ? <DonationsPaused /> : <StripeForm />;
+}
+
+function StripeForm() {
   const [amount, setAmount] = useState(50);
   const [custom, setCustom] = useState('');
   const [loading, setLoading] = useState(false);

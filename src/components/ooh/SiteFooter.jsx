@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import BrandMark from '@/components/ooh/BrandMark';
 import BetaTag from '@/components/ooh/BetaTag';
 import { useCommandCenter } from '@/lib/commandCenterContext';
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 
 export default function SiteFooter() {
   const { openCommand } = useCommandCenter();
@@ -56,26 +57,30 @@ export default function SiteFooter() {
                   Twitch
                 </a>
               </li>
-              <li>
-                <a
-                  href="https://zora.co/@oohearth"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
-                >
-                  Zora
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://pump.fun/BwVYGpW3wqe6UZWoLDj4UbxXc94n813MSJcDNePApump"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
-                >
-                  $OOHEX · pump.fun
-                </a>
-              </li>
+              {SHOW_CRYPTO_PROMOTION && (
+                <>
+                  <li>
+                    <a
+                      href="https://zora.co/@oohearth"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                    >
+                      Zora
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://pump.fun/BwVYGpW3wqe6UZWoLDj4UbxXc94n813MSJcDNePApump"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                    >
+                      $OOHEX · pump.fun
+                    </a>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 
@@ -101,16 +106,6 @@ export default function SiteFooter() {
                 >
                   Sponsor / Fund
                 </Link>
-              </li>
-              <li>
-                <a
-                  href="https://oohearthfoundation.framer.wiki/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
-                >
-                  Foundation
-                </a>
               </li>
               <li>
                 <Link

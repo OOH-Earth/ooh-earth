@@ -8,8 +8,6 @@ import { mockBase44, filterCrashes, type MockDb } from './fixtures/mockBase44';
 const SHOTS = process.env.SHOTS_DIR;
 const INSTAGRAM = 'https://www.instagram.com/oohstreetmaps/';
 const TWITCH = 'https://twitch.tv/oohearth';
-const ZORA = 'https://zora.co/@oohearth';
-const PUMP = 'https://pump.fun/BwVYGpW3wqe6UZWoLDj4UbxXc94n813MSJcDNePApump';
 const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 800 },
   { name: '320', width: 320, height: 640 },
@@ -37,7 +35,6 @@ test.describe('Contact page', () => {
       const expected: [RegExp, string][] = [
         [/Instagram\s*@oohstreetmaps/, INSTAGRAM],
         [/Twitch\s*oohearth/, TWITCH],
-        [/Zora\s*@oohearth/, ZORA],
         [/^hello@ooh\.earth$/, 'mailto:hello@ooh.earth'],
         [/^Send a support message$/, '/support'],
         [/^Report a billboard or adbust$/, '/report'],
@@ -86,9 +83,9 @@ test.describe('Contact page', () => {
     await mockBase44(page, { user: null });
     await page.goto('/contact');
     const links = page.locator('main a');
-    await expect(links).toHaveCount(6);
+    await expect(links).toHaveCount(5);
     await links.first().focus();
-    for (let i = 1; i < 6; i++) {
+    for (let i = 1; i < 5; i++) {
       await page.keyboard.press('Tab');
       await expect(links.nth(i)).toBeFocused();
       await expect(links.nth(i)).toHaveCSS('outline-style', 'solid');
@@ -173,8 +170,6 @@ test.describe('Shared social surfaces', () => {
       for (const [name, href] of [
         ['Instagram', INSTAGRAM],
         ['Twitch', TWITCH],
-        ['Zora', ZORA],
-        ['$OOHEX · pump.fun', PUMP],
       ]) {
         await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
       }
@@ -197,23 +192,20 @@ test.describe('Shared social surfaces', () => {
     );
   });
 
-  test('Command Center offers the restored social and token links', async ({ page }) => {
+  test('Command Center offers the social links and no token links', async ({ page }) => {
     await mockBase44(page, { user: null });
     await page.goto('/contact');
     await page
       .getByRole('button', { name: /open command center/i })
       .first()
       .click();
-    for (const [name, href] of [
-      [/Instagram @oohearth\.app/, INSTAGRAM],
-      [/oohearth on Zora/, ZORA],
-      [/\$OOHEX · pump\.fun/, PUMP],
-    ] as [RegExp, string][]) {
+    for (const [name, href] of [[/Instagram @oohearth\.app/, INSTAGRAM]] as [RegExp, string][]) {
       // Scoped to the dialog: the footer behind it carries the same destinations.
       const link = page.getByRole('dialog', { name: 'Command Center' }).getByRole('link', { name });
       await expect(link).toHaveAttribute('href', href, { timeout: 10_000 });
       await expect(link).toHaveAttribute('target', '_blank');
     }
+    await expect(page.getByRole('link', { name: /zora|pump\.fun/i })).toHaveCount(0);
   });
 });
 

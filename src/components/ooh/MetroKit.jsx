@@ -12,72 +12,14 @@ const STACK_IMG =
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DONE = [true, true, true, true, false, true, false];
 
-const CITY_ROWS = [
-  { t: '11:30 AM', s: 'Corporate owner identified — JCDecaux', m: '30 min', on: true },
-  { t: '05:00 PM', s: 'Planning objection filed — Camden Council', m: '10 min', on: true },
-  { t: '10:00 PM', s: 'Subvertising action documented — São Paulo', m: '5 min', on: false },
-  { t: '07:30 AM', s: 'Morning sweep — new spot logged', m: '15 min', on: false },
-];
-
 const PILLS = [
   { Icon: Building2, t: 'Public Space Privatization' },
   { Icon: Cctv, t: 'Surveillance Infrastructure' },
   { Icon: Zap, t: 'Energy Waste' },
 ];
 
-function Ring({ pct, label, color }) {
-  const r = 26;
-  const c = 2 * Math.PI * r;
-  const off = c * (1 - pct / 100);
-  const [go, setGo] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setGo(true), 120);
-    return () => clearTimeout(t);
-  }, []);
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <svg viewBox="0 0 64 64" className="h-16 w-16">
-        <circle
-          cx="32"
-          cy="32"
-          r={r}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="5"
-          className="text-primary-foreground/15"
-        />
-        <circle
-          cx="32"
-          cy="32"
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={go ? off : c}
-          transform="rotate(-90 32 32)"
-          style={{ transition: 'stroke-dashoffset 1.3s cubic-bezier(0.22,1,0.36,1)' }}
-        />
-        <text
-          x="32"
-          y="37"
-          textAnchor="middle"
-          className="fill-primary-foreground text-[11px] font-bold"
-          style={{ fontFamily: 'inherit' }}
-        >
-          {pct}%
-        </text>
-      </svg>
-      <span className="font-mono text-[8px] uppercase tracking-[0.15em] text-primary-foreground/60">
-        {label}
-      </span>
-    </div>
-  );
-}
-
 export default function MetroKit() {
-  const [s, setS] = useState({ loaded: false, reports: 0, verified: 0 });
+  const [s, setS] = useState({ loaded: false, verified: 0 });
 
   useEffect(() => {
     let active = true;
@@ -85,16 +27,13 @@ export default function MetroKit() {
       try {
         const res = await base44.functions.invoke('fieldStats', {});
         const d = res.data || {};
-        if (active) setS({ loaded: true, reports: d.reports || 0, verified: d.verified || 0 });
+        if (active && d.verified != null) setS({ loaded: true, verified: d.verified });
       } catch {}
     })();
     return () => {
       active = false;
     };
   }, []);
-
-  const billboardsPct = Math.min(100, Math.round((s.reports / 200) * 100));
-  const actionsPct = s.reports ? Math.min(100, Math.round((s.verified / s.reports) * 100)) : 0;
 
   return (
     <section className="border-t border-border bg-background">
@@ -180,36 +119,6 @@ export default function MetroKit() {
               </p>
             </div>
 
-            <div className="metro-sub rounded-lg border border-primary-foreground/10 bg-primary-foreground/5 p-4">
-              <div className="flex items-center justify-between border-b border-primary-foreground/10 pb-2">
-                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-primary-foreground/70">
-                  City Dashboard
-                </span>
-                <span className="font-mono text-[10px] tabular text-primary-foreground/80">
-                  {billboardsPct}% Completion
-                </span>
-              </div>
-              <div className="mt-2 space-y-1.5">
-                {CITY_ROWS.map((r, i) => (
-                  <div
-                    key={i}
-                    className="metro-row flex items-center gap-3 rounded-md bg-primary-foreground/5 px-2.5 py-1.5"
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${r.on ? 'bg-[#39FF14]' : 'bg-primary-foreground/30'}`}
-                    />
-                    <span className="font-mono text-[9px] tabular text-primary-foreground/50">
-                      {r.t}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate font-display text-[12px] font-medium">
-                      {r.s}
-                    </span>
-                    <span className="font-mono text-[8px] text-primary-foreground/40">{r.m}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
             <Link
               to="/map"
               className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-sm font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground/90 transition-colors hover:text-primary-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
@@ -261,10 +170,10 @@ export default function MetroKit() {
                 Platform-wide snapshot
               </div>
               {s.loaded ? (
-                <div className="flex items-center justify-around">
-                  <Ring pct={billboardsPct} label="Reports / 200" color="#FF8A00" />
-                  <Ring pct={actionsPct} label="Verified" color="#8A2BE2" />
-                </div>
+                <p className="font-display text-sm text-primary-foreground/80">
+                  <span className="font-mono text-2xl font-bold tabular">{s.verified}</span>{' '}
+                  verified records
+                </p>
               ) : (
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary-foreground/60">
                   Snapshot unavailable

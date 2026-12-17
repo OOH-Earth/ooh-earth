@@ -1,3 +1,5 @@
+import DonationsPaused from '@/components/ooh/DonationsPaused';
+import { DONATIONS_PAUSED } from '@/lib/publicPresentation';
 import { useState, useEffect } from 'react';
 import { Image } from '@/components/ui/image';
 import { Link, useNavigate } from 'react-router-dom';
@@ -18,7 +20,7 @@ const FREE_PLANS = [
   {
     name: 'Anonymous',
     price: 'Free',
-    tagline: 'Private by default — no account needed',
+    tagline: 'No account needed',
     features: [
       'Browse the live map of documented advertising',
       'Document advertising across 9 categories — no account needed',
@@ -104,7 +106,7 @@ const FAQ = [
   },
   {
     q: 'Are my activities on the platform private?',
-    a: 'Yes. We believe privacy is a basic human right. All new sign-ups are completely anonymous, and we ensure all user information is 100% secure. When you create an account, all of your activity remains completely private.',
+    a: 'Not entirely. You sign up with an email address or a Google account. Operative profile details, such as your handle and points, can be seen publicly, and verified reports may be shown on the map with their photo and location. No online service can promise complete security. Write to hello@ooh.earth with privacy questions.',
   },
   {
     q: 'How do supporter plans work?',
@@ -205,6 +207,7 @@ export default function Plans() {
   }, []);
 
   const startCheckout = async (tier, per) => {
+    if (DONATIONS_PAUSED) return;
     if (!user?.id) {
       try {
         sessionStorage.setItem('ooh_plan_intent', JSON.stringify({ tier, period: per }));
@@ -395,217 +398,238 @@ export default function Plans() {
           </div>
         </section>
 
-        {/* Supporter tiers */}
-        <section className="border-t border-slate2/40 bg-card">
-          <div className="px-5 py-16 md:px-8 md:py-24">
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
-              // Supporter · Fuel the build
-            </span>
-            <h2 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-6xl">
-              Pick how you support the project
-            </h2>
-            <p className="mt-3 max-w-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-dim">
-              // Three tiers · one commons · cancel anytime
-            </p>
-
-            {notice && (
-              <div className="mt-6 flex items-start gap-3 border border-ozone/40 bg-ozone/[0.05] px-4 py-3">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-ozone" />
-                <p className="font-mono text-[11px] leading-relaxed tracking-[0.05em] text-silver/80">
-                  {notice}
+        {/* Supporter tiers: hidden while donations are paused; existing supporters keep billing access */}
+        {DONATIONS_PAUSED && !sub ? (
+          <section className="border-t border-slate2/40 bg-card">
+            <div className="px-5 py-12 md:px-8">
+              <DonationsPaused className="max-w-3xl" />
+              {!user && (
+                <p className="mt-3 font-mono text-[11px] text-darkgray">
+                  Already a supporter?{' '}
+                  <Link to="/login" className="text-ozone underline underline-offset-4">
+                    Log in to manage billing
+                  </Link>
+                  .
                 </p>
-              </div>
-            )}
+              )}
+            </div>
+          </section>
+        ) : (
+          <section className="border-t border-slate2/40 bg-card">
+            <div className="px-5 py-16 md:px-8 md:py-24">
+              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
+                // Supporter · Fuel the build
+              </span>
+              <h2 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-[-0.02em] text-silver md:text-6xl">
+                Pick how you support the project
+              </h2>
+              <p className="mt-3 max-w-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-dim">
+                // Three tiers · one commons · cancel anytime
+              </p>
 
-            {resume && !sub && (
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-ozone/50 bg-ozone/[0.05] px-4 py-3">
-                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-ozone">
-                  You were about to support as {tierName(resume.tier)} — pick up where you left off?
-                </p>
-                <div className="flex items-center gap-2">
+              {notice && (
+                <div className="mt-6 flex items-start gap-3 border border-ozone/40 bg-ozone/[0.05] px-4 py-3">
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-ozone" />
+                  <p className="font-mono text-[11px] leading-relaxed tracking-[0.05em] text-silver/80">
+                    {notice}
+                  </p>
+                </div>
+              )}
+
+              {resume && !sub && !DONATIONS_PAUSED && (
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-ozone/50 bg-ozone/[0.05] px-4 py-3">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-ozone">
+                    You were about to support as {tierName(resume.tier)} — pick up where you left
+                    off?
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => startCheckout(resume.tier, resume.period || 'month')}
+                      disabled={busy === resume.tier}
+                      className="inline-flex items-center gap-1.5 bg-ozone px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-void transition-colors hover:bg-flare disabled:opacity-50"
+                    >
+                      {busy === resume.tier ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <>
+                          Continue <ArrowUpRight className="h-3.5 w-3.5" />
+                        </>
+                      )}
+                    </button>
+                    <button
+                      onClick={dismissResume}
+                      aria-label="Dismiss"
+                      className="inline-flex items-center border border-slate2 p-2 text-darkgray transition-colors hover:border-ozone hover:text-ozone"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {sub && (
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-brand-green/40 bg-brand-green/[0.04] px-4 py-3">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-brand-green">
+                    Active supporter · {tierName(sub.plan_tier)}
+                    {sub.plan_period
+                      ? ` · ${sub.plan_period === 'year' ? 'annual' : 'monthly'}`
+                      : ''}
+                    {sub.cancel_at_period_end
+                      ? ` · ends ${fmtDate(sub.current_period_end)}`
+                      : sub.current_period_end
+                        ? ` · renews ${fmtDate(sub.current_period_end)}`
+                        : ''}
+                  </p>
                   <button
-                    onClick={() => startCheckout(resume.tier, resume.period || 'month')}
-                    disabled={busy === resume.tier}
-                    className="inline-flex items-center gap-1.5 bg-ozone px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-void transition-colors hover:bg-flare disabled:opacity-50"
+                    onClick={openPortal}
+                    disabled={busy === 'portal'}
+                    className="inline-flex items-center gap-1.5 border border-slate2 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-darkgray transition-colors hover:border-ozone hover:text-ozone disabled:opacity-50"
                   >
-                    {busy === resume.tier ? (
+                    {busy === 'portal' ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <>
-                        Continue <ArrowUpRight className="h-3.5 w-3.5" />
-                      </>
-                    )}
-                  </button>
-                  <button
-                    onClick={dismissResume}
-                    aria-label="Dismiss"
-                    className="inline-flex items-center border border-slate2 p-2 text-darkgray transition-colors hover:border-ozone hover:text-ozone"
-                  >
-                    <X className="h-3.5 w-3.5" />
+                      <Settings2 className="h-3.5 w-3.5" />
+                    )}{' '}
+                    Manage / cancel
                   </button>
                 </div>
-              </div>
-            )}
+              )}
 
-            {sub && (
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-brand-green/40 bg-brand-green/[0.04] px-4 py-3">
-                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-brand-green">
-                  Active supporter · {tierName(sub.plan_tier)}
-                  {sub.plan_period ? ` · ${sub.plan_period === 'year' ? 'annual' : 'monthly'}` : ''}
-                  {sub.cancel_at_period_end
-                    ? ` · ends ${fmtDate(sub.current_period_end)}`
-                    : sub.current_period_end
-                      ? ` · renews ${fmtDate(sub.current_period_end)}`
-                      : ''}
-                </p>
-                <button
-                  onClick={openPortal}
-                  disabled={busy === 'portal'}
-                  className="inline-flex items-center gap-1.5 border border-slate2 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-darkgray transition-colors hover:border-ozone hover:text-ozone disabled:opacity-50"
-                >
-                  {busy === 'portal' ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Settings2 className="h-3.5 w-3.5" />
-                  )}{' '}
-                  Manage / cancel
-                </button>
-              </div>
-            )}
-
-            {/* Billing period toggle */}
-            <div className="mt-8 inline-flex items-center gap-1 border border-slate2/60 bg-void p-1">
-              {[
-                ['month', 'Monthly'],
-                ['year', 'Annual'],
-              ].map(([val, label]) => (
-                <button
-                  key={val}
-                  onClick={() => setPeriod(val)}
-                  className={`inline-flex items-center gap-2 px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] transition-colors ${period === val ? 'bg-ozone text-void' : 'text-darkgray hover:text-ozone'}`}
-                >
-                  {label}
-                  {val === 'year' && (
-                    <span
-                      className={`border px-1 py-0.5 text-[8px] tracking-[0.15em] ${period === val ? 'border-void/30 text-void' : 'border-brand-green/50 text-brand-green'}`}
-                    >
-                      2 months free
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-6 grid gap-px border border-slate2/60 bg-slate2/40 md:grid-cols-3">
-              {TIERS.map((t) => {
-                const isCurrent = sub && sub.plan_tier === t.id;
-                const amount = t.price[period];
-                return (
-                  <div
-                    key={t.id}
-                    className={`relative flex flex-col bg-void p-6 md:p-8 ${isCurrent ? 'ring-1 ring-inset ring-brand-green/50' : t.featured ? 'ring-1 ring-inset ring-ozone/40' : ''}`}
+              {/* Billing period toggle */}
+              <div className="mt-8 inline-flex items-center gap-1 border border-slate2/60 bg-void p-1">
+                {[
+                  ['month', 'Monthly'],
+                  ['year', 'Annual'],
+                ].map(([val, label]) => (
+                  <button
+                    key={val}
+                    onClick={() => setPeriod(val)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] transition-colors ${period === val ? 'bg-ozone text-void' : 'text-darkgray hover:text-ozone'}`}
                   >
-                    {t.featured && !isCurrent && (
-                      <span className="absolute right-4 top-4 inline-flex items-center gap-1 border border-ozone/50 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.2em] text-ozone">
-                        <Star className="h-2.5 w-2.5" /> Most chosen
+                    {label}
+                    {val === 'year' && (
+                      <span
+                        className={`border px-1 py-0.5 text-[8px] tracking-[0.15em] ${period === val ? 'border-void/30 text-void' : 'border-brand-green/50 text-brand-green'}`}
+                      >
+                        2 months free
                       </span>
                     )}
-                    {isCurrent && (
-                      <span className="absolute right-4 top-4 border border-brand-green/50 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.2em] text-brand-green">
-                        Current
-                      </span>
-                    )}
+                  </button>
+                ))}
+              </div>
 
-                    <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-ozone">
-                      {t.name}
-                    </div>
-                    <p className="mt-1.5 font-display text-sm font-semibold leading-[1.25] text-silver">
-                      {t.line}
-                    </p>
-                    <p className="mt-1 font-display text-[12px] leading-[1.35] text-darkgray">
-                      {t.who}
-                    </p>
+              <div className="mt-6 grid gap-px border border-slate2/60 bg-slate2/40 md:grid-cols-3">
+                {TIERS.map((t) => {
+                  const isCurrent = sub && sub.plan_tier === t.id;
+                  const amount = t.price[period];
+                  return (
+                    <div
+                      key={t.id}
+                      className={`relative flex flex-col bg-void p-6 md:p-8 ${isCurrent ? 'ring-1 ring-inset ring-brand-green/50' : t.featured ? 'ring-1 ring-inset ring-ozone/40' : ''}`}
+                    >
+                      {t.featured && !isCurrent && (
+                        <span className="absolute right-4 top-4 inline-flex items-center gap-1 border border-ozone/50 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.2em] text-ozone">
+                          <Star className="h-2.5 w-2.5" /> Most chosen
+                        </span>
+                      )}
+                      {isCurrent && (
+                        <span className="absolute right-4 top-4 border border-brand-green/50 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.2em] text-brand-green">
+                          Current
+                        </span>
+                      )}
 
-                    <div className="mt-5 flex items-baseline gap-2">
-                      <span className="font-display text-5xl font-black tracking-[-0.02em] text-silver">
-                        ${amount}
-                      </span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-darkgray">
-                        / {period === 'year' ? 'year' : 'month'}
-                      </span>
-                    </div>
-                    <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-dim">
-                      {period === 'year' ? `billed yearly · 2 months free` : `billed monthly`}
-                    </div>
-
-                    <ul className="mt-6 flex-1 space-y-2.5">
-                      {t.features.map((f) => (
-                        <li
-                          key={f}
-                          className="flex items-start gap-2 font-display text-[13px] text-silver/80"
-                        >
-                          <Check className="mt-0.5 h-3 w-3 shrink-0 text-ozone" /> {f}
-                        </li>
-                      ))}
-                    </ul>
-
-                    {loadingUser ? (
-                      <div className="mt-6 flex items-center justify-center border border-slate2 py-3">
-                        <Loader2 className="h-4 w-4 animate-spin text-dim" />
+                      <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-ozone">
+                        {t.name}
                       </div>
-                    ) : isCurrent ? (
-                      <button
-                        onClick={openPortal}
-                        disabled={busy === 'portal'}
-                        className="mt-6 inline-flex items-center justify-center gap-1.5 border border-brand-green/60 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-brand-green transition-colors hover:bg-brand-green hover:text-void disabled:opacity-50"
-                      >
-                        {busy === 'portal' ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Settings2 className="h-3.5 w-3.5" />
-                        )}{' '}
-                        Current — manage
-                      </button>
-                    ) : hasPlan ? (
-                      <button
-                        onClick={openPortal}
-                        disabled={busy === 'portal'}
-                        className="mt-6 inline-flex items-center justify-center gap-1.5 border border-slate2 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone disabled:opacity-50"
-                      >
-                        {busy === 'portal' ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          'Change plan'
-                        )}
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => startCheckout(t.id, period)}
-                        disabled={busy === t.id}
-                        className={`mt-6 inline-flex items-center justify-center gap-1.5 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] transition-colors disabled:opacity-50 ${t.featured ? 'bg-ozone text-void hover:bg-flare' : 'border border-ozone/70 text-ozone hover:bg-ozone hover:text-void'}`}
-                      >
-                        {busy === t.id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <>
-                            {user ? `Support as ${t.name}` : 'Log in to support'}{' '}
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+                      <p className="mt-1.5 font-display text-sm font-semibold leading-[1.25] text-silver">
+                        {t.line}
+                      </p>
+                      <p className="mt-1 font-display text-[12px] leading-[1.35] text-darkgray">
+                        {t.who}
+                      </p>
+
+                      <div className="mt-5 flex items-baseline gap-2">
+                        <span className="font-display text-5xl font-black tracking-[-0.02em] text-silver">
+                          ${amount}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-darkgray">
+                          / {period === 'year' ? 'year' : 'month'}
+                        </span>
+                      </div>
+                      <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-dim">
+                        {period === 'year' ? `billed yearly · 2 months free` : `billed monthly`}
+                      </div>
+
+                      <ul className="mt-6 flex-1 space-y-2.5">
+                        {t.features.map((f) => (
+                          <li
+                            key={f}
+                            className="flex items-start gap-2 font-display text-[13px] text-silver/80"
+                          >
+                            <Check className="mt-0.5 h-3 w-3 shrink-0 text-ozone" /> {f}
+                          </li>
+                        ))}
+                      </ul>
+
+                      {loadingUser ? (
+                        <div className="mt-6 flex items-center justify-center border border-slate2 py-3">
+                          <Loader2 className="h-4 w-4 animate-spin text-dim" />
+                        </div>
+                      ) : isCurrent ? (
+                        <button
+                          onClick={openPortal}
+                          disabled={busy === 'portal'}
+                          className="mt-6 inline-flex items-center justify-center gap-1.5 border border-brand-green/60 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-brand-green transition-colors hover:bg-brand-green hover:text-void disabled:opacity-50"
+                        >
+                          {busy === 'portal' ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Settings2 className="h-3.5 w-3.5" />
+                          )}{' '}
+                          Current — manage
+                        </button>
+                      ) : hasPlan ? (
+                        <button
+                          onClick={openPortal}
+                          disabled={busy === 'portal'}
+                          className="mt-6 inline-flex items-center justify-center gap-1.5 border border-slate2 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone disabled:opacity-50"
+                        >
+                          {busy === 'portal' ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            'Change plan'
+                          )}
+                        </button>
+                      ) : DONATIONS_PAUSED ? null : (
+                        <button
+                          onClick={() => startCheckout(t.id, period)}
+                          disabled={busy === t.id}
+                          className={`mt-6 inline-flex items-center justify-center gap-1.5 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] transition-colors disabled:opacity-50 ${t.featured ? 'bg-ozone text-void hover:bg-flare' : 'border border-ozone/70 text-ozone hover:bg-ozone hover:text-void'}`}
+                        >
+                          {busy === t.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <>
+                              {user ? `Support as ${t.name}` : 'Log in to support'}{' '}
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {DONATIONS_PAUSED ? (
+                <DonationsPaused className="mt-4 max-w-3xl" />
+              ) : (
+                <p className="mt-4 max-w-3xl font-mono text-[10px] leading-relaxed tracking-[0.05em] text-dim">
+                  Secure checkout by Stripe. Recurring until cancelled.
+                </p>
+              )}
             </div>
-            <p className="mt-4 max-w-3xl font-mono text-[10px] leading-relaxed tracking-[0.05em] text-dim">
-              Secure checkout by Stripe. Recurring until cancelled — manage or cancel anytime, no
-              email needed. Some supporter benefits roll out as the project grows; every payment
-              funds the open, ad-free commons. To change tiers, open{' '}
-              <span className="text-silver">Manage / cancel</span>.
-            </p>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* FAQ */}
         <section className="border-t border-slate2/40 bg-void">
@@ -618,16 +642,22 @@ export default function Plans() {
                 Frequently asked questions
               </h2>
               <Accordion type="single" collapsible className="mt-8">
-                {FAQ.map((item, i) => (
-                  <AccordionItem key={i} value={`item-${i}`} className="border-b border-slate2/60">
-                    <AccordionTrigger className="py-5 text-left font-display text-base font-semibold text-silver hover:no-underline hover:text-ozone data-[state=open]:text-ozone">
-                      {item.q}
-                    </AccordionTrigger>
-                    <AccordionContent className="pb-5 font-display text-sm leading-[1.5] text-darkgray">
-                      {item.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
+                {FAQ.filter((item) => !DONATIONS_PAUSED || !/tier|annual/i.test(item.q)).map(
+                  (item, i) => (
+                    <AccordionItem
+                      key={i}
+                      value={`item-${i}`}
+                      className="border-b border-slate2/60"
+                    >
+                      <AccordionTrigger className="py-5 text-left font-display text-base font-semibold text-silver hover:no-underline hover:text-ozone data-[state=open]:text-ozone">
+                        {item.q}
+                      </AccordionTrigger>
+                      <AccordionContent className="pb-5 font-display text-sm leading-[1.5] text-darkgray">
+                        {item.a}
+                      </AccordionContent>
+                    </AccordionItem>
+                  ),
+                )}
               </Accordion>
             </div>
           </div>
@@ -648,10 +678,10 @@ export default function Plans() {
                   Report a location <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
-                  to="/support"
+                  to="/contact"
                   className="inline-flex items-center gap-2 border border-slate2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
                 >
-                  Donate
+                  Contact us
                 </Link>
               </div>
             </div>

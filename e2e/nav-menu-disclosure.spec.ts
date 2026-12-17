@@ -31,17 +31,18 @@ test.describe('NavMenu — progressive disclosure', () => {
     // Tools is primary — its items render without any interaction.
     await expect(dialog.getByRole('link', { name: 'Field Report' })).toBeVisible();
 
-    // Ecosystem is secondary and nests Capital/Agency/Reference subgroups —
+    // Ecosystem is secondary and nests Agency/Reference subgroups —
     // their items shouldn't exist in the accessibility tree until expanded.
-    const investorHub = dialog.getByRole('link', { name: 'Investor Hub' });
-    await expect(investorHub).toBeHidden();
+    const agencyHq = dialog.getByRole('link', { name: 'Agency HQ' });
+    await expect(agencyHq).toBeHidden();
 
     await ecosystemToggle.click();
     await expect(ecosystemToggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(investorHub).toBeVisible();
+    await expect(agencyHq).toBeVisible();
+    await expect(dialog.getByRole('link', { name: /investor|impact grants/i })).toHaveCount(0);
 
     await ecosystemToggle.click();
     await expect(ecosystemToggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(investorHub).toBeHidden();
+    await expect(agencyHq).toBeHidden();
   });
 });

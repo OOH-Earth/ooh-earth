@@ -1,4 +1,5 @@
 import { Mail, ArrowUpRight, Users, Coins, ShieldCheck } from 'lucide-react';
+import { DONATIONS_PAUSED } from '@/lib/publicPresentation';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import { isAdmin } from '@/lib/clearance';
@@ -17,7 +18,9 @@ import {
 } from '@/components/ooh/careers/roles';
 
 export default function Careers() {
-  const ROLES = useCareerRoles().filter((r) => r.visible !== false && r.status !== 'draft');
+  const ROLES = useCareerRoles()
+    .filter((r) => r.visible !== false && r.status !== 'draft' && r.type === 'Volunteer')
+    .map((r) => /** @type {any} */ ({ ...r, comp: 'Volunteer · unpaid' }));
   const { user } = useAuth();
   const admin = !!user && isAdmin(user);
   const mailto = `mailto:${APPLY_EMAIL}?subject=Joining OOH Earth`;
@@ -68,7 +71,7 @@ export default function Careers() {
             <span>· {ROLES.filter((r) => r.status === 'live').length} live roles</span>
             <span>· {ROLES.filter((r) => r.status === 'future').length} future needs</span>
             <span>· {ROLES.filter((r) => r.type === 'Volunteer').length} volunteer</span>
-            <span>· Community-funded</span>
+            <span>· Volunteer roles are unpaid</span>
           </div>
         </div>
       </section>
@@ -178,7 +181,7 @@ export default function Careers() {
               What we stand for
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-darkgray">
-              Same standard for a paid contractor and a first-week volunteer. These don't bend.
+              The same standard applies to every contributor.
             </p>
           </Reveal>
           <div className="mt-8 grid grid-cols-1 gap-px border border-slate2/40 bg-slate2/40 sm:grid-cols-2 lg:grid-cols-4">
@@ -263,8 +266,7 @@ export default function Careers() {
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-darkgray md:text-base">
               You don't need our permission to start. Map an ad near you today — or pitch the role
-              you think we're missing. And if you can't give time, funding the movement is its own
-              kind of joining.
+              you think we're missing.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <a
@@ -273,12 +275,14 @@ export default function Careers() {
               >
                 <Mail className="h-4 w-4" /> Pitch your role
               </a>
-              <Link
-                to="/campaign"
-                className="inline-flex items-center gap-2 border border-slate2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone"
-              >
-                <Coins className="h-4 w-4" /> Fund the movement
-              </Link>
+              {!DONATIONS_PAUSED && (
+                <Link
+                  to="/campaign"
+                  className="inline-flex items-center gap-2 border border-slate2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone"
+                >
+                  <Coins className="h-4 w-4" /> Fund the movement
+                </Link>
+              )}
             </div>
           </div>
         </div>

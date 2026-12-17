@@ -12,11 +12,11 @@ const FAQS = [
   },
   {
     q: 'Do I need an account to use the map?',
-    a: 'No. The Field Atlas is public. Register a member handle only to file reports, mint location NFTs, or claim leads.',
+    a: 'No. The Field Atlas is public and you can report without an account. Register a member handle to claim leads and build a profile.',
   },
   {
     q: 'Where does my donation go?',
-    a: 'Straight to the OOH Earth treasury — platform development, field tools, and community outreach. Card donations run through Stripe; crypto lands directly on-chain.',
+    a: 'Donations are paused while we confirm our fiscal hosting arrangements. Write to hello@ooh.earth with questions about earlier contributions.',
   },
   {
     q: 'How do I report advertising I see?',

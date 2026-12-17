@@ -4,6 +4,7 @@ import Nav from '@/components/ooh/Nav';
 import SiteFooter from '@/components/ooh/SiteFooter';
 import HorizonProgress from '@/components/ooh/HorizonProgress';
 import ViewfinderCursor from '@/components/ooh/ViewfinderCursor';
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 
 const SOCIALS = [
   {
@@ -13,7 +14,9 @@ const SOCIALS = [
     Icon: Instagram,
   },
   { label: 'Twitch', handle: 'oohearth', href: 'https://twitch.tv/oohearth', Icon: Twitch },
-  { label: 'Zora', handle: '@oohearth', href: 'https://zora.co/@oohearth', Icon: Radio },
+  ...(SHOW_CRYPTO_PROMOTION
+    ? [{ label: 'Zora', handle: '@oohearth', href: 'https://zora.co/@oohearth', Icon: Radio }]
+    : []),
 ];
 
 export default function Contact() {

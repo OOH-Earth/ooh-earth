@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
+import { isWithdrawn } from '@/lib/publicPresentation';
 import { hasInvestorToken, verifyInvestorSession } from '@/components/ooh/investorAccess';
 
 /* ────────────────────────────────────────────────────────────
@@ -43,7 +44,11 @@ export default function InvestorRoute() {
   if (tok === 'checking') return <Fallback />;
 
   if (isLoadingAuth || !authChecked) return <Fallback />;
-  if (!isAuthenticated)
+  if (!isAuthenticated) {
+    // While the access-code page is withdrawn, account holders sign in instead.
+    if (isWithdrawn('/investor-access'))
+      return <Navigate to={`/login?returnTo=${encodeURIComponent(location.pathname)}`} replace />;
     return <Navigate to="/investor-access" replace state={{ from: location.pathname }} />;
+  }
   return <Outlet />;
 }

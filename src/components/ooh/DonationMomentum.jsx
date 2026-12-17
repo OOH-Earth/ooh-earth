@@ -1,3 +1,4 @@
+import { DONATIONS_PAUSED } from '@/lib/publicPresentation';
 import { FUNDING_UNAVAILABLE_LABEL } from '@/lib/fundingTotal';
 import { CAMPAIGN } from '@/components/ooh/fundConfig';
 import { Link } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { Rocket } from 'lucide-react';
 // Neither is verified funding, so only the configured target is shown here; see
 // src/lib/fundingTotal.js and the Campaign page.
 export default function DonationMomentum() {
+  if (DONATIONS_PAUSED) return null;
   const goal = CAMPAIGN.goalUsd;
   const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
 

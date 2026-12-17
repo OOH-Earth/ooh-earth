@@ -1,14 +1,5 @@
 import { Link } from 'react-router-dom';
-import {
-  HandHeart,
-  ArrowUpRight,
-  LifeBuoy,
-  MessageSquare,
-  Instagram,
-  Twitch,
-  Globe,
-  Send,
-} from 'lucide-react';
+import { HandHeart, ArrowUpRight, MessageSquare, Instagram, Twitch, Send } from 'lucide-react';
 import Nav from '@/components/ooh/Nav';
 import SiteFooter from '@/components/ooh/SiteFooter';
 import HorizonProgress from '@/components/ooh/HorizonProgress';
@@ -19,11 +10,11 @@ import CryptoDonations from '@/components/ooh/campaign/CryptoDonations';
 import WalletButton from '@/components/ooh/WalletButton';
 import ContactForm from '@/components/ooh/support/ContactForm';
 import SupportFaq from '@/components/ooh/support/SupportFaq';
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 
 const CHANNELS = [
   { label: 'Instagram', href: 'https://www.instagram.com/oohstreetmaps/', icon: Instagram },
   { label: 'Twitch', href: 'https://twitch.tv/oohearth', icon: Twitch },
-  { label: 'Foundation', href: 'https://oohearthfoundation.framer.wiki/', icon: Globe },
   { label: 'Advertisers Anonymous', href: 'https://advertisersanonymous.org/', icon: Send },
 ];
 
@@ -97,12 +88,6 @@ export default function Support() {
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Link
-                    to="/guides"
-                    className="inline-flex items-center gap-2 border border-slate2 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
-                  >
-                    <LifeBuoy className="h-3.5 w-3.5" /> Guides
-                  </Link>
-                  <Link
                     to="/report"
                     className="inline-flex items-center gap-2 border border-slate2 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
                   >
@@ -156,25 +141,28 @@ export default function Support() {
                 </Link>
               </div>
               <p className="mt-2 max-w-lg font-mono text-[11px] leading-relaxed text-silver/50">
-                Card donations run through Stripe; crypto lands directly in the treasury. No
-                intermediaries, full transparency on the treasury console.
+                Earlier contribution records are unchanged.
               </p>
 
               <div className="mt-6 grid gap-6 lg:grid-cols-2">
                 <StripeDonate />
-                <div className="border border-slate2 bg-void p-6">
-                  <h3 className="font-display text-xl font-bold text-silver">Crypto / on-chain</h3>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
-                    // Direct to treasury · no intermediaries
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <WalletButton chain="solana" />
-                    <WalletButton chain="evm" />
+                {SHOW_CRYPTO_PROMOTION && (
+                  <div className="border border-slate2 bg-void p-6">
+                    <h3 className="font-display text-xl font-bold text-silver">
+                      Crypto / on-chain
+                    </h3>
+                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                      // Direct to treasury · no intermediaries
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <WalletButton chain="solana" />
+                      <WalletButton chain="evm" />
+                    </div>
+                    <div className="mt-5">
+                      <CryptoDonations />
+                    </div>
                   </div>
-                  <div className="mt-5">
-                    <CryptoDonations />
-                  </div>
-                </div>
+                )}
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -184,12 +172,14 @@ export default function Support() {
                 >
                   <HandHeart className="h-4 w-4" /> See plans
                 </Link>
-                <Link
-                  to="/portfolio"
-                  className="inline-flex items-center gap-2 border border-slate2 px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
-                >
-                  Treasury console <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                {SHOW_CRYPTO_PROMOTION && (
+                  <Link
+                    to="/portfolio"
+                    className="inline-flex items-center gap-2 border border-slate2 px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
+                  >
+                    Treasury console <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                )}
               </div>
             </div>
           </div>

@@ -81,15 +81,13 @@ test('primary navigation: home -> map -> report all render without crashing', as
   expect(mapProjectionRequests).toContain('location_id,status,created_date');
 });
 
-test('donation/support page renders the Stripe donate panel', async ({ page }) => {
-  // Support.jsx no longer embeds Donorbox in an iframe — replaced with a
-  // direct Stripe checkout panel (StripeDonate.jsx, confirmed by reading the
-  // current file, not assumed from the old test).
+test('support page shows donations paused and offers no checkout', async ({ page }) => {
+  // Containment: card donations are paused (src/lib/publicPresentation.js).
   const consoleErrors = trackConsoleErrors(page);
   await page.goto('/support');
 
-  await expect(page.getByRole('heading', { name: 'Card / fiat' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Donate now' })).toBeVisible();
+  await expect(page.getByText('Donations are paused').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Donate now' })).toHaveCount(0);
 
   expect(filterCrashes(consoleErrors), consoleErrors.join('\n')).toEqual([]);
 });

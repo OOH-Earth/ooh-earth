@@ -45,7 +45,5 @@ test('footer links meet the 24px minimum touch-target height on mobile', async (
   expect(channels).toEqual([
     'https://www.instagram.com/oohstreetmaps/',
     'https://twitch.tv/oohearth',
-    'https://zora.co/@oohearth',
-    'https://pump.fun/BwVYGpW3wqe6UZWoLDj4UbxXc94n813MSJcDNePApump',
   ]);
 });

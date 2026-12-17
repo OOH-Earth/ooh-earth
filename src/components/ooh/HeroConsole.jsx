@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Radio,
-  ShieldCheck,
-  Crosshair,
-  Activity,
-  TrendingUp,
-  TrendingDown,
-  ArrowUpRight,
-} from 'lucide-react';
+import { Crosshair, Activity, ArrowUpRight } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useCommandCenter } from '@/lib/commandCenterContext';
 
@@ -109,12 +101,9 @@ export default function HeroConsole() {
   const [d, setD] = useState({
     spots: 0,
     verified: 0,
-    leads: 0,
-    ops: 0,
-    rate: 0,
+    leads: null,
     feed: [],
     series: [],
-    delta: 0,
   });
   const [now, setNow] = useState(() => new Date());
   const [fi, setFi] = useState(0);
@@ -142,28 +131,19 @@ export default function HeroConsole() {
           const dayAgo = Math.floor((nowMs - new Date(x.created_date).getTime()) / 86400000);
           if (dayAgo >= 0 && dayAgo < days) series[days - 1 - dayAgo]++;
         });
-        const recent = series.slice(7).reduce((a, b) => a + b, 0);
-        const prev = series.slice(0, 7).reduce((a, b) => a + b, 0);
-        const delta = prev > 0 ? Math.round(((recent - prev) / prev) * 100) : recent > 0 ? 100 : 0;
 
         // Prefer server-computed, RLS-immune aggregates (fieldStats) so the public
         // HUD shows real numbers; fall back to direct counts if the call is down.
-        const spots = Number(stats.reports) || live.length;
         const ver =
           stats.verified != null && Number.isFinite(Number(stats.verified))
             ? Number(stats.verified)
             : verified;
         setD({
-          spots,
+          spots: ver,
           verified: ver,
-          leads: Number.isFinite(Number(stats.leads))
-            ? Number(stats.leads)
-            : (leads || []).filter((x) => x.status === 'pending').length,
-          ops: (Number(stats.operatives) || 0) + (Number(stats.ai_agents) || 0),
-          rate: spots ? Math.round((ver / spots) * 100) : 0,
+          leads: Number.isFinite(Number(stats.leads)) ? Number(stats.leads) : null,
           feed: (locs || []).slice(0, 10),
           series,
-          delta,
         });
       } catch {
         /* offline */
@@ -217,7 +197,7 @@ export default function HeroConsole() {
         </span>
       </div>
 
-      {/* Featured bento — live spots + sparkline + delta */}
+      {/* Featured bento — verified records + sparkline */}
       <Link
         to="/map"
         className="group relative col-span-2 block overflow-hidden border border-ozone/40 bg-card p-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-ozone hover:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.6)] active:scale-[0.99]"
@@ -228,45 +208,30 @@ export default function HeroConsole() {
         <div className="relative flex items-start justify-between">
           <div>
             <span className="font-mono text-[8px] uppercase tracking-[0.3em] text-ozone">
-              // live spots
+              // verified records
             </span>
             <div className="mt-1 flex items-end font-mono text-4xl font-bold tabular leading-none text-foreground text-glow-ozone">
               {String(spotsCount).padStart(3, '0')}
               <span className="ml-1 animate-blink text-ozone">_</span>
             </div>
           </div>
-          <span className="flex items-center gap-1 rounded-full border border-ozone/40 px-2 py-0.5 font-mono text-[9px] tabular text-ozone">
-            {d.delta >= 0 ? (
-              <TrendingUp className="h-3 w-3" />
-            ) : (
-              <TrendingDown className="h-3 w-3" />
-            )}
-            {d.delta >= 0 ? '+' : ''}
-            {d.delta}%
-          </span>
         </div>
         <div className="relative mt-3">
           <Sparkline key={d.series.join('-')} data={d.series} colorClass="text-ozone" />
         </div>
       </Link>
 
-      <Stat label="Members" value={d.ops} Icon={Radio} colorClass="text-brand-blue" to="/map" />
-      <Stat
-        label="Verified"
-        value={d.verified}
-        Icon={ShieldCheck}
-        colorClass="text-brand-green"
-        to="/map"
-      />
-      <Stat label="Leads" value={d.leads} Icon={Crosshair} colorClass="text-flare" to="/campaign" />
-      <Stat
-        label="Verify rate"
-        value={d.rate}
-        Icon={ShieldCheck}
-        colorClass="text-ozone"
-        suffix="%"
-        to="/map"
-      />
+      {d.leads != null && (
+        <div className="col-span-2 grid">
+          <Stat
+            label="Awaiting review"
+            value={d.leads}
+            Icon={Crosshair}
+            colorClass="text-flare"
+            to="/map"
+          />
+        </div>
+      )}
 
       {/* Streaming ticker */}
       <div className="col-span-2 flex items-center gap-2 overflow-hidden border border-border bg-card px-3 py-2 rounded-xl">

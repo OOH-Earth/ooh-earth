@@ -1,3 +1,4 @@
+import { isPromotable } from '@/lib/publicPresentation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -62,6 +63,7 @@ import {
   ScanLine,
   ChevronDown,
 } from 'lucide-react';
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 
 // Navigation hierarchy — intent-first. `tier: 'primary'` groups (Tools,
 // Campaigns) are what someone opening the menu should see and act on
@@ -79,7 +81,7 @@ import {
 // `Ecosystem`'s `subgroups` nest audience-specific surfaces (investor,
 // agency, docs) one level under a single secondary disclosure, so they don't
 // compete with Tools/Campaigns for primary attention but stay fully linked.
-const SITEMAP = [
+const ALL_SITEMAP = [
   {
     group: 'Tools',
     tier: 'primary',
@@ -91,7 +93,7 @@ const SITEMAP = [
       { to: '/lab/scanner', label: 'Ad Scanner', status: 'live' },
       { to: '/trash', label: 'Trash ID', status: 'testing' },
       { to: '/inhome', label: 'In-Home', status: 'live' },
-      { to: '/zora', label: 'Zora Mint', status: 'testing' },
+      ...(SHOW_CRYPTO_PROMOTION ? [{ to: '/zora', label: 'Zora Mint', status: 'testing' }] : []),
       { to: '/field-id', label: 'Field ID', status: 'live' },
       { to: '/card', label: 'Union Card', status: 'live' },
       { to: '/access-keys', label: 'Access Keys', status: 'live' },
@@ -151,7 +153,9 @@ const SITEMAP = [
     group: 'Fund & Store',
     tier: 'secondary',
     items: [
-      { to: null, label: 'On-chain Treasury', status: 'building' },
+      ...(SHOW_CRYPTO_PROMOTION
+        ? [{ to: null, label: 'On-chain Treasury', status: 'building' }]
+        : []),
       { to: '/plans', label: 'Plans / Roadmap', status: 'live' },
       { to: '/store', label: 'Store', status: 'live' },
       { to: null, label: 'Field Credentials · CR80', status: 'building' },
@@ -232,6 +236,20 @@ const SITEMAP = [
   },
 ];
 
+const keep = (items) =>
+  items.filter(
+    (l) => !l.to || (isPromotable(l.to) && (SHOW_CRYPTO_PROMOTION || l.to !== '/portfolio')),
+  );
+const SITEMAP = ALL_SITEMAP.map((g) =>
+  g.subgroups
+    ? {
+        ...g,
+        subgroups: g.subgroups
+          .map((sg) => ({ ...sg, items: keep(sg.items) }))
+          .filter((sg) => sg.items.length),
+      }
+    : { ...g, items: keep(g.items) },
+);
 const PRIMARY_GROUPS = SITEMAP.filter((g) => g.tier === 'primary').map((g) => g.group);
 
 const slug = (s) =>

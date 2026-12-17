@@ -13,7 +13,6 @@ import {
   Map as MapIcon,
   ExternalLink,
   Linkedin,
-  LineChart,
   Copy,
   Check,
   ArrowUpRight,
@@ -56,13 +55,6 @@ const TILES = [
     ext: false,
   },
   { to: '/sitemap', label: 'Sitemap', desc: 'Architecture + review', icon: MapIcon, ext: false },
-  {
-    to: '/console',
-    label: 'Investor Console',
-    desc: 'Capital + valuation',
-    icon: LineChart,
-    ext: false,
-  },
   {
     to: 'https://oohearth.app',
     label: 'The App',
@@ -122,7 +114,6 @@ const RUNGS = [
 const CHECKLIST = [
   'Logo lockups → real SVG/PNG',
   'LinkedIn follower count → live',
-  'Investor Console review pass',
   'Verify data-drop numbers before posting',
 ];
 

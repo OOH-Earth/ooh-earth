@@ -1,3 +1,4 @@
+import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 const CODE = [
   'Document advertising in public space on the public record.',
   'Reclaim the visual commons — no vandalism, no harm, no destruction.',
@@ -29,7 +30,7 @@ export default function FieldIdBack({ op }) {
         <div>
           <div className="font-mono text-[7px] uppercase tracking-[0.25em] text-dim">Channels</div>
           <div className="font-mono text-[8px] leading-tight text-silver/70">
-            instagram · twitch · zora · $OOHEX
+            {SHOW_CRYPTO_PROMOTION ? 'instagram · twitch · zora · $OOHEX' : 'instagram · twitch'}
           </div>
         </div>
         <div>

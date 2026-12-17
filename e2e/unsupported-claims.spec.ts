@@ -30,7 +30,6 @@ test.describe('unsupported public claims stay removed', () => {
     '/lab/coin',
     '/lab/devices/desktop',
     '/brand',
-    '/console',
   ]) {
     test(`${route} has none of the retired claims`, async ({ page }) => {
       await mockBase44(page, { user: null, locations: {} });
