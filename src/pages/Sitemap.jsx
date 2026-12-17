@@ -24,7 +24,7 @@ import {
   STATUS,
 } from '@/components/ooh/sitemapData';
 import { IS_STAGE, APP_ENV } from '@/lib/appEnv';
-import { isPromotable } from '@/lib/publicPresentation';
+import { isPromotable, SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
 import Breadcrumbs from '@/components/ooh/Breadcrumbs';
 
 // clearance readers — tolerate flat or nested SDK shapes
@@ -261,7 +261,7 @@ export default function Sitemap() {
               <Zap className="h-4 w-4" /> Visitor journeys
             </div>
             <div className="mt-4 space-y-3">
-              {JOURNEYS.filter((j) => !j.flows?.some((p) => !isPromotable(p))).map((j) => (
+              {JOURNEYS.filter((j) => SHOW_CRYPTO_PROMOTION || j.label !== 'Donor').map((j) => (
                 <Journey key={j.label} j={j} />
               ))}
             </div>

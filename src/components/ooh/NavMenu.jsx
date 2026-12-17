@@ -236,7 +236,10 @@ const ALL_SITEMAP = [
   },
 ];
 
-const keep = (items) => items.filter((l) => !l.to || isPromotable(l.to));
+const keep = (items) =>
+  items.filter(
+    (l) => !l.to || (isPromotable(l.to) && (SHOW_CRYPTO_PROMOTION || l.to !== '/portfolio')),
+  );
 const SITEMAP = ALL_SITEMAP.map((g) =>
   g.subgroups
     ? { ...g, subgroups: g.subgroups.map((sg) => ({ ...sg, items: keep(sg.items) })) }

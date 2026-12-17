@@ -19,7 +19,7 @@ import {
 export default function Careers() {
   const ROLES = useCareerRoles()
     .filter((r) => r.visible !== false && r.status !== 'draft' && r.type === 'Volunteer')
-    .map((r) => ({ ...r, comp: 'Volunteer · unpaid' }));
+    .map((r) => /** @type {any} */ ({ ...r, comp: 'Volunteer · unpaid' }));
   const { user } = useAuth();
   const admin = !!user && isAdmin(user);
   const mailto = `mailto:${APPLY_EMAIL}?subject=Joining OOH Earth`;

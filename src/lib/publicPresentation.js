@@ -8,13 +8,24 @@ export const SHOW_CRYPTO_PROMOTION = false;
 
 /** Pages withdrawn from public view: their direct URLs show a neutral notice. Code is kept. */
 const WITHDRAWN =
-  /^\/(capital\/.*|investor-access|zora|inhome|trash|card|journey|guides|store(\/(?!admin).*)?)\/?$/;
+  /^\/(capital(\/.*)?|investor-access|zora|inhome|trash|card|journey|guides|store(\/(?!admin(\/|$)).*)?)$/i;
 /** Pages that stay reachable but are not promoted in menus, footer or sitemap. */
-const UNPROMOTED = /^\/(ecology|rivers|warzones|media-corps)\/?$/;
+const UNPROMOTED = /^\/(ecology|rivers|warzones|media-corps)$/i;
 
-export const isWithdrawn = (path = '') => WITHDRAWN.test(path);
+// Match what the router matches: any case, percent-encoding and extra slashes.
+function normalise(path) {
+  let p = String(path).split(/[?#]/)[0];
+  try {
+    p = decodeURIComponent(p);
+  } catch {
+    /* keep the raw path */
+  }
+  return p.replace(/\/{2,}/g, '/').replace(/(.)\/$/, '$1');
+}
+
+export const isWithdrawn = (path = '') => WITHDRAWN.test(normalise(path));
 export const isPromotable = (path = '') => {
-  const p = String(path).split(/[?#]/)[0];
+  const p = normalise(path);
   return !WITHDRAWN.test(p) && !UNPROMOTED.test(p);
 };
 

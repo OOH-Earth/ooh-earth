@@ -1,3 +1,4 @@
+import { DONATIONS_PAUSED } from '@/lib/publicPresentation';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -258,23 +259,25 @@ export default function AtariPortfolio() {
           </section>
 
           {/* receive addresses */}
-          <section data-tour="receive" className="mt-10">
-            <h2 className="font-display text-lg font-bold uppercase tracking-[-0.01em] text-silver">
-              Receive addresses
-            </h2>
-            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-dim">
-              // tap to copy — share to receive{' '}
-              <InfoTip label="Receive addresses">
-                Tap to copy. Share publicly so funds land in your wallet. Never paste private keys
-                or seed phrases in this app.
-              </InfoTip>
-            </span>
-            <div className="mt-4 grid gap-2 md:grid-cols-2">
-              {Object.entries(CAMPAIGN.wallets).map(([k, addr]) => (
-                <WalletRow key={k} label={k.toUpperCase()} addr={addr} />
-              ))}
-            </div>
-          </section>
+          {!DONATIONS_PAUSED && (
+            <section data-tour="receive" className="mt-10">
+              <h2 className="font-display text-lg font-bold uppercase tracking-[-0.01em] text-silver">
+                Receive addresses
+              </h2>
+              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-dim">
+                // tap to copy — share to receive{' '}
+                <InfoTip label="Receive addresses">
+                  Tap to copy. Share publicly so funds land in your wallet. Never paste private keys
+                  or seed phrases in this app.
+                </InfoTip>
+              </span>
+              <div className="mt-4 grid gap-2 md:grid-cols-2">
+                {Object.entries(CAMPAIGN.wallets).map(([k, addr]) => (
+                  <WalletRow key={k} label={k.toUpperCase()} addr={addr} />
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* inbound transactions */}
           <section data-tour="inbound" className="mt-10">

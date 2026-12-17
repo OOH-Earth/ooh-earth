@@ -403,6 +403,15 @@ export default function Plans() {
           <section className="border-t border-slate2/40 bg-card">
             <div className="px-5 py-12 md:px-8">
               <DonationsPaused className="max-w-3xl" />
+              {!user && (
+                <p className="mt-3 font-mono text-[11px] text-darkgray">
+                  Already a supporter?{' '}
+                  <Link to="/login" className="text-ozone underline underline-offset-4">
+                    Log in to manage billing
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
           </section>
         ) : (
@@ -633,18 +642,22 @@ export default function Plans() {
                 Frequently asked questions
               </h2>
               <Accordion type="single" collapsible className="mt-8">
-                {FAQ.filter(
-                  (item) => !DONATIONS_PAUSED || !/tier|annual|supporter plans/i.test(item.q),
-                ).map((item, i) => (
-                  <AccordionItem key={i} value={`item-${i}`} className="border-b border-slate2/60">
-                    <AccordionTrigger className="py-5 text-left font-display text-base font-semibold text-silver hover:no-underline hover:text-ozone data-[state=open]:text-ozone">
-                      {item.q}
-                    </AccordionTrigger>
-                    <AccordionContent className="pb-5 font-display text-sm leading-[1.5] text-darkgray">
-                      {item.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
+                {FAQ.filter((item) => !DONATIONS_PAUSED || !/tier|annual/i.test(item.q)).map(
+                  (item, i) => (
+                    <AccordionItem
+                      key={i}
+                      value={`item-${i}`}
+                      className="border-b border-slate2/60"
+                    >
+                      <AccordionTrigger className="py-5 text-left font-display text-base font-semibold text-silver hover:no-underline hover:text-ozone data-[state=open]:text-ozone">
+                        {item.q}
+                      </AccordionTrigger>
+                      <AccordionContent className="pb-5 font-display text-sm leading-[1.5] text-darkgray">
+                        {item.a}
+                      </AccordionContent>
+                    </AccordionItem>
+                  ),
+                )}
               </Accordion>
             </div>
           </div>
