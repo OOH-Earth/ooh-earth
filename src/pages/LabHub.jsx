@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { isPromotable } from '@/lib/publicPresentation';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
@@ -236,11 +237,13 @@ export default function LabHub() {
           </div>
         ) : (
           <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
-            {items.map((r) => (
-              <Link key={r.path} to={r.path} className="block">
-                <Card rec={r} />
-              </Link>
-            ))}
+            {items
+              .filter((r) => isPromotable(r.path))
+              .map((r) => (
+                <Link key={r.path} to={r.path} className="block">
+                  <Card rec={r} />
+                </Link>
+              ))}
           </div>
         )}
       </div>

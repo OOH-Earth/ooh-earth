@@ -172,12 +172,14 @@ export default function Support() {
                 >
                   <HandHeart className="h-4 w-4" /> See plans
                 </Link>
-                <Link
-                  to="/portfolio"
-                  className="inline-flex items-center gap-2 border border-slate2 px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
-                >
-                  Treasury console <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                {SHOW_CRYPTO_PROMOTION && (
+                  <Link
+                    to="/portfolio"
+                    className="inline-flex items-center gap-2 border border-slate2 px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
+                  >
+                    Treasury console <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                )}
               </div>
             </div>
           </div>

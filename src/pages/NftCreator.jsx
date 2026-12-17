@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isWithdrawn } from '@/lib/publicPresentation';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Box, Coins, ArrowRight, Layers as LayersIcon, ShoppingBag } from 'lucide-react';
@@ -237,12 +238,14 @@ export default function NftCreator() {
             ))}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate2 pt-4">
-            <Link
-              to="/store/6a6db7c035818609bdbaffc6"
-              className="flex items-center gap-2 border-2 border-ozone bg-ozone px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-void hover:bg-flare hover:border-flare"
-            >
-              <ShoppingBag className="h-3.5 w-3.5" /> Buy Physical Card · $25
-            </Link>
+            {!isWithdrawn('/store') && (
+              <Link
+                to="/store/6a6db7c035818609bdbaffc6"
+                className="flex items-center gap-2 border-2 border-ozone bg-ozone px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-void hover:bg-flare hover:border-flare"
+              >
+                <ShoppingBag className="h-3.5 w-3.5" /> Buy Physical Card · $25
+              </Link>
+            )}
             <span className="font-mono text-[10px] text-silver/40">
               3D-printed prototype · injection-mold production available · custom sizes on request
             </span>

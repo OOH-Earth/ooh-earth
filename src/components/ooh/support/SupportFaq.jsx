@@ -12,7 +12,7 @@ const FAQS = [
   },
   {
     q: 'Do I need an account to use the map?',
-    a: 'No. The Field Atlas is public. Register a member handle only to file reports, mint location NFTs, or claim leads.',
+    a: 'No. The Field Atlas is public and you can report without an account. Register a member handle to claim leads and build a profile.',
   },
   {
     q: 'Where does my donation go?',

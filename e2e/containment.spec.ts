@@ -177,3 +177,19 @@ for (const [who, user] of [
     });
   }
 }
+
+test('public lab and support pages promote no token or treasury', async ({ page }) => {
+  await mockBase44(page, { user: null });
+  await page.goto('/lab');
+  await expect(page.locator('a[href="/lab/devices"]').first()).toBeVisible();
+  await expect(page.getByText(/\$OOHEX|crypto chip/i)).toHaveCount(0);
+  await page.goto('/support');
+  await expect(page.getByRole('link', { name: 'See plans' })).toBeVisible();
+  await expect(page.locator('a[href="/portfolio"]')).toHaveCount(0);
+});
+
+test('signed-out client portal visitors are sent to sign in, not a dead end', async ({ page }) => {
+  await mockBase44(page, { user: null });
+  await page.goto('/portal/client');
+  await expect(page).toHaveURL(/\/login\?returnTo=%2Fportal%2Fclient$/);
+});
