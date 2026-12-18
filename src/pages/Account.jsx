@@ -763,8 +763,8 @@ export default function Account() {
                       Delete account
                     </div>
                     <p className="mt-0.5 text-[12px] leading-relaxed text-darkgray">
-                      Delete your account and the contributions linked to it. Payment and on-chain
-                      records are retained. This cannot be undone.
+                      Request deletion of your account and the contributions linked to it. Payment
+                      and on-chain records are retained. This cannot be undone.
                     </p>
                   </div>
                   <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
@@ -779,10 +779,11 @@ export default function Account() {
                           Delete account?
                         </AlertDialogTitle>
                         <AlertDialogDescription className="font-mono text-[11px] leading-relaxed text-darkgray">
-                          This deletes your account, profile and the reports and checks linked to
-                          it. Uploaded image files may remain in storage until removed on request.
-                          Anonymous submissions cannot be linked to you and are not removed. Payment
-                          and on-chain records are retained. This cannot be undone.
+                          This asks us to delete your account, profile and the reports and checks
+                          linked to it, and tells you if anything could not be removed. Uploaded
+                          image files may remain in storage until removed on request. Anonymous
+                          submissions cannot be linked to you and are not removed. Payment and
+                          on-chain records are retained. This cannot be undone.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
