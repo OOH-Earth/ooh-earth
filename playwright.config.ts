@@ -75,7 +75,7 @@ export default defineConfig({
         'header-fit.spec.ts',
         'seo-delivery.spec.ts',
         'submission-recovery.spec.ts',
-        'offline-queue-retry.spec.ts',
+        'retry-containment.spec.ts',
       ],
     },
   ],
