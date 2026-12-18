@@ -87,7 +87,10 @@ export default function FieldTallyWidget({ markers = [], clusters = 0 }) {
         {stats.map((x) => (
           <div key={x.k} className="bg-void px-2.5 py-1.5">
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">{x.k}</div>
-            <div className="font-mono text-sm font-bold tabular" style={{ color: x.c }}>
+            <div
+              className="neon-text font-mono text-sm font-bold tabular"
+              style={{ color: x.c, '--lg': x.c }}
+            >
               {x.v}
             </div>
           </div>

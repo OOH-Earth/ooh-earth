@@ -69,14 +69,14 @@
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('ooh-theme') || 'matrix';
+          // Mirrors resolveTheme() in src/lib/themes.js. Light is the default.
+          var t = localStorage.getItem('ooh-theme');
           var el = document.documentElement;
-          if (t === 'light') el.classList.add('light');
-          else if (t === 'matrix') el.classList.add('matrix');
-          else if (t === 'beta') el.classList.add('beta');
-          else if (t === 'crafty') el.classList.add('crafty');
-          else if (t === 'guild') el.classList.add('guild');
-        } catch (e) {}
+          if (t === 'matrix') el.classList.add('matrix');
+          else if (['dark', 'beta', 'crafty', 'guild'].indexOf(t) === -1) el.classList.add('light');
+        } catch (e) {
+          document.documentElement.classList.add('light');
+        }
       })();
     </script>
   </head>

@@ -166,11 +166,11 @@ export default function PortalShell({
               <button
                 key={t.value}
                 onClick={() => onFilterChange?.(t.value)}
-                className={`flex shrink-0 items-center gap-1.5 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors ${active ? 'text-void' : 'text-darkgray hover:text-silver'}`}
+                className={`flex shrink-0 items-center gap-1.5 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors ${active ? 'text-[#0a0a0a]' : 'text-darkgray hover:text-silver'}`}
                 style={active ? { backgroundColor: accent } : {}}
               >
                 {t.label}
-                <span className={`text-[9px] ${active ? 'text-void/70' : 'text-dim'}`}>
+                <span className={`text-[9px] ${active ? 'text-[#0a0a0a]/75' : 'text-dim'}`}>
                   {t.count}
                 </span>
               </button>

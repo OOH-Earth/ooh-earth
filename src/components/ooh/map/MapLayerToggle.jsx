@@ -100,8 +100,8 @@ export default function MapLayerToggle({ activeLayers, onToggle, hiddenLayerIds 
         <div key={group.id} className="flex shrink-0 items-center gap-1.5">
           {gi > 0 && <span className="h-4 w-px bg-slate2/40" />}
           <span
-            className="shrink-0 font-mono text-[7px] font-bold uppercase tracking-[0.2em]"
-            style={{ color: group.color }}
+            className="layer-group-label shrink-0 font-mono text-[7px] font-bold uppercase tracking-[0.2em]"
+            style={{ color: group.color, '--lg': group.color }}
           >
             {group.label}
           </span>

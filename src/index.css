@@ -6,25 +6,25 @@
 @layer base {
   :root,
   .dark {
-    --background: 0 0% 0%;
+    --background: 0 0% 7%;
     --foreground: 0 0% 94.5%;
-    --card: 0 0% 4%;
+    --card: 0 0% 10%;
     --card-foreground: 0 0% 94.5%;
-    --popover: 0 0% 4%;
+    --popover: 0 0% 10%;
     --popover-foreground: 0 0% 94.5%;
     --primary: 0 0% 94.5%;
     --primary-foreground: 0 0% 0%;
-    --secondary: 0 0% 10%;
+    --secondary: 0 0% 15%;
     --secondary-foreground: 0 0% 94.5%;
-    --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 63 100% 50%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 68%;
+    --accent: 21 100% 65%;
     --accent-foreground: 0 0% 0%;
     --destructive: 0 100% 50%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 20%;
     --input: 0 0% 20%;
-    --ring: 63 100% 50%;
+    --ring: 21 100% 65%;
     --flare: 22 100% 50%;
     --radius: 0px;
     --font-heading: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
@@ -34,42 +34,45 @@
     --font-brand: 'Orbitron', ui-sans-serif, system-ui, sans-serif;
 
     /* OOH brand channel tokens — themeable (dark default · V3.1) */
-    --c-void: 0 0 0;
-    --c-silver: 241 241 241;
-    --c-slate2: 51 51 51;
-    --c-dim: 102 102 102;
-    --c-darkgray: 172 172 172;
-    --c-ozone: 237 255 0;
-    --c-flare: 255 92 0;
+    --c-void: 18 18 18;
+    --c-silver: 237 237 237;
+    --c-slate2: 66 66 66;
+    --c-dim: 150 150 150;
+    --c-darkgray: 190 190 190;
+    --c-ozone: 255 138 76;
+    --c-flare: 255 112 112;
   }
 
-  /* Light theme — "Solar Smoke" palette (Brand V3.2 evolution) */
+  /* Light theme: #F1F1F1 base, dark text, restrained orange accent.
+     The accent is #A83C00 (5.6:1 on the base); the brighter brand orange fails on pale. */
   .light {
-    --background: 0 0% 96%;
-    --foreground: 0 0% 5%;
+    --background: 0 0% 94.5%;
+    --foreground: 0 0% 7%;
     --card: 0 0% 99%;
-    --card-foreground: 0 0% 5%;
+    --card-foreground: 0 0% 7%;
     --popover: 0 0% 99%;
-    --popover-foreground: 0 0% 5%;
-    --primary: 0 0% 5%;
+    --popover-foreground: 0 0% 7%;
+    --primary: 0 0% 7%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 92%;
-    --secondary-foreground: 0 0% 5%;
+    --secondary: 0 0% 91%;
+    --secondary-foreground: 0 0% 7%;
     --muted: 0 0% 90%;
-    --muted-foreground: 0 0% 34%;
-    --border: 0 0% 80%;
-    --input: 0 0% 80%;
-    --c-void: 244 244 244;
-    --c-silver: 10 10 10;
-    --c-slate2: 212 212 212;
-    --c-dim: 88 88 88;
+    --muted-foreground: 0 0% 32%;
+    --border: 0 0% 76%;
+    --input: 0 0% 54%;
+    --destructive: 0 66% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --c-void: 241 241 241;
+    --c-silver: 17 17 17;
+    --c-slate2: 196 196 196;
+    --c-dim: 85 85 85;
     --c-darkgray: 58 58 58;
-    --c-ozone: 232 74 0;
-    --c-flare: 255 92 0;
-    --accent: 22 100% 50%;
+    --c-ozone: 168 60 0;
+    --c-flare: 170 35 35;
+    --accent: 21 100% 33%;
     --accent-foreground: 0 0% 100%;
-    --ring: 22 100% 50%;
-    --flare: 22 100% 50%;
+    --ring: 21 100% 33%;
+    --flare: 0 66% 40%;
   }
 
   /* Matrix theme — cyberpunk green-on-black with magenta flare */
@@ -1664,12 +1667,71 @@ body.map-fullscreen .ooh-mobile-nav {
   border-left-color: var(--pp-bg) !important;
   border-right-color: var(--pp-bg) !important;
 }
-.maplibregl-ctrl-attrib {
-  background: rgba(0, 0, 0, 0.5) !important;
+.maplibregl-ctrl-attrib,
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(0, 0, 0, 0.72) !important;
 }
 .maplibregl-ctrl-attrib,
-.maplibregl-ctrl-attrib a {
-  color: #888 !important;
+.maplibregl-ctrl-attrib a,
+.leaflet-container .leaflet-control-attribution,
+.leaflet-container .leaflet-control-attribution a {
+  color: #d4d4d4 !important;
+}
+/* Light: the attribution must stay readable over the pale basemap, so it gets a pale pill. */
+.light .maplibregl-ctrl-attrib,
+.light .leaflet-container .leaflet-control-attribution {
+  background: rgba(241, 241, 241, 0.92) !important;
+}
+.light .maplibregl-ctrl-attrib,
+.light .maplibregl-ctrl-attrib a,
+.light .leaflet-container .leaflet-control-attribution,
+.light .leaflet-container .leaflet-control-attribution a {
+  color: #2b2b2b !important;
+}
+
+/* Neon layer-group labels: mix toward the theme's text side so small text stays >= 4.5:1. */
+:where(.light) .layer-group-label,
+:where(.light) .neon-text {
+  color: color-mix(in srgb, var(--lg) 30%, #1a1a1a) !important;
+}
+:where(html:not(.light)) .layer-group-label,
+:where(html:not(.light)) .neon-text {
+  color: color-mix(in srgb, var(--lg) 60%, #ffffff) !important;
+}
+
+/* Matrix: dim green/pink text floors (same rule as Dark). */
+.matrix .text-silver\/30 {
+  color: rgb(var(--c-silver) / 0.78);
+}
+.matrix .text-silver\/35 {
+  color: rgb(var(--c-silver) / 0.78);
+}
+.matrix .text-silver\/40 {
+  color: rgb(var(--c-silver) / 0.78);
+}
+.matrix .text-silver\/45 {
+  color: rgb(var(--c-silver) / 0.78);
+}
+.matrix .text-silver\/50 {
+  color: rgb(var(--c-silver) / 0.78);
+}
+.matrix .text-silver\/55 {
+  color: rgb(var(--c-silver) / 0.78);
+}
+.matrix .text-flare\/50 {
+  color: rgb(var(--c-flare) / 0.92);
+}
+.matrix .text-flare\/60 {
+  color: rgb(var(--c-flare) / 0.92);
+}
+.matrix .text-flare\/70 {
+  color: rgb(var(--c-flare) / 0.92);
+}
+.matrix .text-flare\/75 {
+  color: rgb(var(--c-flare) / 0.92);
+}
+.matrix .text-flare\/80 {
+  color: rgb(var(--c-flare) / 0.92);
 }
 
 /* Print scope — only the field ID card prints when triggered from the dashboard */
@@ -1690,4 +1752,126 @@ body.map-fullscreen .ooh-mobile-nav {
   body.printing-field-id .no-print {
     display: none !important;
   }
+}
+
+/* Light: low-opacity text utilities fall below WCAG AA on a pale base, so floor the
+   readable alphas. :where() keeps hover:/focus: variants winning. */
+:where(.light) .text-darkgray\/50 {
+  color: rgb(var(--c-darkgray) / 0.65);
+}
+:where(.light) .text-dim\/30 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+:where(.light) .text-dim\/40 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+:where(.light) .text-dim\/45 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+:where(.light) .text-dim\/50 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+:where(.light) .text-dim\/60 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+:where(.light) .text-dim\/70 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+:where(.light) .text-dim\/75 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+:where(.light) .text-dim\/80 {
+  color: rgb(var(--c-dim) / 0.85);
+}
+:where(.light) .text-flare\/60 {
+  color: rgb(var(--c-flare) / 0.9);
+}
+:where(.light) .text-flare\/70 {
+  color: rgb(var(--c-flare) / 0.9);
+}
+:where(.light) .text-flare\/75 {
+  color: rgb(var(--c-flare) / 0.9);
+}
+:where(.light) .text-flare\/80 {
+  color: rgb(var(--c-flare) / 0.9);
+}
+:where(.light) .text-ozone\/50 {
+  color: rgb(var(--c-ozone) / 0.9);
+}
+:where(.light) .text-ozone\/60 {
+  color: rgb(var(--c-ozone) / 0.9);
+}
+:where(.light) .text-ozone\/70 {
+  color: rgb(var(--c-ozone) / 0.9);
+}
+:where(.light) .text-ozone\/80 {
+  color: rgb(var(--c-ozone) / 0.9);
+}
+:where(.light) .text-silver\/30 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.light) .text-silver\/35 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.light) .text-silver\/40 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.light) .text-silver\/45 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.light) .text-silver\/50 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.light) .text-silver\/55 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+:where(.light) .text-silver\/60 {
+  color: rgb(var(--c-silver) / 0.65);
+}
+
+/* Dark: floor low-opacity text so small labels stay >= 4.5:1 (alpha text is a theme, not a decoration). */
+:where(html:not(.light):not(.matrix)) .text-silver\/30 {
+  color: rgb(var(--c-silver) / 0.62);
+}
+:where(html:not(.light):not(.matrix)) .text-silver\/35 {
+  color: rgb(var(--c-silver) / 0.62);
+}
+:where(html:not(.light):not(.matrix)) .text-silver\/40 {
+  color: rgb(var(--c-silver) / 0.62);
+}
+:where(html:not(.light):not(.matrix)) .text-silver\/45 {
+  color: rgb(var(--c-silver) / 0.62);
+}
+:where(html:not(.light):not(.matrix)) .text-silver\/50 {
+  color: rgb(var(--c-silver) / 0.62);
+}
+:where(html:not(.light):not(.matrix)) .text-silver\/55 {
+  color: rgb(var(--c-silver) / 0.62);
+}
+:where(html:not(.light):not(.matrix)) .text-flare\/50 {
+  color: rgb(var(--c-flare) / 0.88);
+}
+:where(html:not(.light):not(.matrix)) .text-flare\/60 {
+  color: rgb(var(--c-flare) / 0.88);
+}
+:where(html:not(.light):not(.matrix)) .text-flare\/70 {
+  color: rgb(var(--c-flare) / 0.88);
+}
+:where(html:not(.light):not(.matrix)) .text-flare\/75 {
+  color: rgb(var(--c-flare) / 0.88);
+}
+:where(html:not(.light):not(.matrix)) .text-flare\/80 {
+  color: rgb(var(--c-flare) / 0.88);
+}
+
+/* Light: the hard-coded hazard red is 3.5:1 on #F1F1F1; use a darker red of the same hue. */
+.light .text-\[\#FF0033\] {
+  color: #c4001f;
+}
+.light .bg-\[\#FF0033\] {
+  background-color: #c4001f;
+}
+
+.light :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid rgb(var(--c-ozone));
 }
