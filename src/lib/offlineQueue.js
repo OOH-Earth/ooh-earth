@@ -423,7 +423,7 @@ const fingerprint = (payload, entityType) =>
   JSON.stringify([
     entityType,
     Object.keys(payload)
-      .filter((key) => key !== 'client_operation_id')
+      .filter((key) => key !== 'client_operation_id' && payload[key] !== undefined)
       .sort()
       .map((key) => [key, payload[key]]),
   ]);
@@ -434,9 +434,21 @@ async function submitDraft(payload, entityType) {
   const content = fingerprint(payload, entityType);
   const earlier = unsaved.get(content);
   // Also asked when the form was edited: the earlier attempt may still have arrived.
-  const asked = [...unsaved.values()].some(
+  const askedUnsaved = [...unsaved.values()].some(
     (other) => other.attempted && other.entityType === entityType,
   );
+  // The same content again while a saved draft of it is unconfirmed: a fresh submission is a
+  // new operation id, so nothing else would notice that it may repeat a report that arrived.
+  const askedSaved =
+    !askedUnsaved &&
+    (await listCaptures().catch(() => [])).some(
+      (saved) =>
+        mayHaveArrived(saved) &&
+        saved.entityType === entityType &&
+        saved.payload?.client_operation_id !== payload.client_operation_id &&
+        fingerprint(saved.payload || {}, saved.entityType) === content,
+    );
+  const asked = askedUnsaved || askedSaved;
   if (
     asked &&
     !window.confirm(

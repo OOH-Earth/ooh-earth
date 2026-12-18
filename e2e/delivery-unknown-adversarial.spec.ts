@@ -249,3 +249,27 @@ test('user switch on one device: user A draft is neither sent nor shown to user 
   expect(server.records).toHaveLength(1);
   expect((await drafts(page))[0].owner).toBe(A.id);
 });
+
+test('the same report submitted afresh after an unconfirmed one asks first; declining sends nothing', async ({
+  page,
+}) => {
+  const { server } = await setup(page);
+  server.mode = 'lost';
+  let submit = await fillReport(page);
+  await submit.click();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  expect(server.records).toHaveLength(1);
+  server.mode = 'ok';
+  // A fresh form with identical content: a new operation id, so only the content can tell.
+  submit = await fillReport(page);
+  let asked = 0;
+  page.on('dialog', (d) => {
+    asked++;
+    void d.dismiss();
+  });
+  await submit.click();
+  await page.waitForTimeout(1200);
+  expect(asked).toBeGreaterThan(0);
+  expect(server.requests).toHaveLength(1);
+  expect(server.records).toHaveLength(1);
+});
