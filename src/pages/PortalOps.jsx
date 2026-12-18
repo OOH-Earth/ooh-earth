@@ -1850,22 +1850,13 @@ function ConsoleView({ queue, onVerify, busy }) {
 function RosterView() {
   const PEOPLE = [
     [
-      'David Sidhom',
+      'Founder',
       'Founder',
       'ADMIN',
       'role: admin',
       'Everything · Persona Control · audit log',
       'ACTIVE',
       'ok',
-    ],
-    [
-      'Adil',
-      'Growth Technical Lead (trial)',
-      'MODERATOR',
-      'proposed',
-      'Growth + build, per Collaboration Agreement',
-      'PENDING COUNTERSIGN',
-      'warn',
     ],
     [
       '—',
@@ -1917,10 +1908,8 @@ function RosterView() {
           </tbody>
         </table>
         <p className="mt-4 text-[12.5px] leading-relaxed text-dim">
-          <span className="text-flare">Note:</span> Collaboration Agreement signed by Adil, not yet
-          countersigned; trial-length / payment-timing / licence-name placeholders open. Licence
-          pair (AGPL-3.0 + CC BY-SA 4.0) fills the licence placeholder. Sole ownership retained; no
-          equity.
+          <span className="text-flare">Note:</span> Seat and agreement details are kept in private
+          records, not in this page.
         </p>
       </Block>
       <Block
