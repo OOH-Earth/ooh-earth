@@ -10,7 +10,7 @@ const PRESETS = [
 ];
 const KEY = 'ooh-type-scale';
 
-export default function TypeEnhancer() {
+export default function TypeEnhancer({ inline = false }) {
   const [pct, setPct] = useState(100);
 
   useEffect(() => {
@@ -34,6 +34,30 @@ export default function TypeEnhancer() {
       /* localStorage unavailable */
     }
   };
+
+  if (inline) {
+    // Phone menu: the menu is a full-screen layer, so a popover would open behind it.
+    // Presets are shown in place instead.
+    return (
+      <div role="group" aria-label="Text size" className="flex flex-wrap items-center gap-1">
+        {PRESETS.map((p) => (
+          <button
+            key={p.pct}
+            onClick={() => apply(p.pct)}
+            aria-label={`Text size ${p.name}`}
+            aria-pressed={pct === p.pct}
+            className={`flex h-10 min-w-10 items-center justify-center border px-2 font-mono text-[11px] font-bold transition-colors ${
+              pct === p.pct
+                ? 'border-ozone bg-ozone text-void'
+                : 'border-slate2 text-silver hover:border-ozone hover:text-ozone'
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <Popover>

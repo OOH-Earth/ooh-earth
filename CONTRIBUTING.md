@@ -55,4 +55,4 @@ Copy in the app has a voice: punchy, direct, anarchist-inflected — never corpo
 
 Be decent. See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md). The short version: the movement is for everyone reclaiming public space, and there's no room here for harassment or for turning the work against the people it's meant to serve.
 
-Questions: open an issue or reach us at hello@outofhell.org.
+Questions: open an issue or reach us at hello@ooh.earth.
