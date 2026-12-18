@@ -9,16 +9,24 @@ test.describe('Operative Profile readable type controls', () => {
       timeout: 20_000,
     });
 
-    await page.getByRole('button', { name: 'Adjust text size' }).click();
+    // Phones: text size lives in the menu as inline preset buttons (no popover).
+    const phone = (page.viewportSize()?.width ?? 1280) < 640;
+    const setPreset = async (index: number, name: string) => {
+      await page.getByRole('button', { name: 'Open menu' }).click();
+      await page.getByRole('button', { name: `Text size ${name}` }).click();
+      await page.keyboard.press('Escape');
+    };
+    if (!phone) await page.getByRole('button', { name: 'Adjust text size' }).click();
     const presets = [
-      { label: 'A−', size: '90%' },
-      { label: 'A', size: '100%' },
-      { label: 'A+', size: '115%' },
-      { label: 'A++', size: '130%' },
+      { label: 'A−', size: '90%', name: 'Small' },
+      { label: 'A', size: '100%', name: 'Default' },
+      { label: 'A+', size: '115%', name: 'Large' },
+      { label: 'A++', size: '130%', name: 'X-Large' },
     ];
 
     for (const [index, preset] of presets.entries()) {
-      await page.getByRole('dialog').getByRole('button').nth(index).click({ force: true });
+      if (phone) await setPreset(index, preset.name);
+      else await page.getByRole('dialog').getByRole('button').nth(index).click({ force: true });
       expect(
         Number(
           await page
@@ -31,10 +39,12 @@ test.describe('Operative Profile readable type controls', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      await page.getByRole('button', { name: 'Adjust text size' }).click({ force: true });
+      if (!phone)
+        await page.getByRole('button', { name: 'Adjust text size' }).click({ force: true });
     }
 
-    await page.getByRole('button', { name: 'Reset' }).click();
+    if (phone) await setPreset(1, 'Default');
+    else await page.getByRole('button', { name: 'Reset' }).click();
     expect(
       await page.locator('html').evaluate((element) => getComputedStyle(element).fontSize),
     ).toBe('16px');

@@ -6,7 +6,7 @@ OOH Earth maps the corporate outdoor advertising you never agreed to — the bil
 
 It's a civic platform, not a startup. Community-funded, copyleft, and not for sale. Every pound goes to the movement.
 
-🌍 [oohearth.app](https://oohearth.app) · [ooh.earth](https://ooh.earth) · ✉️ hello@outofhell.org
+🌍 [oohearth.app](https://oohearth.app) · [ooh.earth](https://ooh.earth) · ✉️ hello@ooh.earth
 
 ---
 
@@ -79,7 +79,7 @@ OOH Earth is one node in a wider network of people reclaiming public space:
 - Subvertisers International
 - [Adbusters](https://adbusters.org)
 
-Trading as **Out of Hell** · hello@outofhell.org
+Trading as **Out of Hell** · hello@ooh.earth
 
 ---
 
