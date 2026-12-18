@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { THEME_EVENT, readTheme } from '@/lib/themes';
 
 // Site-wide map tile styles. Each carries a Leaflet raster `url` plus a
 // MapLibre `glStyle` (URL or inline object) so both the flat map and the globe
@@ -91,6 +92,23 @@ export function MapStyleProvider({ children }) {
     return 'satellite';
   });
 
+  // In the Light theme, a visitor who has not picked a map style gets the light
+  // basemap. A manual choice always wins.
+  const [theme, setTheme] = useState(readTheme);
+  const [picked, setPicked] = useState(() => {
+    try {
+      return IDS.includes(localStorage.getItem(LS_KEY));
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    const sync = (e) => setTheme(e.detail);
+    window.addEventListener(THEME_EVENT, sync);
+    return () => window.removeEventListener(THEME_EVENT, sync);
+  }, []);
+  const activeId = !picked && theme === 'light' ? 'light' : styleId;
+
   // Only fetch the admin site default when the visitor has no local override.
   useEffect(() => {
     let active = true;
@@ -115,6 +133,7 @@ export function MapStyleProvider({ children }) {
   const setStyle = useCallback((id) => {
     if (!IDS.includes(id)) return;
     setStyleId(id);
+    setPicked(true);
     try {
       localStorage.setItem(LS_KEY, id);
     } catch {}
@@ -122,7 +141,12 @@ export function MapStyleProvider({ children }) {
 
   return (
     <MapStyleContext.Provider
-      value={{ styleId, style: byId(styleId), setStyleId: setStyle, styles: MAP_STYLES }}
+      value={{
+        styleId: activeId,
+        style: byId(activeId),
+        setStyleId: setStyle,
+        styles: MAP_STYLES,
+      }}
     >
       {children}
     </MapStyleContext.Provider>

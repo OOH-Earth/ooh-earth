@@ -1,69 +1,56 @@
-import { useState, useEffect } from 'react';
-import { Sun, Moon, Terminal, Bug, PenTool, Landmark } from 'lucide-react';
-import {
-  THEME_ORDER,
-  THEME_DEFAULT,
-  applyTheme,
-  fetchEnabledThemes,
-  readCachedThemes,
-  writeThemeCache,
-  resolveDefault,
-} from '@/lib/themes';
+import { useEffect, useState } from 'react';
+import { Sun, Moon, Terminal, Check } from 'lucide-react';
+import * as Menu from '@radix-ui/react-dropdown-menu';
+import { THEME_ORDER, THEME_EVENT, applyTheme, readTheme, saveTheme } from '@/lib/themes';
 
 const META = {
-  dark: { icon: Moon, label: 'Dark' },
   light: { icon: Sun, label: 'Light' },
+  dark: { icon: Moon, label: 'Dark' },
   matrix: { icon: Terminal, label: 'Matrix' },
-  beta: { icon: Bug, label: 'BETA' },
-  crafty: { icon: PenTool, label: 'Crafty' },
-  guild: { icon: Landmark, label: 'Guild' },
 };
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState(THEME_DEFAULT);
-  const [enabled, setEnabled] = useState(THEME_ORDER);
+  const [theme, setTheme] = useState(readTheme);
 
   useEffect(() => {
-    let active = true;
-    const stored = localStorage.getItem('ooh-theme');
-    const cached = readCachedThemes();
-    const initEnabled = cached ? THEME_ORDER.filter((t) => cached.includes(t)) : THEME_ORDER;
-    setEnabled(initEnabled);
-    const initial = stored && initEnabled.includes(stored) ? stored : resolveDefault(initEnabled);
-    setTheme(initial);
-    applyTheme(initial);
-
-    fetchEnabledThemes().then((all) => {
-      if (!active || !all) return;
-      writeThemeCache(all);
-      const list = THEME_ORDER.filter((t) => all.includes(t));
-      setEnabled(list);
-      setTheme((cur) => (list.includes(cur) ? cur : resolveDefault(list)));
-    });
-    return () => {
-      active = false;
-    };
+    applyTheme(readTheme());
+    const sync = (e) => setTheme(e.detail);
+    window.addEventListener(THEME_EVENT, sync);
+    return () => window.removeEventListener(THEME_EVENT, sync);
   }, []);
 
-  const cycle = () => {
-    const order = enabled.length ? enabled : THEME_ORDER;
-    const next = order[(order.indexOf(theme) + 1) % order.length];
-    setTheme(next);
-    try {
-      localStorage.setItem('ooh-theme', next);
-    } catch (e) {}
-    applyTheme(next);
-  };
-
-  const M = META[theme] || META[THEME_DEFAULT];
+  const Icon = META[theme].icon;
   return (
-    <button
-      onClick={cycle}
-      aria-label={`Theme: ${M.label}`}
-      className="flex items-center gap-2 border border-slate2 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone"
-    >
-      <M.icon className="h-3.5 w-3.5" />
-      <span className="hidden sm:inline md:max-lg:hidden">{M.label}</span>
-    </button>
+    <Menu.Root modal={false}>
+      <Menu.Trigger
+        aria-label={`Theme: ${META[theme].label}`}
+        className="flex min-h-9 items-center gap-2 border border-slate2 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone"
+      >
+        <Icon className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline md:max-lg:hidden">{META[theme].label}</span>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content
+          align="start"
+          sideOffset={4}
+          className="z-[2100] min-w-40 border border-slate2 bg-popover p-1 text-popover-foreground shadow-md"
+        >
+          <Menu.RadioGroup value={theme} onValueChange={saveTheme}>
+            {THEME_ORDER.map((id) => (
+              <Menu.RadioItem
+                key={id}
+                value={id}
+                className="relative flex min-h-11 cursor-pointer select-none items-center pl-8 pr-3 font-mono text-xs uppercase tracking-[0.2em] outline-none data-[highlighted]:bg-secondary data-[highlighted]:outline data-[highlighted]:outline-2 data-[highlighted]:-outline-offset-2 data-[highlighted]:outline-ozone"
+              >
+                <Menu.ItemIndicator className="absolute left-2">
+                  <Check className="h-4 w-4" />
+                </Menu.ItemIndicator>
+                {META[id].label}
+              </Menu.RadioItem>
+            ))}
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }

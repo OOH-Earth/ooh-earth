@@ -1352,7 +1352,7 @@ export default function Map() {
                       aria-expanded={toolsOpen}
                       aria-controls="map-tools-panel"
                       onClick={() => setToolsOpen((o) => !o)}
-                      className={`pointer-events-auto flex min-h-10 items-center gap-1.5 border px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] backdrop-blur-md transition-colors ${toolsOpen ? 'border-ozone bg-ozone text-void' : 'border-slate2 bg-void/80 text-darkgray hover:border-ozone hover:text-ozone'}`}
+                      className={`pointer-events-auto flex min-h-10 items-center gap-1.5 border px-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur-md transition-colors ${toolsOpen ? 'border-ozone bg-ozone text-void' : 'border-slate2 bg-void/80 text-darkgray hover:border-ozone hover:text-ozone'}`}
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" /> Tools
                       {attentionMode && (
