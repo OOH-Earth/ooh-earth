@@ -1,4 +1,3 @@
-# [OWNER TO CONFIRM] contact and policy before publishing.
 Contact: mailto:hello@ooh.earth
 Expires: 2027-12-18T00:00:00.000Z
 Preferred-Languages: en
