@@ -769,7 +769,8 @@ export default function Dashboard() {
                     Delete account
                   </div>
                   <p className="mt-0.5 text-[12px] leading-relaxed text-darkgray">
-                    Permanently sign out and remove your member session. This cannot be undone.
+                    Signs you out only. To delete your account and linked contributions, use
+                    Account, or email hello@ooh.earth.
                   </p>
                 </div>
                 <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
@@ -784,8 +785,8 @@ export default function Dashboard() {
                         Delete account?
                       </AlertDialogTitle>
                       <AlertDialogDescription className="font-mono text-[11px] leading-relaxed text-darkgray">
-                        This will sign you out permanently. To fully erase your stored data, contact
-                        Base44 support after confirming. This action cannot be undone.
+                        This signs you out. It does not delete your data. To delete your account and
+                        linked contributions, use the Account page or email hello@ooh.earth.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

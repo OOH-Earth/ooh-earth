@@ -55,6 +55,7 @@ import {
 ──────────────────────────────────────────────────────────── */
 
 import { roleOf, accessOf, agencyOf } from '@/lib/clearance';
+import { interpretDeletion } from '@/lib/accountDeletion';
 
 const ACCESS_BADGE = {
   admin: 'border-ozone/50 text-ozone',
@@ -321,12 +322,22 @@ export default function Account() {
 
   const deleteAccount = async () => {
     setDeleting(true);
+    setErr(null);
+    let outcome;
     try {
-      try {
-        await base44.functions.invoke('deleteMyAccount', { confirm: true });
-      } catch {
-        /* fall back to plain sign-out */
-      }
+      outcome = interpretDeletion(
+        await base44.functions.invoke('deleteMyAccount', { confirm: true }),
+      );
+    } catch {
+      outcome = interpretDeletion(null);
+    }
+    if (!outcome.signOut) {
+      setErr(outcome.message);
+      setDeleteOpen(false);
+      setDeleting(false);
+      return;
+    }
+    try {
       await base44.auth.logout('/');
     } catch {
       setDeleting(false);
@@ -752,7 +763,8 @@ export default function Account() {
                       Delete account
                     </div>
                     <p className="mt-0.5 text-[12px] leading-relaxed text-darkgray">
-                      Permanently sign out and remove your session. This cannot be undone.
+                      Delete your account and the contributions linked to it. Payment and on-chain
+                      records are retained. This cannot be undone.
                     </p>
                   </div>
                   <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
@@ -767,8 +779,10 @@ export default function Account() {
                           Delete account?
                         </AlertDialogTitle>
                         <AlertDialogDescription className="font-mono text-[11px] leading-relaxed text-darkgray">
-                          This signs you out permanently. To fully erase stored data, contact Base44
-                          support after confirming. This cannot be undone.
+                          This deletes your account, profile and the reports and checks linked to
+                          it. Uploaded image files may remain in storage until removed on request.
+                          Anonymous submissions cannot be linked to you and are not removed. Payment
+                          and on-chain records are retained. This cannot be undone.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>

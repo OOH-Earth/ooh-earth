@@ -12,7 +12,11 @@ export default defineConfig({
       legacySDKImports: process.env.BASE44_LEGACY_SDK_IMPORTS === 'true',
       hmrNotifier: true,
       navigationNotifier: true,
-      analyticsTracker: true,
+      // Page-view logging to /api/app-logs; only in the default 'on' mode.
+      // Set VITE_ANALYTICS_MODE=consent|off to remove the injection.
+      analyticsTracker: !['consent', 'off'].includes(
+        String(process.env.VITE_ANALYTICS_MODE || '').toLowerCase(),
+      ),
       visualEditAgent: true,
     }),
     react(),
