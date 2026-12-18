@@ -16,6 +16,10 @@ There are two app environments: **production** (the live app real people use) an
 
 If you're not sure whether something is "risky," treat it as risky.
 
+## Running the app locally
+
+`npm run dev` needs `VITE_BASE44_APP_ID` set (copy `.env.example` to `.env.local`). It refuses to start without it, and refuses the production app id unless `VITE_ALLOW_PRODUCTION_BACKEND=true` is also set. Ask a maintainer for the BACKUP/sandbox app id; nobody should ever ask you for, or send you, a password, token or access code.
+
 ## Working with the app safely
 
 - **Confirm your target before any write.** A single mistyped app identifier has caused an accidental edit to production before. Always confirm which environment you're operating on before a write or edit, and preview complex edits (dry-run) before applying them.
