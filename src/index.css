@@ -1700,37 +1700,37 @@ body.map-fullscreen .ooh-mobile-nav {
 }
 
 /* Matrix: dim green/pink text floors (same rule as Dark). */
-.matrix .text-silver\/30 {
+:where(.matrix) .text-silver\/30 {
   color: rgb(var(--c-silver) / 0.78);
 }
-.matrix .text-silver\/35 {
+:where(.matrix) .text-silver\/35 {
   color: rgb(var(--c-silver) / 0.78);
 }
-.matrix .text-silver\/40 {
+:where(.matrix) .text-silver\/40 {
   color: rgb(var(--c-silver) / 0.78);
 }
-.matrix .text-silver\/45 {
+:where(.matrix) .text-silver\/45 {
   color: rgb(var(--c-silver) / 0.78);
 }
-.matrix .text-silver\/50 {
+:where(.matrix) .text-silver\/50 {
   color: rgb(var(--c-silver) / 0.78);
 }
-.matrix .text-silver\/55 {
+:where(.matrix) .text-silver\/55 {
   color: rgb(var(--c-silver) / 0.78);
 }
-.matrix .text-flare\/50 {
+:where(.matrix) .text-flare\/50 {
   color: rgb(var(--c-flare) / 0.92);
 }
-.matrix .text-flare\/60 {
+:where(.matrix) .text-flare\/60 {
   color: rgb(var(--c-flare) / 0.92);
 }
-.matrix .text-flare\/70 {
+:where(.matrix) .text-flare\/70 {
   color: rgb(var(--c-flare) / 0.92);
 }
-.matrix .text-flare\/75 {
+:where(.matrix) .text-flare\/75 {
   color: rgb(var(--c-flare) / 0.92);
 }
-.matrix .text-flare\/80 {
+:where(.matrix) .text-flare\/80 {
   color: rgb(var(--c-flare) / 0.92);
 }
 

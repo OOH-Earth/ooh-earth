@@ -11,7 +11,7 @@ const LEGACY = { offwhite: 'light', beta: 'dark', crafty: 'dark', guild: 'dark' 
 
 export function resolveTheme(stored) {
   if (THEME_ORDER.includes(stored)) return stored;
-  return LEGACY[stored] || THEME_DEFAULT;
+  return Object.hasOwn(LEGACY, stored) ? LEGACY[stored] : THEME_DEFAULT;
 }
 
 // The saved value is never rewritten on load, so a rollback keeps old choices.

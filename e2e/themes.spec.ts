@@ -15,6 +15,8 @@ for (const [stored, expected] of [
   ['guild', 'dark'],
   ['matrix', 'matrix'],
   ['nonsense', 'light'],
+  ['constructor', 'light'],
+  ['__proto__', 'light'],
 ] as const) {
   test(`saved "${stored}" opens as ${expected}, from the first paint`, async ({ page }) => {
     expect(resolveTheme(stored)).toBe(expected);

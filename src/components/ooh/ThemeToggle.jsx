@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Sun, Moon, Terminal } from 'lucide-react';
+import { Sun, Moon, Terminal, Check } from 'lucide-react';
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Check } from 'lucide-react';
 import { THEME_ORDER, THEME_EVENT, applyTheme, readTheme, saveTheme } from '@/lib/themes';
 
 const META = {
@@ -41,7 +40,7 @@ export default function ThemeToggle() {
               <Menu.RadioItem
                 key={id}
                 value={id}
-                className="relative flex min-h-11 cursor-pointer select-none items-center pl-8 pr-3 font-mono text-xs uppercase tracking-[0.2em] outline-none data-[highlighted]:bg-secondary"
+                className="relative flex min-h-11 cursor-pointer select-none items-center pl-8 pr-3 font-mono text-xs uppercase tracking-[0.2em] outline-none data-[highlighted]:bg-secondary data-[highlighted]:outline data-[highlighted]:outline-2 data-[highlighted]:-outline-offset-2 data-[highlighted]:outline-ozone"
               >
                 <Menu.ItemIndicator className="absolute left-2">
                   <Check className="h-4 w-4" />
