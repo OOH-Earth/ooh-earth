@@ -101,7 +101,7 @@ export default function MapLayerToggle({ activeLayers, onToggle, hiddenLayerIds 
           {gi > 0 && <span className="h-4 w-px bg-slate2/40" />}
           <span
             className="layer-group-label shrink-0 font-mono text-[7px] font-bold uppercase tracking-[0.2em]"
-            style={{ color: group.color, '--lg': group.color }}
+            style={{ color: group.color, ...{ '--lg': group.color } }}
           >
             {group.label}
           </span>
