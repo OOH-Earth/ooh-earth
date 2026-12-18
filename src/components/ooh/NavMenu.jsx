@@ -515,7 +515,7 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
           <span className="mr-1 font-mono text-[9px] uppercase tracking-[0.3em] text-ozone">
             // Display &amp; audio
           </span>
-          <TypeEnhancer />
+          <TypeEnhancer inline />
           <RadioMiniPlayer />
         </div>
         <motion.div

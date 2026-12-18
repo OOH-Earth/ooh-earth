@@ -140,7 +140,12 @@ test('on phones text size and radio are reachable from the menu', async ({ page 
   ).toBeHidden();
   await page.getByRole('button', { name: 'Open menu' }).click();
   const tools = page.getByTestId('menu-display-audio');
-  await expect(tools.getByRole('button', { name: 'Adjust text size' })).toBeVisible();
+  await expect(tools.getByRole('group', { name: 'Text size' })).toBeVisible();
+  await tools.getByRole('button', { name: 'Text size Large' }).click();
+  await expect(tools.getByRole('button', { name: 'Text size Large' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(tools.getByRole('button', { name: 'Open radio' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();
