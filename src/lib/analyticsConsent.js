@@ -32,7 +32,10 @@ export function normalizeMode(value) {
   return MODES.includes(v) ? v : 'on';
 }
 
-// Pure decision function (unit-tested). `stored` is 'granted' | 'denied' | null.
+/**
+ * Pure decision function (unit-tested). `stored` is 'granted' | 'denied' | null.
+ * @param {{ mode?: unknown, stored?: string | null, gpc?: boolean, dnt?: string | null }} [options]
+ */
 export function resolveAnalyticsAllowed({ mode, stored, gpc, dnt } = {}) {
   const m = normalizeMode(mode);
   if (m === 'off') return false;
@@ -53,7 +56,7 @@ function readStored() {
 
 function buildMode() {
   try {
-    return normalizeMode(import.meta.env?.VITE_ANALYTICS_MODE);
+    return normalizeMode(/** @type {any} */ (import.meta).env?.VITE_ANALYTICS_MODE);
   } catch {
     return 'on';
   }
@@ -80,7 +83,8 @@ export function setAnalyticsConsent(granted) {
     /* storage unavailable: the choice applies to this load only */
   }
   try {
-    const layer = (window.dataLayer = window.dataLayer || []);
+    const w = /** @type {any} */ (window);
+    const layer = (w.dataLayer = w.dataLayer || []);
     layer.push(['consent', 'update', { analytics_storage: granted ? 'granted' : 'denied' }]);
   } catch {
     /* no window */
