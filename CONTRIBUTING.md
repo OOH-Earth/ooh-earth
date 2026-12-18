@@ -52,3 +52,11 @@ Copy in the app has a voice: punchy, direct, anarchist-inflected — never corpo
 Be decent. See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md). The short version: the movement is for everyone reclaiming public space, and there's no room here for harassment or for turning the work against the people it's meant to serve.
 
 Questions: open an issue or reach us at hello@outofhell.org.
+
+## Sensitive paths
+
+Changes under `.github/`, `base44/`, `scripts/`, `package.json`, `package-lock.json` and any payment, access or treasury function need a reviewer who reads **every changed line** (including lockfile changes and generated files), not just the summary.
+
+- Nobody working on this project will ever ask you for a credential, token, password or access code. If someone does, do not send it; report it privately (see [SECURITY.md](./SECURITY.md)).
+- Do not run tests, scripts or deployments against production, and do not create real submissions, uploads or payments there, without explicit written authorisation from a maintainer.
+- `.github/CODEOWNERS` is advisory: it requests a review but does not block a merge unless repository settings require code-owner review.
