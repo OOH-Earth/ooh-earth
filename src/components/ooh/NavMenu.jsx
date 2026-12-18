@@ -7,6 +7,8 @@ import { useAuth } from '@/lib/AuthContext';
 import { base44 } from '@/api/base44Client';
 import { useAuthGatedSubscribe } from '@/hooks/useAuthGatedSubscribe';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
+import TypeEnhancer from '@/components/ooh/TypeEnhancer';
+import RadioMiniPlayer from '@/components/ooh/radio/RadioMiniPlayer';
 import {
   X,
   Compass,
@@ -506,6 +508,16 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-10">
+        <div
+          className="relative mb-4 flex flex-wrap items-center gap-2 border-b border-slate2/40 pb-4"
+          data-testid="menu-display-audio"
+        >
+          <span className="mr-1 font-mono text-[9px] uppercase tracking-[0.3em] text-ozone">
+            // Display &amp; audio
+          </span>
+          <TypeEnhancer inline />
+          <RadioMiniPlayer />
+        </div>
         <motion.div
           variants={list}
           initial="hidden"

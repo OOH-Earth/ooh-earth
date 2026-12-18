@@ -1,13 +1,14 @@
 // @ts-nocheck -- intentionally excluded from typecheck (jsconfig.json), see TECHNICAL_DEBT_REGISTER.md
+import { resolveAppId } from '@/lib/resolveAppId';
+
 const isNode = typeof window === 'undefined';
 const windowObj = isNode ? { localStorage: new Map() } : window;
 const storage = windowObj.localStorage;
 
 // The production app id is public routing configuration, not a credential.
-// Keep it as the last-resort build fallback so a custom-domain/PWA build does
+// Keep it (in resolveAppId.js) as the last-resort PRODUCTION-build fallback so a custom-domain/PWA build does
 // not boot the SDK with a null app id when the hosting environment omitted the
 // Vite variable. A BACKUP build still supplies its own VITE_BASE44_APP_ID.
-const LIVE_APP_ID = '6a62213cff3ccbca88c04ff5';
 
 const toSnakeCase = (str) => {
   return str.replace(/([A-Z])/g, '_$1').toLowerCase();
@@ -42,6 +43,26 @@ const getAppParamValue = (paramName, { defaultValue = undefined, removeFromUrl =
   return null;
 };
 
+// Dev-only: show why nothing loaded instead of leaving a blank page, then stop (fail closed).
+const resolveAppIdOrExplain = () => {
+  try {
+    return resolveAppId({
+      envId: import.meta.env.VITE_BASE44_APP_ID,
+      dev: import.meta.env.DEV,
+      allowProduction: import.meta.env.VITE_ALLOW_PRODUCTION_BACKEND,
+    });
+  } catch (err) {
+    if (!isNode && typeof document !== 'undefined') {
+      const pre = document.createElement('pre');
+      pre.setAttribute('role', 'alert');
+      pre.style.cssText = 'white-space:pre-wrap;padding:24px;font:14px/1.5 monospace';
+      pre.textContent = err.message;
+      document.body.replaceChildren(pre);
+    }
+    throw err;
+  }
+};
+
 const getAppParams = () => {
   if (getAppParamValue('clear_access_token') === 'true') {
     storage.removeItem('base44_access_token');
@@ -51,7 +72,7 @@ const getAppParams = () => {
     // App identity must come from the build, never from a query string or a
     // persisted value. This prevents a stale installed-PWA bootstrap (or a
     // crafted URL) from switching the SDK to a different/nonexistent app.
-    appId: import.meta.env.VITE_BASE44_APP_ID || LIVE_APP_ID,
+    appId: resolveAppIdOrExplain(),
     token: getAppParamValue('access_token', { removeFromUrl: true }),
     fromUrl: getAppParamValue('from_url', { defaultValue: window.location.href }),
     functionsVersion: getAppParamValue('functions_version', {

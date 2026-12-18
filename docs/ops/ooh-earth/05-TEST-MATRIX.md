@@ -92,7 +92,7 @@ Not run: full desktop/mobile/refresh/route-transition/zero-results matrix for ev
 | BACKUP, anonymous, desktop | PASS | 0 WebSocket `construct` events (was 1 rejected attempt), 0 `connect_error` in console, `Location?...limit=500` still 200, only pre-existing unrelated console items (401 `User/me`, coingecko CORS, form-field a11y) |
 | BACKUP, anonymous, 390×844 mobile, `/map` | PASS | 0 WebSocket `construct` events, "LIVE" indicator + real data render correctly, screenshot clean |
 | BACKUP, authenticated (real JWT) | PASS | WebSocket connects, Engine.IO handshake + Socket.IO CONNECT SUCCESS (`40{"sid":...}`) both succeed, matching pre-mitigation behavior exactly |
-| BACKUP, authenticated, `/dashboard` (4 subscribe sites in one file) | PASS | admin console renders correctly (`ADILSMY@GMAIL.COM`, `ADMIN`, "IN QUEUE: 1"), zero console errors |
+| BACKUP, authenticated, `/dashboard` (4 subscribe sites in one file) | PASS | admin console renders correctly (`[OWNER-TEST-ACCOUNT]`, `ADMIN`, "IN QUEUE: 1"), zero console errors |
 | P0 request-dedup regression check | PASS — no regression | REST `Location` loading untouched by this change; separate code path, confirmed still healthy throughout |
 
 ## P0.1 realtime anon-subscribe mitigation — PRODUCTION deployment and verification, 2026-09-22 (executive authorization, git-reconciled)
@@ -131,7 +131,7 @@ Not run: full desktop/mobile/refresh/route-transition/zero-results matrix for ev
 | Build | PASS | `npm run build` clean |
 | Existing Playwright coverage (closest available) | PASS 2/2 | `account-menu-focus-restore.spec.ts` (unrelated to save flow, but nearest existing Account-page coverage) |
 | BACKUP deploy | PASS | `base44 site deploy --app-id 6a6748e009b947cb29591871`; app-id embedding re-verified (1 occurrence of BACKUP's id in the true entry file; 7 stray occurrences of production's id all traced to static `media.base44.com` OG-image URLs, confirmed benign) |
-| BACKUP, live, post-fix: broken field (`full_name`) | PASS — bug fixed | Same repro steps as before: heading/textbox now correctly revert to "Adil Younus" (true server value) after save, instead of showing the fake typed "TEST-FIX-VERIFY" text |
+| BACKUP, live, post-fix: broken field (`full_name`) | PASS — bug fixed | Same repro steps as before: heading/textbox now correctly revert to "[owner name]" (true server value) after save, instead of showing the fake typed "TEST-FIX-VERIFY" text |
 | BACKUP, live, post-fix: healthy field (`region`) | PASS — no regression | Changed to "Bangkok Test Region" → save → correctly persists and displays; reverted to empty afterward as cleanup |
 | Production write | SHIPPED, 2026-09-22 | Executive loop authorized autonomous release; deployed, verified, PR #270 merged `78286b2`, post-merge drift empty |
 

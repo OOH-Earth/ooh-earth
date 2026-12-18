@@ -18,7 +18,7 @@ Last updated: 2026-09-25 (Globe markers incident: PR #274 merged into `origin/ma
 - **Production app ID (CONFIRMED):** `6a62213cff3ccbca88c04ff5` — the real ID has 24 characters; an earlier-supplied candidate (`6a62213cff3ccbca880c04ff5`, 25 chars) was a typo with a spurious extra `0`.
 - **Production domain (CONFIRMED):** `oohearth.app` — Active, Base44-managed domain, connected to the above app.
 - **BACKUP app ID (CONFIRMED):** `6a6748e009b947cb29591871` — `https://ooh-earth-backup.base44.app`.
-- **Workspace (CONFIRMED):** both apps live in "Davidsidhom's Workspace" (owner: davidsidhom; `adil16smy@gmail.com` has editor access to both).
+- **Workspace (CONFIRMED):** both apps live in "[owner workspace]" (owner: [owner]; `[owner-test-account]` has editor access to both).
 - **GitHub connection (CONFIRMED):** production app is connected to `OOH-Earth/ooh-earth` (the same canonical repo as this checkout — "oohearth" org alias verified via redirect). One-way GitHub→Base44 pull; trigger condition (manual vs. webhook vs. on-merge) is **UNVERIFIED**.
 - **Preview vs. prod execution environments (CONFIRMED they exist, distinct from each other):** `base44 logs --env preview|prod` are genuinely separate. For this app, `--env prod` returns "No production logs found. Has this app been published?" — **INFERRED** (not confirmed by a runtime test) that "preview" is what actually serves real oohearth.app traffic today.
 
