@@ -101,6 +101,14 @@ export async function installRequestSpy(
       spy.stubbedExternal.add(url.hostname);
       return route.fulfill({ contentType: 'image/png', body: PNG_1X1 });
     }
+    // Light is the default theme, so Home's globe asks for the existing CARTO light basemap.
+    if (url.hostname.endsWith('basemaps.cartocdn.com')) {
+      spy.stubbedExternal.add(url.hostname);
+      if (/\.json(\?|$)/.test(url.pathname + url.search)) {
+        return route.fulfill({ json: { version: 8, sources: {}, layers: [] } });
+      }
+      return route.fulfill({ contentType: 'image/png', body: PNG_1X1 });
+    }
     if (IMAGE_HOSTS.includes(url.hostname)) {
       spy.stubbedExternal.add(url.hostname);
       return route.fulfill({ contentType: 'image/png', body: PNG_1X1 });
