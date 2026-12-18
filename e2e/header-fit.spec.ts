@@ -93,3 +93,55 @@ for (const route of ['/', '/about']) {
       .toEqual([]);
   });
 }
+
+// Regression: at phone widths the flex row shrank controls to 13-33px wide (Play 13px, Account 26px
+// with a blank icon). No header control may be narrower than 32px or shorter than 32px, in any theme,
+// and text size + radio must stay reachable from the phone menu.
+for (const theme of ['light', 'dark', 'matrix']) {
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [390, 844],
+    [844, 390],
+    [1366, 768],
+  ]) {
+    test(`header controls keep a usable size: ${theme} ${width}x${height}`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem('ooh-theme', t), theme);
+      await page.setViewportSize({ width, height });
+      await mockBase44(page, { user: null, locations: {} });
+      await page.goto('/about');
+      await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible({
+        timeout: 30_000,
+      });
+      const small = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            'header > div:first-child a, header > div:first-child button',
+          ),
+        ]
+          .map((el) => ({ el, b: el.getBoundingClientRect() }))
+          .filter(({ b }) => b.width > 0 && b.height > 0 && (b.width < 32 || b.height < 32))
+          .map(
+            ({ el, b }) =>
+              `${el.getAttribute('aria-label') || el.textContent} ${Math.round(b.width)}x${Math.round(b.height)}`,
+          ),
+      );
+      expect(small).toEqual([]);
+    });
+  }
+}
+
+test('on phones text size and radio are reachable from the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await mockBase44(page, { user: null, locations: {} });
+  await page.goto('/about');
+  await expect(
+    page.locator('header').getByRole('button', { name: 'Adjust text size' }),
+  ).toBeHidden();
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  const tools = page.getByTestId('menu-display-audio');
+  await expect(tools.getByRole('button', { name: 'Adjust text size' })).toBeVisible();
+  await expect(tools.getByRole('button', { name: 'Open radio' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();
+});
