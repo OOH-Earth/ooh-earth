@@ -1850,7 +1850,7 @@ function ConsoleView({ queue, onVerify, busy }) {
 function RosterView() {
   const PEOPLE = [
     [
-      'Founder',
+      '—',
       'Founder',
       'ADMIN',
       'role: admin',
