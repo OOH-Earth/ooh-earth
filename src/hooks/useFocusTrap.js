@@ -82,6 +82,10 @@ export function useFocusTrap(containerRef, open, { label } = {}) {
     // Deferred one frame -- transition-based overlays (CommandCenter) are
     // already mounted when `open` flips true, so the frame lets any
     // display/visibility change from the transition settle first.
+    // Try immediately as well: if the next frame is slow (busy page, throttled tab), a user's
+    // first Tab would otherwise run from the opener, outside the dialog. The frame retry below
+    // still covers overlays whose controls are not focusable until their transition has settled.
+    focusFirst();
     const raf = requestAnimationFrame(focusFirst);
 
     const onKeyDown = (e) => {

@@ -46,7 +46,7 @@ export default function TypeEnhancer({ inline = false }) {
             onClick={() => apply(p.pct)}
             aria-label={`Text size ${p.name}`}
             aria-pressed={pct === p.pct}
-            className={`flex h-10 min-w-10 items-center justify-center border px-2 font-mono text-[11px] font-bold transition-colors ${
+            className={`flex h-[44px] min-w-[44px] items-center justify-center border px-2 font-mono text-[11px] font-bold transition-colors ${
               pct === p.pct
                 ? 'border-ozone bg-ozone text-void'
                 : 'border-slate2 text-silver hover:border-ozone hover:text-ozone'

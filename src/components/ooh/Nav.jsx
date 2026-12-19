@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Crosshair, Menu, Tv, Map as MapIcon, Compass, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '@/components/ooh/ThemeToggle';
@@ -19,6 +19,14 @@ import { useCommandCenter } from '@/lib/commandCenterContext';
 
 export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);
+  // The menu is a modal dialog (focus trap + aria-modal). On close, focus returns to the
+  // control that opened it. useFocusTrap restores document.activeElement, which is <body>
+  // in browsers that do not focus a button on click, so the opener is refocused explicitly.
+  const menuOpenerRef = useRef(null);
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    requestAnimationFrame(() => menuOpenerRef.current?.focus());
+  }, []);
   const { startTour } = useWalkthrough();
   const { openCommand } = useCommandCenter();
   return (
@@ -91,6 +99,7 @@ export default function Nav() {
           </Link>
           <AccountMenu />
           <button
+            ref={menuOpenerRef}
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
             className="flex h-10 items-center gap-2 border border-slate2 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone md:h-8"
@@ -111,7 +120,7 @@ export default function Nav() {
 
       <TelemetryBar />
 
-      <NavMenu open={menuOpen} onClose={() => setMenuOpen(false)} onTour={startTour} />
+      <NavMenu open={menuOpen} onClose={closeMenu} onTour={startTour} />
     </header>
   );
 }
