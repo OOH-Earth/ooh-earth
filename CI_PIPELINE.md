@@ -23,6 +23,7 @@ push/PR ┤                       ├─ summary (PR comment, PR only)
 |---|---|---|
 | `lint-and-typecheck` | `npm run typecheck && npm run lint` | **Yes** |
 | `format-check` | `npm run format:check` (Prettier) | **Yes** — see below |
+| `server-security-entity-tests` | `npm run test:security-functions`, `test:server-functions` (Deno, mocked), `test:entities-preflight`; offline, no secrets | **Yes** once added to the required checks |
 | `build` | `npm run build`, uploads `dist/` + a bundle-size JSON as artifacts | **Yes** |
 | `e2e` | Downloads the `dist/` artifact, runs Playwright desktop chromium (`smoke.spec.ts` + `a11y.spec.ts`) against a `vite preview` server | **Yes** |
 | `e2e-mobile` | Same setup, runs the `mobile-chromium` project (gallery/upload/tag-counter feature specs, `testMatch`-scoped — see below) — added 2026-08-12, previously local/manual only | **Yes** |

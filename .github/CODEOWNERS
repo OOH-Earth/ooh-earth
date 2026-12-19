@@ -1,4 +1,4 @@
-# CODEOWNERS — real handle, not yet enforced
+# CODEOWNERS — real handle, ADVISORY ONLY (review is not required by this file)
 #
 # @AdilQuantum is the verified GitHub Admin and engineering owner (CI/CD,
 # security, releases, repo config — see ENGINEERING-WORKFLOW.md). Dave
@@ -19,21 +19,30 @@
 # Default: engineering owner reviews everything not claimed below.
 * @AdilQuantum
 
-# Unowned: paths Dependabot's own routine version-update PRs touch. A
-# pattern with no owner overrides the wildcard above for that path (real
-# GitHub CODEOWNERS syntax, not a workaround) -- it stops every Dependabot
-# PR from firing a "review requested... as a code owner" notification
-# (confirmed: ~30 such emails from one week's Dependabot wave, 2026-08-12),
-# without touching branch protection (require_code_owner_reviews is
-# already false, so this changes notification volume only, not any
-# enforced gate). Deliberate trade-off: a human PR touching only these
-# exact paths also won't request review -- acceptable today with one
-# active reviewer; revisit once there's a second one and human dependency
-# PRs are common enough to want that signal back.
-package.json
-package-lock.json
-/.github/dependabot.yml
-/.github/workflows/
+# Sensitive paths (security audit 2026-12). Only @AdilQuantum is a verified owner today, so every
+# rule names that handle; do not add handles that are not verified collaborators.
+# Later, point the payment and treasury rows at a second reviewer when one exists.
+#
+# Trade-off: package.json, package-lock.json and the workflow files were previously left unowned
+# to stop Dependabot's routine PRs sending ~30 "review requested" notifications a week. They are
+# owned again here because dependency and CI changes are supply-chain-sensitive; expect those
+# notifications back, or use a Dependabot-specific notification filter instead.
+/.github/ @AdilQuantum
+/base44/ @AdilQuantum
+/scripts/ @AdilQuantum
+package.json @AdilQuantum
+package-lock.json @AdilQuantum
+
+# Payment, access and treasury functions (also covered by /base44/ above; listed so a future
+# second reviewer can be assigned to exactly these).
+/base44/functions/createDonationCheckout/ @AdilQuantum
+/base44/functions/createPlanCheckout/ @AdilQuantum
+/base44/functions/createProductCheckout/ @AdilQuantum
+/base44/functions/createBillingPortal/ @AdilQuantum
+/base44/functions/donationStatus/ @AdilQuantum
+/base44/functions/stripeWebhook/ @AdilQuantum
+/base44/functions/investorAccess/ @AdilQuantum
+/base44/functions/cryptoWatch/ @AdilQuantum
 
 # Example specialisation — uncomment and fill in once there's a second
 # maintainer to assign:

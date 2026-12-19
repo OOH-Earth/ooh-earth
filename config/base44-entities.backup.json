@@ -15,6 +15,7 @@
     "LeadClaim",
     "Location",
     "LocationPhoto",
+    "LocationRelationship",
     "MediaCorp",
     "Mint",
     "OperationalHealth",
@@ -27,5 +28,13 @@
     "StripeEvent",
     "Subscription",
     "User"
+  ],
+  "reconciled": [
+    {
+      "date": "2026-12-18",
+      "added": "LocationRelationship",
+      "evidence": "base44/entities/LocationRelationship.jsonc exists in the repo (added by #255). An anonymous read-only GET of this entity on this app returned HTTP 200 while a nonexistent entity name returned 404 on the same app, so it already exists here. Deployed field-level schema was not compared.",
+      "requires_owner_confirmation": "approved_at refers to the original list; confirm this addition."
+    }
   ]
 }
