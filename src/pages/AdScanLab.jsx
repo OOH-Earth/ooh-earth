@@ -48,6 +48,9 @@ const SECTOR_LABELS = {
 };
 
 const MAX_PHOTOS = 9;
+// Views sent together for ONE analysis. Mirrors MAX_SCAN_IMAGES in
+// base44/functions/scanAd/handler.ts; photos past this stay as extra gallery views.
+const MAX_ANALYSED = 6;
 
 const SURFACE_TYPES = [
   'billboard',
@@ -71,9 +74,9 @@ const REVIEW_TEXT_FIELDS = [
 /**
  * Read-only strip of the photos in this scan. Rendered on every step so the
  * image never disappears once analysis starts. Each tile has its own loading
- * and error state; the cover (the only image sent to analysis) is labelled.
+ * and error state; the cover (the first view sent to analysis) is labelled.
  */
-function PhotoStrip({ photos }) {
+function PhotoStrip({ photos, analysis = null }) {
   const [state, setState] = useState({}); // url -> 'ok' | 'error'
   if (!photos.length) return null;
   return (
@@ -92,7 +95,7 @@ function PhotoStrip({ photos }) {
             ) : (
               <img
                 src={url}
-                alt={i === 0 ? 'Cover photo (analysed)' : `Extra photo ${i}`}
+                alt={i === 0 ? 'Cover photo' : `Photo ${i + 1}`}
                 className="h-full w-full object-cover"
                 onLoad={() => setState((p) => ({ ...p, [url]: 'ok' }))}
                 onError={() => setState((p) => ({ ...p, [url]: 'error' }))}
@@ -106,20 +109,39 @@ function PhotoStrip({ photos }) {
           </div>
         ))}
       </div>
-      <PhotoScopeNote count={photos.length} />
+      <PhotoScopeNote count={photos.length} analysis={analysis} />
     </div>
   );
 }
 
-function PhotoScopeNote({ count }) {
+// Says what is (before a scan) or was (after) analysed. After a scan the wording
+// comes from the response: a service that does not report images_submitted is
+// treated as cover-only, so the page never claims more than happened.
+function scopeNoteText(count, analysis) {
+  if (analysis) {
+    const { analysed, total } = analysis;
+    const rest = total - analysed;
+    if (total === 1) return 'This photo was analysed.';
+    const extras =
+      rest > 0
+        ? ` ${rest === 1 ? 'The other photo is' : `The other ${rest} photos are`} saved as extra views (not analysed).`
+        : '';
+    if (analysed === 1) return `Only the cover photo was analysed.${extras}`;
+    return `${analysed} photos were submitted together for one analysis as views of one location.${extras}`;
+  }
+  if (count <= 1) return 'This photo will be analysed.';
+  if (count <= MAX_ANALYSED)
+    return `${count} photos are sent with this scan, cover first. This note will say how many were actually analysed.`;
+  return `The cover and the next ${MAX_ANALYSED - 1} photos (${MAX_ANALYSED} of ${count}) are sent with this scan. The other ${count - MAX_ANALYSED} are saved as extra views and not analysed. This note will say how many were actually analysed.`;
+}
+
+function PhotoScopeNote({ count, analysis = null }) {
   return (
     <p
       data-testid="photo-scope-note"
       className="font-mono text-[10px] leading-relaxed text-silver/50"
     >
-      {count > 1
-        ? `Only the cover photo is analysed. The other ${count - 1} photo${count > 2 ? 's are' : ' is'} saved as extra views of the same location (not analysed).`
-        : 'This photo will be analysed.'}
+      {scopeNoteText(count, analysis)}
     </p>
   );
 }
@@ -147,6 +169,10 @@ export default function AdScanLab() {
   const uploadTrigger = useKeyboardFilePicker(uploading);
   const [scanning, setScanning] = useState(false);
   const [detection, setDetection] = useState(null);
+  // {analysed, total}: what the last scan reported analysing, shown after the scan.
+  const [analysis, setAnalysis] = useState(null);
+  // Synchronous guard against a double activation sending two paid analyses.
+  const scanningRef = useRef(false);
   const [review, setReview] = useState(null); // user-editable copy of AI fields; null while no ad detected
   const [cataloging, setCataloging] = useState(false);
   // The disabled={cataloging} attribute on the Catalog button only takes
@@ -251,13 +277,27 @@ export default function AdScanLab() {
   const makeCover = (i) => setPhotos((prev) => [prev[i], ...prev.filter((_, idx) => idx !== i)]);
 
   const runScan = async () => {
-    if (!photos.length) return;
+    if (!photos.length || scanningRef.current) return;
+    scanningRef.current = true;
+    // Snapshot: everything below describes the photos actually sent.
+    const snapshot = photos;
     setScanning(true);
     setDetection(null);
+    setAnalysis(null);
     setReview(null);
     setCataloged(null);
     try {
-      const resp = await base44.functions.invoke('scanAd', { file_url: photos[0] });
+      // One request, one report: the cover first, then the other views in order.
+      // file_url stays the cover so a service that only knows the single-image
+      // contract still analyses it.
+      const sent = snapshot.slice(0, MAX_ANALYSED);
+      const body =
+        sent.length > 1 ? { file_url: snapshot[0], file_urls: sent } : { file_url: snapshot[0] };
+      const resp = await base44.functions.invoke('scanAd', body);
+      const reported = Number(resp.data?.images_submitted);
+      const analysed =
+        Number.isInteger(reported) && reported >= 1 && reported <= sent.length ? reported : 1;
+      setAnalysis({ analysed, total: snapshot.length });
       const det = resp.data?.detection?.response || resp.data?.detection || resp.data;
       setDetection(det);
       // AI output is a starting draft, not a fact — seed the editable review
@@ -268,6 +308,7 @@ export default function AdScanLab() {
     } catch {
       toast({ title: 'Scan failed', variant: 'destructive' });
     } finally {
+      scanningRef.current = false;
       setScanning(false);
     }
   };
@@ -339,6 +380,7 @@ export default function AdScanLab() {
     gpsRef.current = {};
     setPhotos([]);
     setDetection(null);
+    setAnalysis(null);
     setReview(null);
     setCataloged(null);
     setPhotoCoords(null);
@@ -407,7 +449,7 @@ export default function AdScanLab() {
               {photos.length > 0 && (
                 <button
                   onClick={reset}
-                  className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-silver/40 transition-colors hover:text-ozone"
+                  className="flex min-h-11 items-center gap-1.5 px-2 font-mono text-[9px] uppercase tracking-[0.2em] text-silver/40 transition-colors hover:text-ozone"
                 >
                   <RotateCcw className="h-3 w-3" /> Clear all
                 </button>
@@ -440,50 +482,52 @@ export default function AdScanLab() {
             {photos.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {photos.map((url, i) => (
-                  <div
-                    key={`${url}-${i}`}
-                    className="relative h-20 w-20 overflow-hidden border border-slate2"
-                  >
-                    <img
-                      src={url}
-                      alt={i === 0 ? 'Cover photo (analysed)' : `Extra photo ${i}`}
-                      className="h-full w-full object-cover"
-                      onError={(ev) => {
-                        ev.currentTarget.style.visibility = 'hidden';
-                        ev.currentTarget.parentElement
-                          ?.querySelector('[data-img-error]')
-                          ?.classList.replace('hidden', 'flex');
-                      }}
-                    />
-                    <span
-                      data-img-error
-                      className="absolute inset-0 hidden items-center justify-center p-1 text-center font-mono text-[8px] uppercase text-flare"
-                    >
-                      Image failed to load
-                    </span>
-                    {i === 0 && (
-                      <span className="absolute left-0 top-0 bg-ozone px-1 font-mono text-[7px] font-bold uppercase tracking-[0.1em] text-void">
-                        Cover
+                  <div key={`${url}-${i}`} className="flex w-24 flex-col gap-1">
+                    <div className="relative h-24 w-24 overflow-hidden border border-slate2">
+                      <img
+                        src={url}
+                        alt={i === 0 ? 'Cover photo' : `Photo ${i + 1}`}
+                        className="h-full w-full object-cover"
+                        onError={(ev) => {
+                          ev.currentTarget.style.visibility = 'hidden';
+                          ev.currentTarget.parentElement
+                            ?.querySelector('[data-img-error]')
+                            ?.classList.replace('hidden', 'flex');
+                        }}
+                      />
+                      <span
+                        data-img-error
+                        className="absolute inset-0 hidden items-center justify-center p-1 text-center font-mono text-[8px] uppercase text-flare"
+                      >
+                        Image failed to load
                       </span>
-                    )}
-                    {i > 0 && (
+                      {i === 0 && (
+                        <span className="absolute left-0 top-0 bg-ozone px-1 font-mono text-[7px] font-bold uppercase tracking-[0.1em] text-void">
+                          Cover
+                        </span>
+                      )}
+                    </div>
+                    {/* Controls sit below the image so each target is at least 44px. */}
+                    <div className="flex items-stretch gap-1">
+                      {i > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => makeCover(i)}
+                          aria-label={`Use photo ${i + 1} as cover`}
+                          className="min-h-11 flex-1 border border-slate2 bg-void/80 px-1 font-mono text-[9px] uppercase tracking-[0.1em] text-silver hover:text-ozone"
+                        >
+                          Set cover
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => makeCover(i)}
-                        aria-label={`Use photo ${i + 1} as cover`}
-                        className="absolute bottom-0 left-0 right-0 bg-void/80 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-silver hover:text-ozone"
+                        onClick={() => removePhoto(i)}
+                        aria-label="Remove photo"
+                        className="ml-auto flex min-h-11 min-w-11 items-center justify-center border border-slate2 bg-void/80 text-silver transition-colors hover:text-flare"
                       >
-                        Set cover
+                        <X className="h-3.5 w-3.5" />
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removePhoto(i)}
-                      aria-label="Remove photo"
-                      className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center bg-void/80 text-silver transition-colors hover:text-flare"
-                    >
-                      <X className="h-2.5 w-2.5" />
-                    </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -519,7 +563,9 @@ export default function AdScanLab() {
             </span>
             <PhotoStrip photos={photos} />
             <span className="font-mono text-[9px] text-silver/40">
-              Only the cover photo is sent for analysis.
+              {photos.length > 1
+                ? `Sending ${Math.min(photos.length, MAX_ANALYSED)} photos with this scan, cover first${photos.length > MAX_ANALYSED ? `; the other ${photos.length - MAX_ANALYSED} stay as extra views` : ''}. The result reports how many were analysed.`
+                : 'Sending this photo for analysis.'}
             </span>
           </div>
         )}
@@ -529,7 +575,7 @@ export default function AdScanLab() {
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-silver/40">
               Step 03 — Detection results
             </div>
-            <PhotoStrip photos={photos} />
+            <PhotoStrip photos={photos} analysis={analysis} />
 
             {/* ── Detection dossier ── terminal window frame */}
             <div className="relative border border-slate2 bg-card crt-scanlines">
@@ -861,7 +907,7 @@ export default function AdScanLab() {
                 <button
                   type="button"
                   onClick={reset}
-                  className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-silver/60 transition-colors hover:text-ozone"
+                  className="flex min-h-11 items-center gap-1.5 px-2 font-mono text-[10px] uppercase tracking-[0.2em] text-silver/60 transition-colors hover:text-ozone"
                 >
                   <RotateCcw className="h-3 w-3" /> Scan another
                 </button>
