@@ -6,13 +6,13 @@ OOH Earth holds community donor funds and real user-submitted data. We take secu
 
 **Please do not open a public issue for security problems.**
 
-Report privately to **hello@outofhell.org** with:
+Report privately using GitHub's private vulnerability reporting: open the repository's **Security** tab, choose **Advisories**, then **Report a vulnerability** (direct link: https://github.com/OOH-Earth/ooh-earth/security/advisories/new). Include:
 
 - a description of the issue and where it lives,
 - steps to reproduce (or a proof of concept), and
 - the potential impact as you see it.
 
-We'll acknowledge your report, work with you on a fix, and credit you if you'd like once it's resolved. Please give us a reasonable window to patch before any public disclosure.
+The private report goes to the repository maintainers. We'll work with you on a fix, and credit you if you'd like once it's resolved. Please give us a reasonable window to patch before any public disclosure.
 
 ## Secrets
 
@@ -21,12 +21,15 @@ Secrets in this project live in the **environment**, accessed via `Deno.env.get(
 If you find a secret that has been committed to the repository or its history:
 
 1. **Don't** post it in a public issue or PR.
-2. Email **hello@outofhell.org** immediately so we can rotate the credential.
-3. We'll revoke and rotate the exposed secret and scrub it from history.
+2. Report it privately through the same **Report a vulnerability** form (not by email, not in an issue) so the credential can be rotated.
+3. We'll revoke and rotate the exposed secret.
 
 ## Scope
 
-The `main` branch is the supported, deployed version. Findings against `main` are the priority.
+Two things are supported, and they are not the same branch:
+
+- **Deployed code:** the live site is built from the production release line, the `maintenance/ui-release-base-infra` branch. Findings against what is live are the priority.
+- **Source:** the production release line and the default branch (`main`). `main` can lag the production line, so a report against `main` may already be fixed (or not yet present) in what is deployed; say which you tested.
 
 ## On-chain treasury
 
