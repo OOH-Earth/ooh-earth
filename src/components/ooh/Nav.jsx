@@ -37,7 +37,10 @@ export default function Nav() {
             <BrandMark className="h-5 w-5" />
           </Link>
           <BetaTag className="hidden sm:inline-flex" />
-          <TypeEnhancer />
+          {/* Phones: text size + radio live in the menu (see NavMenu) so no header control is squeezed below a usable size. */}
+          <div className="hidden sm:block">
+            <TypeEnhancer />
+          </div>
           <div className="hidden md:block">
             <DashboardDropdown />
           </div>
@@ -45,7 +48,9 @@ export default function Nav() {
 
         <div className="flex items-center gap-2 md:max-lg:flex-wrap md:max-lg:justify-end md:max-lg:gap-1">
           <OfflineSyncBadge />
-          <RadioMiniPlayer />
+          <div className="hidden sm:block">
+            <RadioMiniPlayer />
+          </div>
           <ThemeToggle />
           <span data-tour="theme" className="hidden md:flex items-center gap-1.5">
             <HapticsToggle />

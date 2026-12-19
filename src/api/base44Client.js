@@ -4,6 +4,7 @@ import { appParams } from '@/lib/app-params';
 import { buildViewportLocationQueries } from '@/lib/mapViewportQueries';
 import { withRetry } from '@/lib/withRetry';
 import { createDedupeInFlight } from '@/lib/dedupeInFlight';
+import { analyticsAllowed } from '@/lib/analyticsConsent';
 
 const { appId, token, functionsVersion, appBaseUrl } = appParams;
 
@@ -15,6 +16,9 @@ export const base44 = createClient({
   serverUrl: '',
   requiresAuth: false,
   appBaseUrl,
+  // Non-essential usage analytics only; auth/session traffic is unaffected.
+  // Default mode keeps today's behaviour. See src/lib/analyticsConsent.js.
+  analytics: { enabled: analyticsAllowed() },
 });
 
 // Page through the Location entity so counts and maps reflect the true total

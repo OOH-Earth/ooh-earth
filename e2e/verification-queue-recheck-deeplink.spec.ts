@@ -1,6 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mockBase44, ADMIN_USER, type MockDb } from './fixtures/mockBase44';
 
+// The shipped default is analytics mode 'consent' (nothing is collected without a stored grant),
+// so these instrumentation specs start from an explicit grant in this browser.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ooh_analytics_consent', 'granted'));
+});
+
 // Closes the one verified gap in the field-evidence flywheel (discovery
 // mission finding): PortalOps' Verification Priority Queue already knows
 // exactly which locations need checking and why (src/lib/geospatialIntelligence.js

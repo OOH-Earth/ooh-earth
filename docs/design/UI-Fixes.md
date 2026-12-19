@@ -294,7 +294,7 @@ supported default browser and is the authoritative check.
   the 6 `footer-nav-clearance` failures are identical on the live artifact; the nudge 320x640 globe case
   was a real 2px overlap and is fixed (UI-023). After the fixes: map overlay + bottom region + report
   clarity 82/82 on the final map/report code.
-- DevTools MCP in a real Chrome (member session verified as `justicejonas`, MEMBER, through the account menu
+- DevTools MCP in a real Chrome (member session verified as `[member-test-account]`, MEMBER, through the account menu
   on the production tab; that tab was only read): candidate `http://127.0.0.1:4314` (entry
   `index-C96Hiotp.js`, local only, API calls return 404 so no data and no writes) at 390x844: sheet above
   the nudge (643 < 651), nav clear, zoom column clear, Retry View in the sheet header; Tools opens (40px
@@ -343,9 +343,9 @@ the nudge (per-viewer convenience flag; it may have been set before).
 - Staging: `https://ooh-earth-backup.base44.app` (title prefix `[STAGE]`, banner "STAGE - NOT PRODUCTION"), entry
   `index-DPrJFKDf.js` = candidate `f2e2b06` built with the BACKUP app id; 372/373 files byte-identical (only the
   host-rewritten `sitemap.xml` differs, as in earlier qualifications).
-- Anonymous: isolated browser context. MEMBER: the Google chooser offered `justicejonas27@gmail.com`; Google then
+- Anonymous: isolated browser context. MEMBER: the Google chooser offered `[member-test-account]`; Google then
   required phone verification, which I did not attempt; the user completed the sign-in. The app's visible identity
-  is username `oohtestmember1`, role MEMBER, header initials "JU". The API token's subject is the justicejonas27
+  is username `oohtestmember1`, role MEMBER, header initials "JU". The API token's subject is the [member-test-account]
   address. A production login does not establish this staging session; they were separate.
 - Anonymous and MEMBER at 390x844 on `/map`: sheet bottom 643 < nudge top 651; zoom in/out, Expand, Tools all
   topmost; Tools opens above the sheet, Escape closes it and focus returns to the toggle, reopen works; sheet

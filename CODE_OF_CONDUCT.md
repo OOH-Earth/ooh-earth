@@ -14,7 +14,7 @@ OOH Earth is a movement to reclaim public space for the people who live in it. T
 
 Maintainers may edit, remove, or reject contributions, comments, and contributors that violate this code, and may block repeat or serious offenders from project spaces.
 
-To report a concern, contact **hello@outofhell.org**. Reports are handled discreetly.
+To report a concern, contact **hello@ooh.earth**. Reports are handled discreetly.
 
 ---
 

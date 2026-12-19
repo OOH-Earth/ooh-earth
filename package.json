@@ -35,6 +35,7 @@
     "test:ci-workflow-guard": "node --test scripts/ci-workflow-guard.test.mjs",
     "test:release-utils": "node --test scripts/release-utils.test.mjs",
     "test:release-evidence": "node --test scripts/release-evidence.test.mjs",
+    "test:privacy": "node --test src/lib/analyticsConsent.test.js src/lib/accountDeletion.test.js",
     "test:jarvis": "node --test src/lib/jarvisReasoning.test.js",
     "test:autopilot": "node --test src/lib/autopilotReasoning.test.js",
     "test:production-truth": "node --test src/lib/productionTruth.test.js",
@@ -48,6 +49,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:a11y": "playwright test a11y.spec.ts",
+    "test:app-id": "node --test src/lib/resolveAppId.test.js",
     "test:security-functions": "node scripts/server-function-security-check.mjs",
     "test:server-functions": "./node_modules/.bin/deno test --no-check base44/functions/tests/security.test.ts",
     "typecheck:functions": "cd base44/functions && deno check --node-modules-dir=none */entry.ts"
