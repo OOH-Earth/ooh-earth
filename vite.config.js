@@ -12,11 +12,10 @@ export default defineConfig({
       legacySDKImports: process.env.BASE44_LEGACY_SDK_IMPORTS === 'true',
       hmrNotifier: true,
       navigationNotifier: true,
-      // Page-view logging to /api/app-logs; only in the default 'on' mode.
-      // Set VITE_ANALYTICS_MODE=consent|off to remove the injection.
-      analyticsTracker: !['consent', 'off'].includes(
-        String(process.env.VITE_ANALYTICS_MODE || '').toLowerCase(),
-      ),
+      // Page-view logging to /api/app-logs is injected only when analytics are
+      // explicitly switched on at build time (VITE_ANALYTICS_MODE=on). The default
+      // ('consent') and 'off' builds do not inject it.
+      analyticsTracker: String(process.env.VITE_ANALYTICS_MODE || '').toLowerCase() === 'on',
       visualEditAgent: true,
     }),
     react(),

@@ -16,11 +16,15 @@
 // Auth, session and security collection is never routed through this module.
 //
 // Mode comes from VITE_ANALYTICS_MODE at build time:
-//   'on'      (default; today's behaviour) - collect unless the browser sends
-//             Global Privacy Control / Do Not Track, or the visitor opted out.
-//   'consent' - collect only after an explicit grant.
-//   'off'     - never collect.
-// Rollback = rebuild with VITE_ANALYTICS_MODE unset (or 'on').
+//   'consent' (DEFAULT) - collect only after an explicit grant stored in this
+//             browser. Nothing in the app grants it yet, so by default no
+//             app-controlled analytics are sent. A failing/blocked storage
+//             read counts as "no grant" (fail closed).
+//   'off'     - never collect, even with a stored grant.
+//   'on'      - collect unless the browser sends Global Privacy Control / Do
+//             Not Track, or a denial is stored. Must be chosen explicitly.
+// Rollback to the previous behaviour = rebuild with VITE_ANALYTICS_MODE=on.
+// This is not a consent-compliance mechanism and says nothing about the host.
 
 export const CONSENT_KEY = 'ooh_analytics_consent';
 export const MODES = ['on', 'consent', 'off'];
@@ -29,7 +33,7 @@ export function normalizeMode(value) {
   const v = String(value ?? '')
     .trim()
     .toLowerCase();
-  return MODES.includes(v) ? v : 'on';
+  return MODES.includes(v) ? v : 'consent';
 }
 
 /**
@@ -58,7 +62,7 @@ function buildMode() {
   try {
     return normalizeMode(/** @type {any} */ (import.meta).env?.VITE_ANALYTICS_MODE);
   } catch {
-    return 'on';
+    return 'consent';
   }
 }
 

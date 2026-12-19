@@ -26,7 +26,10 @@ If you find a secret that has been committed to the repository or its history:
 
 ## Scope
 
-The `main` branch is the supported, deployed version. Findings against `main` are the priority.
+Two things are supported, and they are not the same branch:
+
+- **Deployed code:** the live site is built from the production release line, the `maintenance/ui-release-base-infra` branch. Findings against what is live are the priority.
+- **Source:** the production release line and the default branch (`main`). `main` can lag the production line, so a report against `main` may already be fixed (or not yet present) in what is deployed; say which you tested.
 
 ## On-chain treasury
 
@@ -34,4 +37,4 @@ The project treasury is held in a multi-signature wallet with a public, verifiab
 
 ## Machine-readable contact
 
-`public/.well-known/security.txt` (served at `/.well-known/security.txt`) follows RFC 9116 and must be kept consistent with this file. Its `Expires` date needs renewing at least yearly.
+`public/.well-known/security.txt` (served at `/.well-known/security.txt`) follows RFC 9116 and must be kept consistent with this file. Its `Policy` link points at this file on the production release line; point it at `main` once `main` carries the same text. Its `Expires` date needs renewing at least yearly.

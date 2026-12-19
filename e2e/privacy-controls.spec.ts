@@ -28,15 +28,28 @@ async function visit(page: Page, path = '/') {
   };
 }
 
-test.describe('analytics gate: real app-controlled requests', () => {
-  test("default state: the SDK reports (today's behaviour is unchanged)", async ({ page }) => {
+test.describe('analytics gate (shipped default: consent mode): real app-controlled requests', () => {
+  test('default: nothing is sent, including the page-view logger', async ({ page }) => {
+    const { seen, go } = await visit(page);
+    const logs: string[] = [];
+    page.on('request', (r) => {
+      if (/\/app-logs\//.test(r.url())) logs.push(r.url());
+    });
+    await go();
+    expect(seen).toEqual([]);
+    expect(logs).toEqual([]);
+  });
+
+  test('after an explicit grant the SDK reports', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ooh_analytics_consent', 'granted'));
     const { seen, go } = await visit(page);
     await go();
     expect(seen.length).toBeGreaterThan(0);
   });
 
-  test('declined via Global Privacy Control: no analytics requests', async ({ page }) => {
+  test('a grant is overridden by Global Privacy Control', async ({ page }) => {
     await page.addInitScript(() => {
+      localStorage.setItem('ooh_analytics_consent', 'granted');
       Object.defineProperty(navigator, 'globalPrivacyControl', { value: true });
     });
     const { seen, go } = await visit(page);
@@ -44,7 +57,7 @@ test.describe('analytics gate: real app-controlled requests', () => {
     expect(seen).toEqual([]);
   });
 
-  test('declined via a stored choice persists across reloads', async ({ page }) => {
+  test('a stored denial persists across reloads', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('ooh_analytics_consent', 'denied'));
     const { seen, go } = await visit(page);
     await go();
@@ -54,7 +67,7 @@ test.describe('analytics gate: real app-controlled requests', () => {
     expect(seen).toEqual([]);
   });
 
-  test('storage failure: no crash, falls back to the default state', async ({ page }) => {
+  test('storage failure: no crash and no analytics (fails closed)', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
@@ -67,7 +80,7 @@ test.describe('analytics gate: real app-controlled requests', () => {
     const { seen, go } = await visit(page);
     await go();
     expect(filterCrashes(errors)).toEqual([]);
-    expect(seen.length).toBeGreaterThan(0);
+    expect(seen).toEqual([]);
   });
 });
 
