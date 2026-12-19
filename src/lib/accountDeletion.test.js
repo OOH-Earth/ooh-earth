@@ -7,10 +7,11 @@ test('completed signs out and says deleted', () => {
   assert.equal(r.signOut, true);
   assert.match(r.message, /deleted/);
 });
-test('partial signs out but tells the person the removal is unfinished', () => {
+test('partial stays signed in and tells the person the removal is unfinished', () => {
   const r = interpretDeletion({ status: 'partial' });
-  assert.equal(r.signOut, true);
-  assert.match(r.message, /could not be deleted/);
+  assert.equal(r.signOut, false, 'must stay on the page so the message is read');
+  assert.match(r.message, /only partly completed/);
+  assert.match(r.message, /still signed in/);
 });
 test('blocked, errors and unknown shapes never claim success or sign out', () => {
   for (const input of [{ data: { status: 'blocked' } }, undefined, null, {}, { data: {} }, 'x']) {

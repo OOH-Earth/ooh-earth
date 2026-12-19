@@ -15,10 +15,11 @@ export function interpretDeletion(response) {
     };
   }
   if (status === 'partial') {
+    // Stay signed in so the person actually reads this; a redirect would discard it.
     return {
       status,
-      signOut: true,
-      message: `Your account was removed, but some linked records could not be deleted. Email ${DELETION_CONTACT} to finish the removal. Some records (payments, on-chain history) are retained.`,
+      signOut: false,
+      message: `Deletion was only partly completed: some linked records could not be removed. Email ${DELETION_CONTACT} to finish the request. Payment and on-chain records are retained. You are still signed in; sign out when you are ready.`,
     };
   }
   return {
