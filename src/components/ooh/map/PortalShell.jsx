@@ -31,6 +31,8 @@ export default function PortalShell({
   live = undefined,
   unavailableNote = null,
   renderMap = null,
+  // Optional node shown above the results list. Not counted as a result.
+  listHeader = null,
 }) {
   const [selectedId, setSelectedId] = useState(null);
   const [hoverId, setHoverId] = useState(null);
@@ -58,6 +60,7 @@ export default function PortalShell({
 
   const resultsContent = (
     <div className="space-y-px">
+      {listHeader}
       {unavailableNote ? (
         <div className="p-6 text-center font-mono text-[10px] uppercase tracking-[0.25em] text-dim">
           // Unavailable

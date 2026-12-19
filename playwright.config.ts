@@ -73,6 +73,7 @@ export default defineConfig({
         'public-space-moderation.spec.ts',
         'founding-profile.spec.ts',
         'header-fit.spec.ts',
+        'wildlife-pollution-sandbox.spec.ts',
         'seo-delivery.spec.ts',
         'submission-recovery.spec.ts',
         'retry-containment.spec.ts',
