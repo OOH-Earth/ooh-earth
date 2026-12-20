@@ -43,6 +43,12 @@ jobs:
         run: npm run test:hydro
       - name: Playwright collection (no silently empty spec files)
         run: npm run test:collection
+      - name: Wildlife/Pollution sandbox unit tests (offline, mocked)
+        run: |
+          set -o pipefail
+          npm run test:observations 2>&1 | tee observations-tests.log
+          grep -Eq '^(ℹ|#) tests [1-9][0-9]*$' observations-tests.log
+          grep -Eq '^(ℹ|#) fail 0$' observations-tests.log
       - name: Typecheck
         run: |
           npm run typecheck > typecheck.log 2>&1; code=$?
