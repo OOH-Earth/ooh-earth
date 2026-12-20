@@ -39,7 +39,7 @@ Not copied from scanAd: any server quota/tenant-media shortcut. There is no serv
 - Wildlife welfare sentence is marked **[NEEDS CHECK against an official source]**.
 
 ## Tests
-- `npm run test:observations`: 31 unit tests (node --test), also run in CI by a step that fails on a missing script, a failing test or zero collection.
+- `npm run test:observations`: 33 unit tests (node --test), also run in CI by a step that fails on a missing script, a failing test or zero collection.
 - `e2e/wildlife-pollution-sandbox.spec.ts`: 20 flagged tests on chromium + mobile-chromium
   (`SANDBOX_E2E=1`, flagged build) and 2 default-build tests (routes absent).
 - Honest caveats: the Playwright sandbox spec runs only on a flagged build (CI builds the default one, so CI exercises just the
@@ -47,8 +47,11 @@ Not copied from scanAd: any server quota/tenant-media shortcut. There is no serv
   boundary**. Real protection needs server entities plus row-level rules proven on BACKUP.
 
 ## Known gaps (not fixed here)
-- Drafts keep the contributor's exact coordinates in `localStorage` on the device and are not purged on sign-out
-  (shared-device risk; `purgeOwner` exists but is not wired to anything).
+- Exact coordinates are NOT stored in drafts (the position fields are not saved and must be re-entered; a note
+  that looks like coordinates is dropped from the draft), and `backend.switchUser()` drops a signed-out user's mock
+  entries and exact coordinates from the tab's memory. What still persists in `localStorage` per account after
+  sign-out: draft note text, chosen category, and photo file names (shared-device risk; `purgeOwner` exists but is
+  not wired to sign-out).
 - `observed_at` defaults to the submission time when left empty and tolerates up to 24h in the future.
 - `sandboxEnabled()` in `config.js` and the literal check in `App.jsx` are two copies of the same exact-match rule.
 

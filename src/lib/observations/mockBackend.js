@@ -99,6 +99,7 @@ export function createMockBackend({ now = () => Date.now(), idGen } = {}) {
   /** @type {Map<string, any>} */ const observations = new Map();
   /** @type {Map<string, any>} */ const privateLocations = new Map(); // separate store, never listed
   /** @type {Map<string, string>} */ const opIndex = new Map(); // `${userId}|${op}` -> id
+  /** @type {string|null} */ let sessionUserId = null; // see switchUser()
   /** @type {Map<string, string>} */ const failures = new Map();
 
   const takeFailure = (op) => {
@@ -272,6 +273,25 @@ export function createMockBackend({ now = () => Date.now(), idGen } = {}) {
       }
       for (const k of [...opIndex.keys()]) if (k.startsWith(`${ctx.userId}|`)) opIndex.delete(k);
       return { deleted: n };
+    },
+
+    /**
+     * Session boundary: tell the mock which user is signed in (null = signed out). When the user
+     * changes or signs out, everything the PREVIOUS user created here (including their exact
+     * coordinates) is dropped, so a signed-out tab's memory holds none of it. Demo data only.
+     */
+    switchUser(userId) {
+      const next = userId ? String(userId) : null;
+      if (sessionUserId && sessionUserId !== next) {
+        for (const [id, r] of [...observations]) {
+          if (r.created_by_id !== sessionUserId) continue;
+          observations.delete(id);
+          privateLocations.delete(id);
+        }
+        for (const k of [...opIndex.keys()])
+          if (k.startsWith(`${sessionUserId}|`)) opIndex.delete(k);
+      }
+      sessionUserId = next;
     },
 
     /** Test-only inspection of the private store size (never exposed by the UI). */

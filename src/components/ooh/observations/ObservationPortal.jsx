@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Camera } from 'lucide-react';
 import PortalShell from '@/components/ooh/map/PortalShell';
 import { useAuth } from '@/lib/AuthContext';
@@ -23,6 +23,12 @@ export default function ObservationPortal({ domain }) {
   const [filter, setFilter] = useState('all');
   const [captureOpen, setCaptureOpen] = useState(false);
   const [tick, setTick] = useState(0);
+  // Session boundary: signing out (or switching account) drops the previous user's demo entries
+  // and their exact coordinates from this tab's memory.
+  useEffect(() => {
+    backend.switchUser(ctx?.userId ?? null);
+    setTick((t) => t + 1);
+  }, [ctx]);
 
   const data = useMemo(() => {
     void tick;

@@ -281,6 +281,33 @@ test.describe('sandbox UI (mocked)', () => {
     await expect(dlg(page).getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   });
 
+  test('discarding several drafts in a row removes each row', async ({ page }) => {
+    await setup(page);
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('ooh_obs_drafts_v1'))
+        localStorage.setItem(
+          'ooh_obs_drafts_v1',
+          JSON.stringify(
+            ['alpha', 'bravo'].map((n, i) => ({
+              id: `seed-${n}`,
+              owner: 'scout-wp',
+              domain: 'wildlife',
+              note: `note-${n}`,
+              saved_at: i + 1,
+            })),
+          ),
+        );
+    });
+    await open(page, '/wildlife');
+    const list = page.getByTestId('draft-list');
+    await expect(list).toContainText('note-alpha');
+    await expect(list).toContainText('note-bravo');
+    await page.getByRole('button', { name: /Discard draft note-bravo/ }).click();
+    await expect(list).not.toContainText('note-bravo');
+    await page.getByRole('button', { name: /Discard draft note-alpha/ }).click();
+    await expect(page.getByTestId('draft-list')).toHaveCount(0);
+  });
+
   test('after a save, closing and reopening starts a fresh form; drafts can be discarded', async ({
     page,
   }) => {

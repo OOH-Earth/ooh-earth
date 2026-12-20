@@ -183,10 +183,11 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
     reviewed,
   ]);
 
+  const [draftsTick, setDraftsTick] = useState(0); // bumps on every remove, even if the status text is unchanged
   const myDrafts = useMemo(
     () =>
       open && owner ? drafts.list(owner).filter((d) => d.domain === domain && d.id !== opId) : [],
-    [open, owner, domain, opId, saveState],
+    [open, owner, domain, opId, saveState, draftsTick],
   );
 
   const resume = (d) => {
@@ -431,6 +432,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                             aria-label={`Discard draft ${d.note ? d.note.slice(0, 20) : 'untitled'}`}
                             onClick={() => {
                               drafts.remove(owner, d.id);
+                              setDraftsTick((n) => n + 1);
                               setSaveState('Draft discarded.');
                             }}
                           >

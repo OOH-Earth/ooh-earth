@@ -2,8 +2,9 @@ import { createDraftStore } from '@/lib/observations/draftStore';
 import { createMockBackend } from '@/lib/observations/mockBackend';
 
 // One in-memory MOCK backend per page load. It resets on reload and is never persisted, so
-// exact coordinates are not written anywhere by this mock except the contributor's own draft.
-// No Base44 entity, function or upload is touched.
+// exact coordinates are not written anywhere by this mock (drafts store no coordinates either),
+// and switchUser() drops a signed-out user's entries. No Base44 entity, function or upload is
+// touched.
 export const backend = createMockBackend();
 export const drafts = createDraftStore();
 export const SANDBOX_MODERATOR = { userId: 'sandbox-moderator', role: 'moderator' };

@@ -713,3 +713,15 @@ test('drafts never store coordinates, and drop a note that looks like coordinate
   assert.equal(store.get('alice', 'd1').note, 'fine note');
   assert.equal(store.get('alice', 'd2').note, '');
 });
+
+test("signing out or switching user drops the previous user's entries and exact coordinates", () => {
+  const b = createMockBackend();
+  const alice = { userId: 'alice', role: 'user' };
+  b.switchUser('alice');
+  b.submit(alice, 'wildlife', base());
+  assert.equal(b._privateCount(), 1);
+  assert.equal(b.listMine(alice, 'wildlife').length, 1);
+  b.switchUser(null); // sign out
+  assert.equal(b._privateCount(), 0);
+  assert.deepEqual(b.listMine(alice, 'wildlife'), []);
+});
