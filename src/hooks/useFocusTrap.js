@@ -22,12 +22,20 @@ const FOCUSABLE_SELECTOR =
  *
  * @param {import('react').RefObject<HTMLElement>} containerRef
  * @param {boolean} open
- * @param {{label?: string, immediateFocus?: boolean}} [options] immediateFocus: also try to move
+ * @param {{label?: string, immediateFocus?: boolean, restoreFocus?: boolean}} [options]
+ *   restoreFocus (default true): set false on all but one of several traps that open together
+ *   (NavMenu), so a later trap that captured a control inside the first trap's panel cannot
+ *   overwrite the first trap's restore to the real opener.
+ *   immediateFocus: also try to move
  *   focus onto a control synchronously (not only on the next frame). Opt-in: only for overlays
  *   whose controls are focusable the moment they mount, so a slow frame cannot leave a first Tab
  *   running from the opener. Other overlays keep the frame-only behaviour.
  */
-export function useFocusTrap(containerRef, open, { label, immediateFocus = false } = {}) {
+export function useFocusTrap(
+  containerRef,
+  open,
+  { label, immediateFocus = false, restoreFocus = true } = {},
+) {
   const previouslyFocused = useRef(null);
 
   useEffect(() => {
@@ -117,7 +125,7 @@ export function useFocusTrap(containerRef, open, { label, immediateFocus = false
       cancelAnimationFrame(raf);
       container.removeEventListener('keydown', onKeyDown);
       const toRestore = previouslyFocused.current;
-      if (toRestore && typeof toRestore.focus === 'function') toRestore.focus();
+      if (restoreFocus && toRestore && typeof toRestore.focus === 'function') toRestore.focus();
     };
-  }, [open, containerRef, label, immediateFocus]);
+  }, [open, containerRef, label, immediateFocus, restoreFocus]);
 }

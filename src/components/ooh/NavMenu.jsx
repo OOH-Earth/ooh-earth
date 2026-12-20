@@ -695,7 +695,13 @@ export default function NavMenu({ open, onClose, onLeave = onClose, onTour }) {
   const mobilePanelRef = useRef(null);
   const desktopPanelRef = useRef(null);
   useFocusTrap(mobilePanelRef, open, { label: 'Navigation menu', immediateFocus: true });
-  useFocusTrap(desktopPanelRef, open, { label: 'Navigation menu', immediateFocus: true });
+  // Only the first trap restores focus: it captures the real opener before any focus moves; the
+  // second would capture a control inside the first panel and overwrite that restore on close.
+  useFocusTrap(desktopPanelRef, open, {
+    label: 'Navigation menu',
+    immediateFocus: true,
+    restoreFocus: false,
+  });
   const { openGroups, toggleGroup } = useGroupDisclosure();
 
   useEffect(() => {

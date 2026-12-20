@@ -262,3 +262,38 @@ for (const vp of [
     expect(Date.now() - t0).toBeLessThan(5000);
   });
 }
+
+// Records every focus change from the click until the dialog is gone. A retrying toBeFocused()
+// would hide focus landing on the closing dialog first, so assert the actual sequence.
+for (const how of ['Escape', 'Close button'] as const) {
+  test(`${how}: focus never lands back inside the closing dialog after it reaches the opener`, async ({
+    page,
+  }) => {
+    const { opener, dialog } = await open(page, 'light', 'pointer');
+    await page.evaluate((css) => {
+      const w = window as unknown as { __f: string[] };
+      w.__f = [];
+      document.addEventListener(
+        'focusin',
+        (e) => {
+          const t = e.target as HTMLElement;
+          const inDlg = !!t.closest(css);
+          w.__f.push(`${inDlg ? 'dialog' : 'page'}:${t.getAttribute('aria-label') || t.tagName}`);
+        },
+        true,
+      );
+    }, dialogCss);
+    if (how === 'Escape') await page.keyboard.press('Escape');
+    else await dialog.getByRole('button', { name: 'Close menu' }).click();
+    await expect(page.locator(dialogSel)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    const seq = await page.evaluate(() => (window as unknown as { __f: string[] }).__f);
+    const firstOpener = seq.indexOf('page:Open menu');
+    expect(firstOpener, seq.join(' > ')).toBeGreaterThanOrEqual(0);
+    expect(
+      seq.slice(firstOpener).filter((x) => x.startsWith('dialog:')),
+      seq.join(' > '),
+    ).toEqual([]);
+    expect(seq[seq.length - 1], seq.join(' > ')).toBe('page:Open menu');
+  });
+}
