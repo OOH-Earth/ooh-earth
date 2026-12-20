@@ -73,10 +73,7 @@ export function useFocusTrap(containerRef, open, { label } = {}) {
     const focusFirst = (immediate = false) => {
       // A user may already have focused an input before this deferred frame runs.
       // Preserve that choice rather than stealing focus during typing.
-      // The container itself is only a fallback holder (set below when nothing was focusable
-      // yet), so a later attempt may still move focus onto a real control once one is.
-      const active = document.activeElement;
-      if (container.contains(active) && active !== container) return;
+      if (container.contains(document.activeElement)) return;
       const focusables = getFocusable();
       if (focusables.length) {
         focusables[0].focus();
