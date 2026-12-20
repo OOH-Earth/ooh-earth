@@ -149,6 +149,8 @@ test.describe('sandbox UI (mocked)', () => {
     await expect(dlg(page).getByRole('radio', { name: 'Hidden' })).toBeVisible();
     await next(page);
     await dlg(page).getByLabel('Category').selectOption('litter');
+    await dlg(page).getByLabel('Note (optional)').fill('bags at 51.50735, -0.12776');
+    await expect(page.getByTestId('coordinate-warning')).toBeVisible();
     await dlg(page).getByLabel('Note (optional)').fill('This is toxic waste caused by a factory');
     await expect(page.getByTestId('wording-warning')).toBeVisible();
     await dlg(page).getByLabel('Note (optional)').fill('Some bags next to the path.');

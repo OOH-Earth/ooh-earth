@@ -9,6 +9,7 @@ import { MAX_NOTE_CHARS, MAX_PHOTOS } from '@/lib/observations/limits';
 import { categoriesFor, categoryField, PUBLICATION_PERMISSIONS } from '@/lib/observations/taxonomy';
 import { gridCell, POSITION_POLICY, validateCoordinates } from '@/lib/observations/location';
 import { screenPollutionText } from '@/lib/observations/neutralText';
+import { looksLikeCoordinates } from '@/lib/observations/mockBackend';
 import {
   AI_CONFIDENCE_NOTE,
   AI_LABEL,
@@ -259,6 +260,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
       ? gridCell(coords.lat, coords.lng, POSITION_POLICY.pollution.cellDeg)
       : null;
   const wording = domain === 'pollution' ? screenPollutionText(note) : { flagged: false };
+  const coordInNote = looksLikeCoordinates(note);
   const sum = photoSummary(photos);
   const detailsOk = !!category && note.length <= MAX_NOTE_CHARS;
   const stepOk = {
@@ -492,7 +494,8 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                           {p.name} · {p.status}
                           {p.error ? `: ${p.error}` : ''}
                         </span>
-                        {p.status === 'failed' && (
+                        {/* Retry only when the file was kept (oversized files are never stored) */}
+                        {p.status === 'failed' && files.current.has(p.id) && (
                           <button
                             className={`${btnGhost} px-2`}
                             onClick={() => {
@@ -517,6 +520,11 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                           aria-label={`Remove ${p.name}`}
                           onClick={() => {
                             files.current.delete(p.id);
+                            if (photos.aiPhotoId === p.id) {
+                              // the suggestion described this photo; it no longer applies
+                              setAi(null);
+                              setReviewed(false);
+                            }
                             dispatch({ type: 'remove', id: p.id });
                           }}
                         >
@@ -632,6 +640,16 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                     >
                       This wording states a cause, a substance or a danger. Describe only what you
                       can see. A moderator will check the wording.
+                    </p>
+                  )}
+                  {coordInNote && (
+                    <p
+                      role="status"
+                      data-testid="coordinate-warning"
+                      className="border border-flare/60 p-2 text-[12px] text-flare"
+                    >
+                      This note looks like it contains a location. Notes are never shown publicly,
+                      but remove it if you did not mean to include one.
                     </p>
                   )}
                   <label className="block text-[12px] text-dim">

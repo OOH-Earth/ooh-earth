@@ -42,7 +42,12 @@ export const ERROR_COPY = {
   note_too_long: 'The note is too long.',
   review_required: 'Confirm that you reviewed your entry and the AI suggestion.',
   too_many_pending: 'You have too many entries waiting for review. Wait for some to be reviewed.',
-  invalid_observed_at: 'The date and time cannot be in the future.',
+  invalid_observed_at: 'Check the date and time. It cannot be more than a day ahead.',
+  invalid_permission: 'Choose who may see this entry.',
+  invalid_operation_id: 'Could not send this entry. Close the form and try again.',
+  invalid_domain: 'This form is not available.',
+  forbidden: 'You cannot change this entry.',
+  not_found: 'That entry no longer exists.',
   server_error:
     'Could not save. Nothing was sent. If you try again, a second report might be created.',
   network: 'Could not reach the service. Nothing was sent.',

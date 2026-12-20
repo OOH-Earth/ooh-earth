@@ -46,7 +46,7 @@ export default function ObservationPortal({ domain }) {
   const items = base.filter(
     (r) =>
       (showingMine || filter === 'all' || r.category === filter) &&
-      (!q || `${r.note} ${r.category}`.toLowerCase().includes(q)),
+      (!q || `${r.note} ${r.category} ${labelFor(r.category)}`.toLowerCase().includes(q)),
   );
 
   const counts = {};
