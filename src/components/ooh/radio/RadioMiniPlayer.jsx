@@ -36,7 +36,9 @@ export default function RadioMiniPlayer({ touch = false }) {
   } = useRadio();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  // Phone menu passes touch: every target in the player is at least 44x44 CSS px.
+  // Phone menu passes touch: the toggle, play/prev/next, mute and station rows are at least 44 CSS px.
+  // The volume slider itself is unchanged (4px track): a taller slider's rendering is unverified
+  // outside Chrome, so it is still a small touch target.
   const H = touch ? 'h-[44px]' : 'h-8';
   const W = touch ? 'w-[44px]' : 'w-8';
   const WS = touch ? 'w-[44px]' : 'w-7';
