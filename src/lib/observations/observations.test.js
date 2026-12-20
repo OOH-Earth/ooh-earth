@@ -56,7 +56,7 @@ test('sandbox flag fails closed: only the exact value "on" enables it', () => {
   assert.equal(sandboxEnabled({ VITE_SANDBOX_WILDLIFE_POLLUTION: 'true' }), false);
   assert.equal(sandboxEnabled({ VITE_SANDBOX_WILDLIFE_POLLUTION: '1' }), false);
   assert.equal(sandboxEnabled({ VITE_SANDBOX_WILDLIFE_POLLUTION: 'on' }), true);
-  assert.equal(sandboxEnabled({ VITE_SANDBOX_WILDLIFE_POLLUTION: 'ON' }), true);
+  assert.equal(sandboxEnabled({ VITE_SANDBOX_WILDLIFE_POLLUTION: 'ON' }), false); // exact match only
   assert.equal(sandboxEnabled(), false); // no env at all (node)
 });
 
@@ -612,4 +612,82 @@ test('toPublicProjection only emits whitelisted keys', () => {
     'public_cell',
     'public_position',
   ]);
+});
+
+// --- review follow-ups -----------------------------------------------------------------------
+
+test('wildlife free text is never public, whatever it says; pollution text is withheld only when it reads like a location', () => {
+  const be = createMockBackend();
+  const w = be.submit(alice, 'wildlife', base({ note: 'nest in the old oak by the bridge' }));
+  be.moderate(mod, w.id, 'approved');
+  const [pw] = be.listPublic('wildlife');
+  assert.equal(pw.note, '');
+  assert.equal(pw.note_withheld, true);
+  assert.equal(be.listMine(alice, 'wildlife')[0].note, 'nest in the old oak by the bridge'); // owner still sees it
+  const p = be.submit(alice, 'pollution', base({ category: 'litter', note: 'bags by the path' }));
+  be.moderate(mod, p.id, 'approved');
+  assert.equal(be.listPublic('pollution')[0].note, 'bags by the path');
+});
+
+test('coordinate-looking text is recognised in many written forms', () => {
+  for (const t of [
+    'nest at 51.50, -0.12',
+    '51.5 -0.1',
+    'at 51.5 N, 0.1 W',
+    '40 42 46 N 74 0 21 W',
+    "40° 42' N",
+    '9C3XGV4G+2R',
+    '///filled.count.soap',
+    'lat 51.50735 lng -0.12776',
+  ])
+    assert.equal(looksLikeCoordinates(t), true, t);
+  for (const t of ['Two birds near the lake at 6.30 pm', 'about 3 bags', 'a bag by the path'])
+    assert.equal(looksLikeCoordinates(t), false, t);
+});
+
+test('coordinates must be plain decimal numbers; grid cells stay inside the valid range at the edges', () => {
+  for (const v of ['1e1', '0x10', '1,5', 'NaN', '--5', ''])
+    assert.equal(validateCoordinates(v, '10').ok, false, v);
+  assert.equal(validateCoordinates(' 51.5 ', '-0.12').ok, true);
+  const edge = gridCell(90, 180, 0.01);
+  assert.ok(edge.lat <= 90 && edge.lng <= 180, JSON.stringify(edge));
+  const sw = gridCell(-90, -180, 0.01);
+  assert.ok(sw.lat >= -90 && sw.lng >= -180);
+});
+
+test('the sandbox flag is an exact match only', () => {
+  assert.equal(sandboxEnabled({ VITE_SANDBOX_WILDLIFE_POLLUTION: 'On' }), false);
+  assert.equal(sandboxEnabled({ VITE_SANDBOX_WILDLIFE_POLLUTION: ' on' }), false);
+});
+
+test('a draft store survives a localStorage that throws on access', () => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() {
+      throw new Error('SecurityError');
+    },
+  });
+  try {
+    const store = createDraftStore(); // default storage resolved safely
+    assert.deepEqual(store.list('alice'), []);
+    assert.equal(store.save('alice', { id: 'd1', domain: 'wildlife' }).ok, false);
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'localStorage', had);
+    else delete globalThis.localStorage;
+  }
+});
+
+test('discarding a draft frees space under the per-owner cap', () => {
+  const mem = new Map();
+  const store = createDraftStore({
+    getItem: (k) => mem.get(k) ?? null,
+    setItem: (k, v) => mem.set(k, v),
+  });
+  for (let i = 0; i < MAX_DRAFTS_PER_OWNER; i++)
+    assert.equal(store.save('alice', { id: `d${i}`, domain: 'wildlife' }).ok, true);
+  assert.equal(store.save('alice', { id: 'extra', domain: 'wildlife' }).error, 'too_many_drafts');
+  store.remove('alice', 'd0');
+  assert.equal(store.save('alice', { id: 'extra', domain: 'wildlife' }).ok, true);
+  assert.equal(store.get('bob', 'extra'), null);
 });

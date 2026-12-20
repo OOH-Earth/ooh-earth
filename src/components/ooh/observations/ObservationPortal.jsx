@@ -23,22 +23,22 @@ export default function ObservationPortal({ domain }) {
   const [filter, setFilter] = useState('all');
   const [captureOpen, setCaptureOpen] = useState(false);
   const [tick, setTick] = useState(0);
-  const [loadError, setLoadError] = useState('');
 
   const data = useMemo(() => {
     void tick;
     try {
-      setLoadError('');
       return {
         pub: backend.listPublic(domain),
         mine: ctx ? backend.listMine(ctx, domain) : [],
+        error: '',
       };
     } catch (e) {
-      setLoadError(errorMessage(e?.code));
-      return { pub: [], mine: [] };
+      return { pub: [], mine: [], error: errorMessage(e?.code) };
     }
   }, [domain, ctx, tick]);
 
+  const loadError = data.error;
+  const labelFor = (v) => categoriesFor(domain).find((c) => c.value === v)?.label ?? v;
   const refresh = useCallback(() => setTick((n) => n + 1), []);
   const showingMine = filter === 'mine';
   const base = showingMine ? data.mine : data.pub;
@@ -67,14 +67,14 @@ export default function ObservationPortal({ domain }) {
         .filter((r) => r.public_position === 'approximate' && r.public_cell)
         .map((r) => ({
           id: r.id,
-          title: r.category,
+          title: labelFor(r.category),
           type: 'other',
           address: '',
           lat: r.public_cell.lat,
           lng: r.public_cell.lng,
           image: null,
           link: '',
-          status: 'verified',
+          status: 'approved', // approval is not verification; the map must not say "verified"
           status_updated_at: null,
           created_by_id: null,
           created_date: null,

@@ -31,8 +31,21 @@ const STATUSES = ['approved', 'rejected', 'removed'];
 
 // Text that looks like a coordinate pair or a what3words-style address would defeat location
 // hiding if it were published verbatim.
-const COORD_IN_TEXT =
-  /-?\d{1,3}\.\d{3,}\s*[,;/ ]\s*-?\d{1,3}\.\d{3,}|\b\d{1,3}°\s*\d{1,2}['′]|\/\/\/\w+\.\w+\.\w+/;
+// Detection can never be complete, so it is only a second line of defence: wildlife free text is
+// never published at all (see toPublicProjection). For pollution, anything that reads like a
+// coordinate is withheld; a false positive only means the note stays private, which is safe.
+const COORD_IN_TEXT = new RegExp(
+  [
+    String.raw`-?\d{1,3}\.\d+\s*[,;/ ]\s*-?\d{1,3}\.\d+`, // decimal pair
+    String.raw`-?\d{1,3}\.\d{3,}\D{0,10}-?\d{1,3}\.\d{3,}`, // precise pair with words between
+    String.raw`\b\d{1,3}(?:\.\d+)?\s*°`, // degrees
+    String.raw`\b\d{1,3}(?:\.\d+)?\s*[NS]\b[\s,;]*\d{1,3}(?:\.\d+)?\s*[EW]\b`, // 51.5 N 0.1 W
+    String.raw`\b\d{1,3}\s+\d{1,2}\s+\d{1,2}(?:\.\d+)?\s*[NS]\b`, // 40 42 46 N
+    String.raw`\b[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,}`, // Plus Code
+    String.raw`\/\/\/\w+\.\w+\.\w+`, // what3words style
+  ].join('|'),
+  'i',
+);
 export const looksLikeCoordinates = (t) => COORD_IN_TEXT.test(String(t ?? ''));
 
 export function toOwnerView(r) {
@@ -58,7 +71,8 @@ export function toOwnerView(r) {
 
 // Strict whitelist. Add a field here only after deciding it is safe to publish.
 export function toPublicProjection(r) {
-  const noteWithheld = looksLikeCoordinates(r.note);
+  // Wildlife: free text is never public (a nest or den can be given away in words).
+  const noteWithheld = r.domain === 'wildlife' || looksLikeCoordinates(r.note);
   return {
     id: r.id,
     domain: r.domain,

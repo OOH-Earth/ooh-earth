@@ -267,6 +267,39 @@ test.describe('sandbox UI (mocked)', () => {
     await expect(dlg(page).getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   });
 
+  test('after a save, closing and reopening starts a fresh form; drafts can be discarded', async ({
+    page,
+  }) => {
+    await setup(page);
+    await toDetails(page, '/wildlife');
+    await dlg(page).getByLabel('Group').selectOption('birds');
+    await next(page);
+    await dlg(page).getByRole('button', { name: 'Send for review' }).click();
+    await expect(page.getByTestId('saved-pending')).toBeVisible();
+    await dlg(page).getByRole('button', { name: 'View my submissions' }).click();
+    await expect(dlg(page)).toHaveCount(0);
+    await page.getByTestId('list-add').click();
+    await expect(page.getByTestId('draft-list')).toHaveCount(0); // a submitted entry is not a draft
+    await expect(page.getByTestId('saved-pending')).toHaveCount(0); // not the old result
+    await expect(page.getByTestId('wildlife-notice')).toBeVisible(); // back at step one
+    // a draft appears after autosave, then can be discarded
+    await next(page);
+    await addPhotos(page, [IMG1]);
+    await expect(dlg(page).getByText(/1 ready/)).toBeVisible({ timeout: 20_000 });
+    await next(page);
+    await dlg(page).getByLabel('Latitude').fill(LAT);
+    await dlg(page).getByLabel('Longitude').fill(LNG);
+    await next(page);
+    await dlg(page).getByLabel('Note (optional)').fill('to-be-discarded');
+    await expect(dlg(page).getByText('Draft saved on this device.')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.reload(); // the open form keeps its own state; recovery is what a reload offers
+    await page.getByTestId('list-add').click();
+    await expect(page.getByTestId('draft-list')).toContainText('to-be-discarded');
+    await page.getByRole('button', { name: /Discard draft to-be-discarded/ }).click();
+    await expect(page.getByTestId('draft-list')).toHaveCount(0);
+  });
+
   test('signed-out visitors cannot add observations', async ({ page }) => {
     await setup(page, null);
     await open(page, '/wildlife', false);

@@ -79,6 +79,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
   const [result, setResult] = useState(null);
   const [saveState, setSaveState] = useState('');
   const files = useRef(new Map()); // photo id -> File, kept out of React state
+  const pendingSave = useRef(null);
 
   const reset = useCallback(() => {
     setStep('notice');
@@ -101,6 +102,13 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
     setSaveState('');
   }, [policy.default]);
 
+  // Closing from the saved screen starts fresh next time, instead of reopening on the old result.
+  const handleClose = useCallback(() => {
+    pendingSave.current?.(); // flush a debounced draft save before leaving
+    if (result) reset();
+    onClose();
+  }, [result, reset, onClose]);
+
   // Account isolation: when the signed-in account changes, nothing from the previous one remains.
   const lastOwner = useRef(owner);
   useEffect(() => {
@@ -112,10 +120,10 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => e.key === 'Escape' && handleClose();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, handleClose]);
 
   useEffect(() => {
     if (open) headingRef.current?.focus();
@@ -123,10 +131,12 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
 
   // Autosave (text and choices only; photos are not stored in a draft).
   useEffect(() => {
+    pendingSave.current = null; // never flush a save left over from an earlier state
     if (!open || !owner || step === 'done' || result) return undefined;
     const has = category || note || lat || lng || photos.items.length;
     if (!has) return undefined;
-    const t = setTimeout(() => {
+    const doSave = () => {
+      pendingSave.current = null;
       const r = drafts.save(owner, {
         id: opId,
         domain,
@@ -141,8 +151,16 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
         ai_used: !!ai,
         contributor_reviewed: reviewed,
       });
-      setSaveState(r.ok ? 'Draft saved on this device.' : 'Could not save a draft on this device.');
-    }, 500);
+      setSaveState(
+        r.ok
+          ? 'Draft saved on this device.'
+          : r.error === 'too_many_drafts'
+            ? 'Draft limit reached. Discard an older draft from the first step to save this one.'
+            : 'Could not save a draft on this device.',
+      );
+    };
+    pendingSave.current = doSave; // closing flushes this, so the last edit is not lost
+    const t = setTimeout(doSave, 500);
     return () => clearTimeout(t);
   }, [
     open,
@@ -185,8 +203,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
 
   const processFiles = async (list) => {
     const picked = [...list].map((f) => ({ id: newId(), f }));
-    for (const { id, f } of picked) files.current.set(id, f);
-    dispatch({
+    const action = {
       type: 'add',
       files: picked.map(({ id, f }) => ({
         id,
@@ -194,15 +211,26 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
         size: f.size,
         lastModified: f.lastModified,
       })),
-    });
-    for (const { id, f } of picked) {
+    };
+    // Only files the reducer actually queued are processed: duplicates, files over the cap and
+    // oversized files are never validated, compressed or held in memory.
+    const queued = new Set(
+      photosReducer(photos, action)
+        .items.filter((p) => p.status === 'queued')
+        .map((p) => p.id),
+    );
+    const accepted = picked.filter(({ id }) => queued.has(id));
+    for (const { id, f } of accepted) files.current.set(id, f);
+    dispatch(action);
+    for (const { id, f } of accepted) {
       dispatch({ type: 'processing', id });
       try {
         const v = await validateImageFile(f);
         if (!v.ok) throw new Error(v.error || 'That photo cannot be used.');
         const out = await compressImage(f); // re-encodes, which drops EXIF for JPEG/PNG/WebP; throws rather than pass the original
-        files.current.set(id, out);
-        dispatch({ type: 'ready', id, previewUrl: URL.createObjectURL(out) });
+        // The photo may have been removed (or the form reset) while it was processing.
+        if (files.current.has(id)) files.current.set(id, out);
+        dispatch({ type: 'ready', id, previewUrl: null }); // no preview is rendered, so no blob URL is created
       } catch (e) {
         dispatch({ type: 'failed', id, error: e?.message || 'That photo cannot be used.' });
       }
@@ -275,6 +303,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
         ai: ai || undefined,
         contributor_reviewed: ai ? reviewed : undefined,
       });
+      pendingSave.current = null;
       drafts.remove(owner, opId);
       setResult(rec);
       setStep('done');
@@ -305,7 +334,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
             // {copy.title} · {step === 'done' ? 'Saved' : `Step ${idx + 1} of ${STEPS.length}`}
           </span>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close"
             className="flex h-[44px] w-[44px] items-center justify-center border border-slate2/60 text-dim hover:border-flare hover:text-flare"
           >
@@ -344,12 +373,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                 If you send something again after a failure, a second report might be created.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  className={btnPrimary}
-                  onClick={() => {
-                    onClose();
-                  }}
-                >
+                <button className={btnPrimary} onClick={handleClose}>
                   View my submissions
                 </button>
                 <button className={btnGhost} onClick={reset}>
@@ -382,14 +406,27 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                         Drafts on this device
                       </p>
                       {myDrafts.map((d) => (
-                        <button
-                          key={d.id}
-                          className={`${btnGhost} mt-2 w-full justify-between normal-case tracking-normal`}
-                          onClick={() => resume(d)}
-                        >
-                          <span>{d.note ? d.note.slice(0, 40) : 'Untitled draft'}</span>
-                          <span className="text-dim">Resume</span>
-                        </button>
+                        <div key={d.id} className="mt-2 flex gap-2">
+                          <button
+                            className={`${btnGhost} min-w-0 flex-1 justify-between normal-case tracking-normal`}
+                            onClick={() => resume(d)}
+                          >
+                            <span className="truncate">
+                              {d.note ? d.note.slice(0, 40) : 'Untitled draft'}
+                            </span>
+                            <span className="text-dim">Resume</span>
+                          </button>
+                          <button
+                            className={btnGhost}
+                            aria-label={`Discard draft ${d.note ? d.note.slice(0, 20) : 'untitled'}`}
+                            onClick={() => {
+                              drafts.remove(owner, d.id);
+                              setSaveState('Draft discarded.');
+                            }}
+                          >
+                            Discard
+                          </button>
+                        </div>
                       ))}
                       <p className="mt-1 text-[11px] text-dim">
                         Photos are not kept in a draft. Add them again after resuming.

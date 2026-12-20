@@ -14,8 +14,10 @@ export const POSITION_POLICY = {
 const r6 = (n) => Math.round(n * 1e6) / 1e6;
 
 export function validateCoordinates(lat, lng) {
-  const a = typeof lat === 'string' && lat.trim() !== '' ? Number(lat) : lat;
-  const b = typeof lng === 'string' && lng.trim() !== '' ? Number(lng) : lng;
+  // Plain decimal numbers only: Number() alone would accept '0x10', '1e1' and similar.
+  const num = (v) => (typeof v === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(v) ? Number(v) : v);
+  const a = num(lat);
+  const b = num(lng);
   if (typeof a !== 'number' || typeof b !== 'number' || !Number.isFinite(a) || !Number.isFinite(b))
     return { ok: false, error: 'Enter a latitude and longitude as numbers.' };
   if (a < -90 || a > 90) return { ok: false, error: 'Latitude must be between -90 and 90.' };
@@ -30,8 +32,9 @@ export function validateCoordinates(lat, lng) {
  */
 export function gridCell(lat, lng, cellDeg) {
   if (!(cellDeg > 0)) throw new Error('A positive cell size is required.');
-  const row = Math.floor((lat + 90) / cellDeg);
-  const col = Math.floor((lng + 180) / cellDeg);
+  // Clamp so the poles and the antimeridian stay inside a valid cell.
+  const row = Math.min(Math.floor((lat + 90) / cellDeg), Math.ceil(180 / cellDeg) - 1);
+  const col = Math.min(Math.floor((lng + 180) / cellDeg), Math.ceil(360 / cellDeg) - 1);
   const centerLat = r6(-90 + (row + 0.5) * cellDeg);
   const centerLng = r6(-180 + (col + 0.5) * cellDeg);
   const mPerDegLat = 111_320;

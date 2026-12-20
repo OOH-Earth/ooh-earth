@@ -42,7 +42,17 @@ function write(storage, rows) {
   }
 }
 
-export function createDraftStore(storage = globalThis.localStorage) {
+// Reading localStorage can itself throw (blocked storage, some privacy modes, sandboxed frames).
+// Null storage is handled by read()/write(): lists are empty and saves report storage_unavailable.
+function defaultStorage() {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function createDraftStore(storage = defaultStorage()) {
   const guard = (owner) => typeof owner === 'string' && owner.length > 0;
   return {
     list(owner) {

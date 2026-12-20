@@ -11,5 +11,5 @@ export const SANDBOX_ENV_KEY = 'VITE_SANDBOX_WILDLIFE_POLLUTION';
 /** @param {Record<string, unknown>} [env] */
 export function sandboxEnabled(env) {
   const e = env ?? (typeof import.meta !== 'undefined' && import.meta.env) ?? {};
-  return String(e?.[SANDBOX_ENV_KEY] ?? '').toLowerCase() === 'on';
+  return e?.[SANDBOX_ENV_KEY] === 'on'; // exact, same rule as the literal compare in App.jsx
 }
