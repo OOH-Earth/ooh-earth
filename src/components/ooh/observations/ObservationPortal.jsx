@@ -126,6 +126,10 @@ export default function ObservationPortal({ domain }) {
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ozone">
               // Sandbox preview: mocked, not live
             </p>
+            <p data-testid="synthetic-note">
+              Synthetic demo data only. AI, saving and moderation are simulated. Nothing is
+              uploaded, sent or stored on a server, and entries are lost on reload.
+            </p>
             <button
               onClick={() => setCaptureOpen(true)}
               data-testid="list-add"

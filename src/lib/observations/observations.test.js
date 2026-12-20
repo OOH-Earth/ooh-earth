@@ -694,3 +694,22 @@ test('discarding a draft frees space under the per-owner cap', () => {
   assert.equal(store.save('alice', { id: 'extra', domain: 'wildlife' }).ok, true);
   assert.equal(store.get('bob', 'extra'), null);
 });
+
+test('drafts never store coordinates, and drop a note that looks like coordinates', () => {
+  const st = memoryStorage();
+  const store = createDraftStore(st);
+  assert.equal(
+    store.save(
+      'alice',
+      draft('d1', { private_position: { lat: '51.50735', lng: '-0.12776' }, note: 'fine note' }),
+    ).ok,
+    true,
+  );
+  assert.equal(store.save('alice', draft('d2', { note: 'bags at 51.50735, -0.12776' })).ok, true);
+  const raw = st.getItem('ooh_obs_drafts_v1');
+  assert.ok(
+    !raw.includes('51.50735') && !raw.includes('-0.12776') && !raw.includes('private_position'),
+  );
+  assert.equal(store.get('alice', 'd1').note, 'fine note');
+  assert.equal(store.get('alice', 'd2').note, '');
+});

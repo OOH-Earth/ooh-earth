@@ -1,10 +1,12 @@
 import { MAX_DRAFT_BYTES, MAX_DRAFTS_PER_OWNER } from './limits.js';
+import { looksLikeCoordinates } from './mockBackend.js';
 
 // Safe draft recovery. Drafts hold TEXT and choices only, never photo bytes: photos are re-added
 // on recovery. Each draft belongs to one owner; another account (or a signed-out visitor) on the
 // same device cannot list, read, or overwrite it.
-// Drafts may hold the contributor's chosen coordinates (their own device, as in the existing
-// offline queue); they are removed on successful submit and on discard.
+// Drafts NEVER hold coordinates: the position fields are not stored, so nothing exact survives
+// sign-out or sits in localStorage. The contributor re-enters the position when resuming.
+// A note that looks like it contains coordinates is not stored either.
 const KEY = 'ooh_obs_drafts_v1';
 const ALLOWED = [
   'id',
@@ -15,7 +17,6 @@ const ALLOWED = [
   'observed_at',
   'publication_permission',
   'requested_position',
-  'private_position',
   'photo_meta',
   'ai_used',
   'contributor_reviewed',
@@ -68,6 +69,7 @@ export function createDraftStore(storage = defaultStorage()) {
       if (!guard(owner)) return { ok: false, error: 'auth_required' };
       const clean = { owner, saved_at: now };
       for (const k of ALLOWED) if (k in draft) clean[k] = draft[k];
+      if (looksLikeCoordinates(clean.note)) clean.note = '';
       if (typeof clean.id !== 'string' || !clean.id) return { ok: false, error: 'invalid_draft' };
       if (JSON.stringify(clean).length > MAX_DRAFT_BYTES)
         return { ok: false, error: 'draft_too_large' };

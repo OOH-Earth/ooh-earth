@@ -63,6 +63,8 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
   const [step, setStep] = useState('notice');
   const [opId, setOpId] = useState(newId);
   const [photos, dispatch] = useReducer(photosReducer, initialPhotos);
+  const photosRef = useRef(photos); // latest photo state, including picks not yet rendered
+  photosRef.current = photos;
   const [lat, setLat] = useState('');
   const [lng, setLng] = useState('');
   const [geoMsg, setGeoMsg] = useState('');
@@ -147,14 +149,13 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
         observed_at: observedAt,
         publication_permission: permission,
         requested_position: requested,
-        private_position: lat || lng ? { lat, lng } : null,
         photo_meta: photos.items.map((p) => ({ name: p.name, size: p.size })),
         ai_used: !!ai,
         contributor_reviewed: reviewed,
       });
       setSaveState(
         r.ok
-          ? 'Draft saved on this device.'
+          ? 'Simulated draft saved in this browser only. Your position is not saved.'
           : r.error === 'too_many_drafts'
             ? 'Draft limit reached. Discard an older draft from the first step to save this one.'
             : 'Could not save a draft on this device.',
@@ -197,14 +198,14 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
     setObservedAt(d.observed_at || '');
     setPermission(d.publication_permission || 'private');
     setRequested(d.requested_position || policy.default);
-    setLat(d.private_position?.lat ?? '');
-    setLng(d.private_position?.lng ?? '');
+    setLat(''); // drafts never store a position: it must be entered again
+    setLng('');
     setReviewed(false); // a recovered draft always needs a fresh review
     setAi(null);
     setStep('photos');
   };
 
-  const processFiles = async (list, base = photos) => {
+  const processFiles = async (list, base = photosRef.current) => {
     const picked = [...list].map((f) => ({ id: newId(), f }));
     const action = {
       type: 'add',
@@ -223,6 +224,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
         .map((p) => p.id),
     );
     const accepted = picked.filter(({ id }) => queued.has(id));
+    photosRef.current = photosReducer(base, action); // two quick picks must see each other's result
     for (const { id, f } of accepted) files.current.set(id, f);
     dispatch(action);
     for (const { id, f } of accepted) {
@@ -371,6 +373,10 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
               </h2>
               <p className="mt-2 text-[13px]">
                 This entry is not public. It stays visible only to you until a moderator reviews it.
+              </p>
+              <p className="mt-2 text-[12px] text-flare" data-testid="simulated-save">
+                Simulated: nothing was uploaded or sent anywhere. This demo entry lives only in this
+                browser tab's memory and disappears when you reload.
               </p>
               <p className="mt-2 text-[12px] text-dim">{APPROVAL_LABEL}</p>
               <p className="mt-2 text-[12px] text-dim">
@@ -568,7 +574,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                   </label>
                   <p id="where-help" className="text-[12px] text-dim">
                     {coords.ok || (!lat && !lng)
-                      ? 'Your exact location is used for review only.'
+                      ? 'Your exact location is kept only in memory until you send, and is not saved in drafts.'
                       : coords.error}
                   </p>
                   {domain === 'wildlife' ? (
@@ -682,8 +688,8 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                     data-testid="ai-panel"
                   >
                     <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
-                      <Sparkles className="h-3 w-3" aria-hidden="true" /> Optional AI draft (sandbox
-                      mock, no cost)
+                      <Sparkles className="h-3 w-3" aria-hidden="true" /> Optional simulated AI
+                      draft (no model is called)
                     </p>
                     <p className="mt-1 text-[12px] text-dim">
                       A suggestion is only a draft to help you write. Only one photo is used, and
@@ -792,7 +798,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                   </dl>
                   <p className="border border-slate2 p-3 text-[12px]">
                     After you send, this entry is <strong>pending</strong>. It is not public until a
-                    moderator approves it. {APPROVAL_LABEL}
+                    moderator approves it (moderation is simulated here). {APPROVAL_LABEL}
                   </p>
                   {ai && (
                     <label className="flex min-h-[44px] items-start gap-2 border border-ozone/40 p-2 text-[13px]">

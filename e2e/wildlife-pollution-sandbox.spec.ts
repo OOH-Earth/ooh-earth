@@ -108,7 +108,7 @@ test.describe('sandbox UI (mocked)', () => {
 
     const card = page.getByTestId('observation-card');
     await expect(card).toHaveCount(1);
-    await expect(page.getByTestId('status-pill')).toHaveText('Pending review');
+    await expect(page.getByTestId('status-pill')).toHaveText('Pending review (simulated)');
     await page.getByRole('button', { name: /^All/ }).first().click();
     await expect(page.getByTestId('observation-card')).toHaveCount(0); // pending is not public
     await page
@@ -260,7 +260,14 @@ test.describe('sandbox UI (mocked)', () => {
     await dlg(page).getByLabel('Longitude').fill(LNG);
     await next(page);
     await dlg(page).getByLabel('Note (optional)').fill('draft-note-abc');
-    await expect(dlg(page).getByText('Draft saved on this device.')).toBeVisible();
+    await expect(dlg(page).getByText(/Simulated draft saved in this browser only/)).toBeVisible();
+    // the exact position must not be written to localStorage in any form
+    const read = () => page.evaluate(() => localStorage.getItem('ooh_obs_drafts_v1') || '');
+    await expect.poll(read).toContain('draft-note-abc'); // autosave is debounced
+    const stored = await read();
+    expect(stored).not.toContain(LAT);
+    expect(stored).not.toContain(LNG);
+    expect(stored).not.toContain('private_position');
     await page.keyboard.press('Escape');
     await expect(dlg(page)).toHaveCount(0);
     await page.reload();
@@ -270,6 +277,7 @@ test.describe('sandbox UI (mocked)', () => {
     await expect(list).not.toContainText('FOREIGN');
     await list.getByRole('button', { name: /Resume/ }).click();
     await expect(dlg(page).getByText(/0 of 9 added/)).toBeVisible(); // photos are not stored
+    // the position is not stored either: it has to be entered again
     await expect(dlg(page).getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   });
 
@@ -297,7 +305,7 @@ test.describe('sandbox UI (mocked)', () => {
     await dlg(page).getByLabel('Longitude').fill(LNG);
     await next(page);
     await dlg(page).getByLabel('Note (optional)').fill('to-be-discarded');
-    await expect(dlg(page).getByText('Draft saved on this device.')).toBeVisible();
+    await expect(dlg(page).getByText(/Simulated draft saved in this browser only/)).toBeVisible();
     await page.keyboard.press('Escape');
     await page.reload(); // the open form keeps its own state; recovery is what a reload offers
     await page.getByTestId('list-add').click();

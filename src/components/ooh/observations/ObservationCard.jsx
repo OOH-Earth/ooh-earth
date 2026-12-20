@@ -28,7 +28,7 @@ export default function ObservationCard({ item, mine = false }) {
             data-testid="status-pill"
             className="border border-ozone/60 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.2em] text-ozone"
           >
-            {item.status === 'pending' ? 'Pending review' : item.status}
+            {item.status === 'pending' ? 'Pending review (simulated)' : item.status}
           </span>
         )}
         {item.ai_assisted || item.ai_suggestion ? (
