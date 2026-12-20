@@ -71,8 +71,10 @@ export function toOwnerView(r) {
 
 // Strict whitelist. Add a field here only after deciding it is safe to publish.
 export function toPublicProjection(r) {
-  // Wildlife: free text is never public (a nest or den can be given away in words).
-  const noteWithheld = r.domain === 'wildlife' || looksLikeCoordinates(r.note);
+  // Free text is never public in either domain: words can give away a nest, a den, an address or a
+  // private property even when no coordinate appears. A moderator-approved public note would be a
+  // separate, explicit field (not built). The owner still sees their own text.
+  const noteWithheld = !!r.note;
   return {
     id: r.id,
     domain: r.domain,

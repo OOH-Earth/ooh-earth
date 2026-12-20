@@ -217,6 +217,10 @@ test.describe('sandbox UI (mocked)', () => {
     ]);
     await expect(dlg(page).getByText(/fake\.jpg · failed/)).toBeVisible({ timeout: 20_000 });
     await expect(dlg(page).getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+    // Retry re-processes the file (it fails again) instead of leaving it stuck as "queued"
+    await dlg(page).getByRole('button', { name: 'Retry' }).click();
+    await expect(dlg(page).getByText(/fake\.jpg · failed/)).toBeVisible({ timeout: 20_000 });
+    await expect(dlg(page).getByText(/fake\.jpg · queued/)).toHaveCount(0);
     await dlg(page).getByRole('button', { name: 'Remove fake.jpg' }).click();
     await addPhotos(page, [IMG1]);
     await expect(dlg(page).getByRole('button', { name: 'Next', exact: true })).toBeEnabled({

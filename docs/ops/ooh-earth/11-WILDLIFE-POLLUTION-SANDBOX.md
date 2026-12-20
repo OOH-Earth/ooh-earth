@@ -27,8 +27,8 @@ Not copied from scanAd: any server quota/tenant-media shortcut. There is no serv
   in a separate private map, never listed, never in any public or owner projection.
 - Pollution: approximate (fixed 0.01 degree grid-cell centre, stated uncertainty) or hidden. Cell size is
   **[OWNER TO CONFIRM]**.
-- Wildlife free text is **never** public (words can give away a nest or den); the owner still sees it. Pollution text that reads like a
-  location (decimal pairs, degrees, N/S/E/W, Plus Codes, what3words-style) is withheld. Detection is a second line of defence only.
+- Free text is **never** public in either domain (words can give away a nest, den, address or private property); the owner still sees it.
+  Coordinate-looking text detection remains as a second line of defence only.
 - New entries are always pending; status, ownership and public position are decided by the (mock)
   server side and ignored if the client sends them. Only a moderator role can approve.
 - Pollution text is neutral: wording that names a cause, a substance or a danger is flagged and AI
@@ -45,6 +45,12 @@ Not copied from scanAd: any server quota/tenant-media shortcut. There is no serv
 - Honest caveats: the Playwright sandbox spec runs only on a flagged build (CI builds the default one, so CI exercises just the
   routes-absent test); emulated browsers only; the privacy boundary of the mock is structural, **not a security
   boundary**. Real protection needs server entities plus row-level rules proven on BACKUP.
+
+## Known gaps (not fixed here)
+- Drafts keep the contributor's exact coordinates in `localStorage` on the device and are not purged on sign-out
+  (shared-device risk; `purgeOwner` exists but is not wired to anything).
+- `observed_at` defaults to the submission time when left empty and tolerates up to 24h in the future.
+- `sandboxEnabled()` in `config.js` and the literal check in `App.jsx` are two copies of the same exact-match rule.
 
 ## Deferred (not built)
 Real uploads, real model calls, real persistence/moderation, account export, publishing to the

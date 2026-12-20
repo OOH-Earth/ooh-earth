@@ -616,7 +616,7 @@ test('toPublicProjection only emits whitelisted keys', () => {
 
 // --- review follow-ups -----------------------------------------------------------------------
 
-test('wildlife free text is never public, whatever it says; pollution text is withheld only when it reads like a location', () => {
+test('free text is never public in either domain; the owner still sees it', () => {
   const be = createMockBackend();
   const w = be.submit(alice, 'wildlife', base({ note: 'nest in the old oak by the bridge' }));
   be.moderate(mod, w.id, 'approved');
@@ -626,7 +626,10 @@ test('wildlife free text is never public, whatever it says; pollution text is wi
   assert.equal(be.listMine(alice, 'wildlife')[0].note, 'nest in the old oak by the bridge'); // owner still sees it
   const p = be.submit(alice, 'pollution', base({ category: 'litter', note: 'bags by the path' }));
   be.moderate(mod, p.id, 'approved');
-  assert.equal(be.listPublic('pollution')[0].note, 'bags by the path');
+  const [pp] = be.listPublic('pollution');
+  assert.equal(pp.note, '');
+  assert.equal(pp.note_withheld, true);
+  assert.equal(be.listMine(alice, 'pollution')[0].note, 'bags by the path');
 });
 
 test('coordinate-looking text is recognised in many written forms', () => {

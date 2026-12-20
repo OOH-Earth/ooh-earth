@@ -188,6 +188,8 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
   );
 
   const resume = (d) => {
+    dispatch({ type: 'reset' }); // photos from another draft must not follow into this one
+    files.current = new Map();
     setOpId(d.id);
     setCategory(d.category || '');
     setNote(d.note || '');
@@ -201,7 +203,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
     setStep('photos');
   };
 
-  const processFiles = async (list) => {
+  const processFiles = async (list, base = photos) => {
     const picked = [...list].map((f) => ({ id: newId(), f }));
     const action = {
       type: 'add',
@@ -215,7 +217,7 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
     // Only files the reducer actually queued are processed: duplicates, files over the cap and
     // oversized files are never validated, compressed or held in memory.
     const queued = new Set(
-      photosReducer(photos, action)
+      photosReducer(base, action)
         .items.filter((p) => p.status === 'queued')
         .map((p) => p.id),
     );
@@ -498,7 +500,13 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                               const f = files.current.get(p.id);
                               files.current.delete(p.id);
                               dispatch({ type: 'remove', id: p.id });
-                              if (f) processFiles([f]);
+                              // Judge the re-add against the state WITHOUT the failed item, or the
+                              // duplicate check rejects it and it stays queued forever.
+                              if (f)
+                                processFiles(
+                                  [f],
+                                  photosReducer(photos, { type: 'remove', id: p.id }),
+                                );
                             }}
                           >
                             Retry

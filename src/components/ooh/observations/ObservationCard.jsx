@@ -46,7 +46,7 @@ export default function ObservationCard({ item, mine = false }) {
       ) : null}
       {item.note_withheld ? (
         <p className="mt-2 text-[12px] italic text-dim">
-          Note withheld: it appeared to contain a location.
+          Note not shown publicly. Free text stays private to the contributor and moderators.
         </p>
       ) : null}
       <p className="mt-2 flex items-center gap-1.5 text-[12px] text-dim">
