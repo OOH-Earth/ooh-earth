@@ -170,7 +170,7 @@ export default function RadioMiniPlayer({ touch = false }) {
                 <button
                   onClick={toggleMute}
                   aria-label={volume === 0 ? 'Unmute' : 'Mute'}
-                  className="text-dim transition-colors hover:text-ozone"
+                  className={`text-dim transition-colors hover:text-ozone ${touch ? 'flex h-[44px] w-[44px] shrink-0 items-center justify-center' : ''}`}
                 >
                   {volume === 0 ? (
                     <VolumeX className="h-3.5 w-3.5" />
@@ -186,7 +186,7 @@ export default function RadioMiniPlayer({ touch = false }) {
                   value={volume}
                   onChange={(e) => setVolume(parseFloat(e.target.value))}
                   aria-label="Volume"
-                  className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-slate2 accent-ozone"
+                  className={`flex-1 cursor-pointer appearance-none rounded-full bg-slate2 accent-ozone ${touch ? 'h-[44px] bg-clip-content py-[20px]' : 'h-1'}`}
                 />
               </div>
             )}

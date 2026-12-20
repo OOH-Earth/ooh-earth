@@ -423,7 +423,7 @@ function groupItemCount(g, agency) {
   return g.items.length;
 }
 
-function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) {
+function MobileLauncher({ onClose, onLeave, onTour, panelRef, openGroups, toggleGroup }) {
   const { user } = useAuth();
   const agency = isAgencyMember(user);
   const groups = withLabItems(SITEMAP, useLabNavItems());
@@ -435,7 +435,7 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
     const st = l.status ? STATUS[l.status] : null;
     /** @type {any} */
     const Wrap = l.to ? Link : 'div';
-    const wrapProps = l.to ? { to: l.to, onClick: onClose } : {};
+    const wrapProps = l.to ? { to: l.to, onClick: onLeave } : {};
     return (
       <Wrap
         key={l.label}
@@ -490,7 +490,7 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
           <button
             onClick={() => {
               onTour?.();
-              onClose();
+              onLeave();
             }}
             aria-label="Start tour"
             className="flex min-h-[44px] items-center gap-1.5 border border-slate2/60 px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
@@ -581,7 +581,7 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
   );
 }
 
-function PopoverLinks({ onClose, openGroups, toggleGroup }) {
+function PopoverLinks({ onLeave, openGroups, toggleGroup }) {
   const { user } = useAuth();
   const agency = isAgencyMember(user);
   const groups = withLabItems(SITEMAP, useLabNavItems());
@@ -592,7 +592,7 @@ function PopoverLinks({ onClose, openGroups, toggleGroup }) {
     const st = l.status ? STATUS[l.status] : null;
     /** @type {any} */
     const Wrap = l.to ? Link : 'div';
-    const wrapProps = l.to ? { to: l.to, onClick: onClose } : {};
+    const wrapProps = l.to ? { to: l.to, onClick: onLeave } : {};
     return (
       <Wrap
         key={l.label}
@@ -686,7 +686,7 @@ function PopoverLinks({ onClose, openGroups, toggleGroup }) {
   );
 }
 
-export default function NavMenu({ open, onClose, onTour }) {
+export default function NavMenu({ open, onClose, onLeave = onClose, onTour }) {
   // Two real, independently-sized surfaces exist at once (mobile launcher
   // vs desktop popover, toggled purely via Tailwind's md: classes) -- each
   // needs its own trap since only one is ever visually rendered, and a
@@ -724,6 +724,7 @@ export default function NavMenu({ open, onClose, onTour }) {
           {/* Mobile · full-screen smart launcher */}
           <MobileLauncher
             onClose={onClose}
+            onLeave={onLeave}
             onTour={onTour}
             panelRef={mobilePanelRef}
             openGroups={openGroups}
@@ -754,7 +755,7 @@ export default function NavMenu({ open, onClose, onTour }) {
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <PopoverLinks onClose={onClose} openGroups={openGroups} toggleGroup={toggleGroup} />
+              <PopoverLinks onLeave={onLeave} openGroups={openGroups} toggleGroup={toggleGroup} />
             </div>
             <div className="border-t border-slate2/60 px-5 py-3">
               <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-dim/60">

@@ -23,10 +23,13 @@ export default function Nav() {
   // control that opened it. useFocusTrap restores document.activeElement, which is <body>
   // in browsers that do not focus a button on click, so the opener is refocused explicitly.
   const menuOpenerRef = useRef(null);
+  // Dismissing (Escape, Close, backdrop) returns focus to the opener. Leaving (a link, Start tour)
+  // must not: the destination (a new page, the tour dialog) owns focus from there.
   const closeMenu = useCallback(() => {
-    setMenuOpen(false);
-    requestAnimationFrame(() => menuOpenerRef.current?.focus());
-  }, []);
+      setMenuOpen(false);
+      requestAnimationFrame(() => menuOpenerRef.current?.focus());
+    }, []),
+    leaveMenu = useCallback(() => setMenuOpen(false), []);
   const { startTour } = useWalkthrough();
   const { openCommand } = useCommandCenter();
   return (
@@ -120,7 +123,7 @@ export default function Nav() {
 
       <TelemetryBar />
 
-      <NavMenu open={menuOpen} onClose={closeMenu} onTour={startTour} />
+      <NavMenu open={menuOpen} onClose={closeMenu} onLeave={leaveMenu} onTour={startTour} />
     </header>
   );
 }

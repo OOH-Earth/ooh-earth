@@ -47,20 +47,44 @@ for (const theme of THEMES) {
         page,
       }) => {
         const { opener, dialog } = await open(page, theme, how);
-        const count = await dialog
-          .locator(
-            'a[href], button:not([disabled]), input, select, [tabindex]:not([tabindex="-1"])',
-          )
-          .evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().width > 0).length);
-        // forward through every control plus a wrap, then backward through a wrap
+        // Mark every control a keyboard can reach (rendered, visible, not disabled) so each Tab
+        // press can be matched to a specific one.
+        const count = await page.evaluate((css) => {
+          const d = [...document.querySelectorAll(css)].find(
+            (e) => e.getBoundingClientRect().width > 0,
+          )!;
+          const els = [
+            ...d.querySelectorAll(
+              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          ].filter(
+            (e) =>
+              e.getBoundingClientRect().width > 0 &&
+              (e as any).checkVisibility({ visibilityProperty: true }),
+          );
+          els.forEach((e, i) => e.setAttribute('data-tabidx', String(i)));
+          return els.length;
+        }, dialogCss);
+        expect(count).toBeGreaterThan(5);
+        const active = () =>
+          page.evaluate(() => document.activeElement?.getAttribute('data-tabidx') ?? 'none');
+        const forward: string[] = [];
         for (let i = 0; i < count + 2; i++) {
           await page.keyboard.press('Tab');
           expect(await inDialog(page), `Tab #${i + 1} left the dialog`).toBe(true);
+          forward.push(await active());
         }
+        // every marked control was reached, and focus wrapped (a control repeats)
+        const reached = new Set(forward.filter((x) => x !== 'none'));
+        expect(reached.size, `reached ${[...reached].join(',')} of ${count}`).toBe(count);
+        expect(forward.length).toBeGreaterThan(reached.size);
+        const backward: string[] = [];
         for (let i = 0; i < count + 2; i++) {
           await page.keyboard.press('Shift+Tab');
           expect(await inDialog(page), `Shift+Tab #${i + 1} left the dialog`).toBe(true);
+          backward.push(await active());
         }
+        expect(new Set(backward.filter((x) => x !== 'none')).size).toBe(count);
         await page.keyboard.press('Escape');
         await expect(page.locator(dialogSel)).toHaveCount(0);
         await expect(opener).toBeFocused();
@@ -68,6 +92,16 @@ for (const theme of THEMES) {
     }
   });
 }
+
+test('choosing a link closes the menu and navigates', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'phone launcher link list');
+  const { dialog } = await open(page, 'light', 'pointer');
+  const link = dialog.locator('a[href^="/"]:not([href="/about"])').first();
+  const href = await link.getAttribute('href');
+  await link.click();
+  await expect(page.locator(dialogSel)).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`${href!.replace(/[/.]/g, '\\$&')}`));
+});
 
 test('Close button returns focus to the opener', async ({ page }) => {
   const { opener, dialog } = await open(page, 'light', 'pointer');
