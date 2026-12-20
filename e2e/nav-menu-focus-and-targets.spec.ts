@@ -46,7 +46,7 @@ for (const theme of THEMES) {
       test(`${how} open: Tab and Shift+Tab stay inside, Escape returns focus to opener`, async ({
         page,
       }) => {
-        const { opener, dialog } = await open(page, theme, how);
+        const { opener } = await open(page, theme, how);
         // Mark every control a keyboard can reach (rendered, visible, not disabled) so each Tab
         // press can be matched to a specific one.
         const count = await page.evaluate((css) => {
