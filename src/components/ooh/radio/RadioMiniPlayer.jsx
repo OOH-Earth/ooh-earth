@@ -186,7 +186,7 @@ export default function RadioMiniPlayer({ touch = false }) {
                   value={volume}
                   onChange={(e) => setVolume(parseFloat(e.target.value))}
                   aria-label="Volume"
-                  className={`flex-1 cursor-pointer appearance-none rounded-full bg-slate2 accent-ozone ${touch ? 'h-[44px] bg-clip-content py-[20px]' : 'h-1'}`}
+                  className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-slate2 accent-ozone"
                 />
               </div>
             )}

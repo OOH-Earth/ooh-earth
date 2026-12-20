@@ -96,11 +96,24 @@ for (const theme of THEMES) {
 test('choosing a link closes the menu and navigates', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile-chromium', 'phone launcher link list');
   const { dialog } = await open(page, 'light', 'pointer');
-  const link = dialog.locator('a[href^="/"]:not([href="/about"])').first();
-  const href = await link.getAttribute('href');
+  // first link that is actually visible (links inside collapsed groups have no size)
+  const link = dialog.locator('a[href^="/"]:not([href="/about"]):visible').first();
+  const href = (await link.getAttribute('href'))!;
   await link.click();
   await expect(page.locator(dialogSel)).toHaveCount(0);
-  await expect(page).toHaveURL(new RegExp(`${href!.replace(/[/.]/g, '\\$&')}`));
+  await expect(page).toHaveURL((u) => u.pathname === href.split(/[?#]/)[0]);
+});
+
+test('Escape then an immediate reopen keeps focus inside the reopened dialog', async ({ page }) => {
+  const { opener } = await open(page, 'light', 'pointer');
+  await page.keyboard.press('Escape');
+  // reopen before the close-time refocus frame can run
+  await opener.dispatchEvent('click');
+  await expect(page.locator(dialogSel)).toBeVisible();
+  await page.waitForTimeout(600); // let any stale refocus frame fire
+  expect(await inDialog(page)).toBe(true);
+  await page.keyboard.press('Tab');
+  expect(await inDialog(page)).toBe(true);
 });
 
 test('Close button returns focus to the opener', async ({ page }) => {

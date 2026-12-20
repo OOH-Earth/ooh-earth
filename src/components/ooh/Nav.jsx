@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Crosshair, Menu, Tv, Map as MapIcon, Compass, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '@/components/ooh/ThemeToggle';
@@ -25,11 +25,22 @@ export default function Nav() {
   const menuOpenerRef = useRef(null);
   // Dismissing (Escape, Close, backdrop) returns focus to the opener. Leaving (a link, Start tour)
   // must not: the destination (a new page, the tour dialog) owns focus from there.
+  const refocusFrame = useRef(0);
+  const cancelRefocus = useCallback(() => cancelAnimationFrame(refocusFrame.current), []);
+  const openMenu = useCallback(() => {
+    cancelRefocus(); // a pending refocus from a just-closed menu must not steal focus from this one
+    setMenuOpen(true);
+  }, [cancelRefocus]);
   const closeMenu = useCallback(() => {
-      setMenuOpen(false);
-      requestAnimationFrame(() => menuOpenerRef.current?.focus());
-    }, []),
-    leaveMenu = useCallback(() => setMenuOpen(false), []);
+    setMenuOpen(false);
+    cancelRefocus();
+    refocusFrame.current = requestAnimationFrame(() => menuOpenerRef.current?.focus());
+  }, [cancelRefocus]);
+  const leaveMenu = useCallback(() => {
+    cancelRefocus();
+    setMenuOpen(false);
+  }, [cancelRefocus]);
+  useEffect(() => cancelRefocus, [cancelRefocus]);
   const { startTour } = useWalkthrough();
   const { openCommand } = useCommandCenter();
   return (
@@ -103,7 +114,7 @@ export default function Nav() {
           <AccountMenu />
           <button
             ref={menuOpenerRef}
-            onClick={() => setMenuOpen(true)}
+            onClick={openMenu}
             aria-label="Open menu"
             className="flex h-10 items-center gap-2 border border-slate2 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone md:h-8"
           >
