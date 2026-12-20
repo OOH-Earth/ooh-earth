@@ -22,9 +22,12 @@ const FOCUSABLE_SELECTOR =
  *
  * @param {import('react').RefObject<HTMLElement>} containerRef
  * @param {boolean} open
- * @param {{label?: string}} [options]
+ * @param {{label?: string, immediateFocus?: boolean}} [options] immediateFocus: also try to move
+ *   focus onto a control synchronously (not only on the next frame). Opt-in: only for overlays
+ *   whose controls are focusable the moment they mount, so a slow frame cannot leave a first Tab
+ *   running from the opener. Other overlays keep the frame-only behaviour.
  */
-export function useFocusTrap(containerRef, open, { label } = {}) {
+export function useFocusTrap(containerRef, open, { label, immediateFocus = false } = {}) {
   const previouslyFocused = useRef(null);
 
   useEffect(() => {
@@ -85,10 +88,10 @@ export function useFocusTrap(containerRef, open, { label } = {}) {
     // Deferred one frame -- transition-based overlays (CommandCenter) are
     // already mounted when `open` flips true, so the frame lets any
     // display/visibility change from the transition settle first.
-    // Try immediately as well: if the next frame is slow (busy page, throttled tab), a user's
-    // first Tab would otherwise run from the opener, outside the dialog. The frame retry below
-    // still covers overlays whose controls are not focusable until their transition has settled.
-    focusFirst(true);
+    // With immediateFocus, try now as well: if the next frame is slow (busy page, throttled tab),
+    // a user's first Tab would otherwise run from the opener, outside the dialog. The frame retry
+    // below still covers overlays whose controls are not focusable until a transition settles.
+    if (immediateFocus) focusFirst(true);
     const raf = requestAnimationFrame(() => focusFirst());
 
     const onKeyDown = (e) => {
@@ -116,5 +119,5 @@ export function useFocusTrap(containerRef, open, { label } = {}) {
       const toRestore = previouslyFocused.current;
       if (toRestore && typeof toRestore.focus === 'function') toRestore.focus();
     };
-  }, [open, containerRef, label]);
+  }, [open, containerRef, label, immediateFocus]);
 }

@@ -237,3 +237,28 @@ test('landscape phone popover: controls and links are >= 44px for touch', async 
   }, MIN);
   expect(small, small.join('; ')).toEqual([]);
 });
+
+// Escape and the Close button at the narrowest phone width and at short landscape. Close is
+// polled (not sampled once) so a late focus return is distinguished from one that never happens.
+for (const vp of [
+  { name: '320x568 phone', width: 320, height: 568 },
+  { name: '844x390 landscape', width: 844, height: 390 },
+]) {
+  test(`Escape and Close return focus to the opener at ${vp.name}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile-chromium', 'phone emulation only');
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    const { opener, dialog } = await open(page, 'matrix', 'pointer');
+    await page.keyboard.press('Escape');
+    await expect(page.locator(dialogSel)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await expect(page.locator(dialogSel)).toBeVisible();
+    await expect.poll(() => inDialog(page)).toBe(true);
+    const t0 = Date.now();
+    await dialog.getByRole('button', { name: 'Close menu' }).click();
+    await expect(page.locator(dialogSel)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    // generous bound: this documents that return happens, and how long it took, not a UX promise
+    expect(Date.now() - t0).toBeLessThan(5000);
+  });
+}

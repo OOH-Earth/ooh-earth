@@ -694,8 +694,8 @@ export default function NavMenu({ open, onClose, onLeave = onClose, onTour }) {
   // without collapsing that container to a zero-size box.
   const mobilePanelRef = useRef(null);
   const desktopPanelRef = useRef(null);
-  useFocusTrap(mobilePanelRef, open, { label: 'Navigation menu' });
-  useFocusTrap(desktopPanelRef, open, { label: 'Navigation menu' });
+  useFocusTrap(mobilePanelRef, open, { label: 'Navigation menu', immediateFocus: true });
+  useFocusTrap(desktopPanelRef, open, { label: 'Navigation menu', immediateFocus: true });
   const { openGroups, toggleGroup } = useGroupDisclosure();
 
   useEffect(() => {

@@ -35,7 +35,14 @@ export default function Nav() {
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
     cancelRefocus();
-    refocusFrame.current = requestAnimationFrame(() => menuOpenerRef.current?.focus());
+    refocusFrame.current = requestAnimationFrame(() => {
+      // Restore unless the user has already moved focus to some other control outside the menu
+      // (focus on the page body, or still inside the closing menu, both mean "not moved").
+      const a = document.activeElement;
+      const movedElsewhere =
+        a && a !== document.body && !a.closest('[aria-label="Navigation menu"]');
+      if (!movedElsewhere) menuOpenerRef.current?.focus();
+    });
   }, [cancelRefocus]);
   const leaveMenu = useCallback(() => {
     cancelRefocus();
