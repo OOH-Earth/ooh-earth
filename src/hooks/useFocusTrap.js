@@ -67,7 +67,10 @@ export function useFocusTrap(containerRef, open, { label } = {}) {
         Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
       ).filter(isVisible);
 
-    const focusFirst = () => {
+    // `immediate`: the synchronous attempt only moves focus onto a real control. It never parks
+    // focus on the container (that fallback is left to the frame retry), so an overlay whose
+    // controls are not focusable yet is not announced as a bare container first.
+    const focusFirst = (immediate = false) => {
       // A user may already have focused an input before this deferred frame runs.
       // Preserve that choice rather than stealing focus during typing.
       // The container itself is only a fallback holder (set below when nothing was focusable
@@ -77,7 +80,7 @@ export function useFocusTrap(containerRef, open, { label } = {}) {
       const focusables = getFocusable();
       if (focusables.length) {
         focusables[0].focus();
-      } else {
+      } else if (!immediate) {
         if (!container.hasAttribute('tabindex')) container.setAttribute('tabindex', '-1');
         container.focus();
       }
@@ -88,8 +91,8 @@ export function useFocusTrap(containerRef, open, { label } = {}) {
     // Try immediately as well: if the next frame is slow (busy page, throttled tab), a user's
     // first Tab would otherwise run from the opener, outside the dialog. The frame retry below
     // still covers overlays whose controls are not focusable until their transition has settled.
-    focusFirst();
-    const raf = requestAnimationFrame(focusFirst);
+    focusFirst(true);
+    const raf = requestAnimationFrame(() => focusFirst());
 
     const onKeyDown = (e) => {
       if (e.key !== 'Tab') return;
