@@ -423,7 +423,7 @@ function groupItemCount(g, agency) {
   return g.items.length;
 }
 
-function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) {
+function MobileLauncher({ onClose, onLeave, onTour, panelRef, openGroups, toggleGroup }) {
   const { user } = useAuth();
   const agency = isAgencyMember(user);
   const groups = withLabItems(SITEMAP, useLabNavItems());
@@ -435,7 +435,7 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
     const st = l.status ? STATUS[l.status] : null;
     /** @type {any} */
     const Wrap = l.to ? Link : 'div';
-    const wrapProps = l.to ? { to: l.to, onClick: onClose } : {};
+    const wrapProps = l.to ? { to: l.to, onClick: onLeave } : {};
     return (
       <Wrap
         key={l.label}
@@ -490,17 +490,17 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
           <button
             onClick={() => {
               onTour?.();
-              onClose();
+              onLeave();
             }}
             aria-label="Start tour"
-            className="flex items-center gap-1.5 border border-slate2/60 px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
+            className="flex min-h-[44px] items-center gap-1.5 border border-slate2/60 px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-darkgray transition-colors hover:border-ozone hover:text-ozone"
           >
             <Compass className="h-3.5 w-3.5" /> Tour
           </button>
           <button
             onClick={onClose}
             aria-label="Close menu"
-            className="flex h-9 w-9 items-center justify-center border border-slate2/60 text-dim transition-colors hover:border-flare hover:text-flare"
+            className="flex h-[44px] w-[44px] items-center justify-center border border-slate2/60 text-dim transition-colors hover:border-flare hover:text-flare"
           >
             <X className="h-4 w-4" />
           </button>
@@ -516,7 +516,7 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
             // Display &amp; audio
           </span>
           <TypeEnhancer inline />
-          <RadioMiniPlayer />
+          <RadioMiniPlayer touch />
         </div>
         <motion.div
           variants={list}
@@ -538,7 +538,7 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
                     onClick={() => toggleGroup(g.group)}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    className="mb-2 flex w-full items-center gap-2 py-1 text-left"
+                    className="mb-2 flex min-h-[44px] w-full items-center gap-2 py-1 text-left"
                   >
                     <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-ozone">
                       // {g.group}
@@ -581,7 +581,7 @@ function MobileLauncher({ onClose, onTour, panelRef, openGroups, toggleGroup }) 
   );
 }
 
-function PopoverLinks({ onClose, openGroups, toggleGroup }) {
+function PopoverLinks({ onLeave, openGroups, toggleGroup }) {
   const { user } = useAuth();
   const agency = isAgencyMember(user);
   const groups = withLabItems(SITEMAP, useLabNavItems());
@@ -592,12 +592,12 @@ function PopoverLinks({ onClose, openGroups, toggleGroup }) {
     const st = l.status ? STATUS[l.status] : null;
     /** @type {any} */
     const Wrap = l.to ? Link : 'div';
-    const wrapProps = l.to ? { to: l.to, onClick: onClose } : {};
+    const wrapProps = l.to ? { to: l.to, onClick: onLeave } : {};
     return (
       <Wrap
         key={l.label}
         {...wrapProps}
-        className={`group flex items-center justify-between border-b border-slate2/20 px-1 py-2 transition-colors ${l.to ? 'hover:bg-slate2/30' : 'cursor-default'}`}
+        className={`group flex items-center justify-between border-b border-slate2/20 px-1 py-2 [@media(pointer:coarse)]:min-h-[44px] transition-colors ${l.to ? 'hover:bg-slate2/30' : 'cursor-default'}`}
       >
         <span className="flex items-baseline gap-2.5">
           <span className="font-mono text-[9px] tabular text-dim/50">
@@ -645,7 +645,7 @@ function PopoverLinks({ onClose, openGroups, toggleGroup }) {
                 onClick={() => toggleGroup(g.group)}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                className="mb-1 flex w-full items-center gap-2 border-b border-slate2/40 pb-1 text-left"
+                className="mb-1 flex w-full items-center gap-2 border-b border-slate2/40 pb-1 text-left [@media(pointer:coarse)]:min-h-[44px]"
               >
                 <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-ozone">
                   // {g.group}
@@ -686,7 +686,7 @@ function PopoverLinks({ onClose, openGroups, toggleGroup }) {
   );
 }
 
-export default function NavMenu({ open, onClose, onTour }) {
+export default function NavMenu({ open, onClose, onLeave = onClose, onTour }) {
   // Two real, independently-sized surfaces exist at once (mobile launcher
   // vs desktop popover, toggled purely via Tailwind's md: classes) -- each
   // needs its own trap since only one is ever visually rendered, and a
@@ -694,8 +694,14 @@ export default function NavMenu({ open, onClose, onTour }) {
   // without collapsing that container to a zero-size box.
   const mobilePanelRef = useRef(null);
   const desktopPanelRef = useRef(null);
-  useFocusTrap(mobilePanelRef, open, { label: 'Navigation menu' });
-  useFocusTrap(desktopPanelRef, open, { label: 'Navigation menu' });
+  useFocusTrap(mobilePanelRef, open, { label: 'Navigation menu', immediateFocus: true });
+  // Only the first trap restores focus: it captures the real opener before any focus moves; the
+  // second would capture a control inside the first panel and overwrite that restore on close.
+  useFocusTrap(desktopPanelRef, open, {
+    label: 'Navigation menu',
+    immediateFocus: true,
+    restoreFocus: false,
+  });
   const { openGroups, toggleGroup } = useGroupDisclosure();
 
   useEffect(() => {
@@ -724,6 +730,7 @@ export default function NavMenu({ open, onClose, onTour }) {
           {/* Mobile · full-screen smart launcher */}
           <MobileLauncher
             onClose={onClose}
+            onLeave={onLeave}
             onTour={onTour}
             panelRef={mobilePanelRef}
             openGroups={openGroups}
@@ -748,13 +755,13 @@ export default function NavMenu({ open, onClose, onTour }) {
               <button
                 onClick={onClose}
                 aria-label="Close menu"
-                className="flex h-7 w-7 items-center justify-center text-dim transition-colors hover:text-flare"
+                className="flex h-7 w-7 items-center justify-center text-dim transition-colors hover:text-flare [@media(pointer:coarse)]:h-[44px] [@media(pointer:coarse)]:w-[44px]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <PopoverLinks onClose={onClose} openGroups={openGroups} toggleGroup={toggleGroup} />
+              <PopoverLinks onLeave={onLeave} openGroups={openGroups} toggleGroup={toggleGroup} />
             </div>
             <div className="border-t border-slate2/60 px-5 py-3">
               <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-dim/60">

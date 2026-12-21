@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Crosshair, Menu, Tv, Map as MapIcon, Compass, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '@/components/ooh/ThemeToggle';
@@ -19,6 +19,36 @@ import { useCommandCenter } from '@/lib/commandCenterContext';
 
 export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);
+  // The menu is a modal dialog (focus trap + aria-modal). On close, focus returns to the
+  // control that opened it. useFocusTrap restores document.activeElement, which is <body>
+  // in browsers that do not focus a button on click, so the opener is refocused explicitly.
+  const menuOpenerRef = useRef(null);
+  // Dismissing (Escape, Close, backdrop) refocuses the opener explicitly. Leaving (a link, Start
+  // tour) schedules no refocus of its own. (useFocusTrap still restores focus in its own cleanup,
+  // as it did before this change.)
+  const refocusFrame = useRef(0);
+  const cancelRefocus = useCallback(() => cancelAnimationFrame(refocusFrame.current), []);
+  const openMenu = useCallback(() => {
+    cancelRefocus(); // a pending refocus from a just-closed menu must not steal focus from this one
+    setMenuOpen(true);
+  }, [cancelRefocus]);
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    cancelRefocus();
+    refocusFrame.current = requestAnimationFrame(() => {
+      // Restore unless the user has already moved focus to some other control outside the menu
+      // (focus on the page body, or still inside the closing menu, both mean "not moved").
+      const a = document.activeElement;
+      const movedElsewhere =
+        a && a !== document.body && !a.closest('[aria-label="Navigation menu"]');
+      if (!movedElsewhere) menuOpenerRef.current?.focus();
+    });
+  }, [cancelRefocus]);
+  const leaveMenu = useCallback(() => {
+    cancelRefocus();
+    setMenuOpen(false);
+  }, [cancelRefocus]);
+  useEffect(() => cancelRefocus, [cancelRefocus]);
   const { startTour } = useWalkthrough();
   const { openCommand } = useCommandCenter();
   return (
@@ -91,7 +121,8 @@ export default function Nav() {
           </Link>
           <AccountMenu />
           <button
-            onClick={() => setMenuOpen(true)}
+            ref={menuOpenerRef}
+            onClick={openMenu}
             aria-label="Open menu"
             className="flex h-10 items-center gap-2 border border-slate2 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone md:h-8"
           >
@@ -111,7 +142,7 @@ export default function Nav() {
 
       <TelemetryBar />
 
-      <NavMenu open={menuOpen} onClose={() => setMenuOpen(false)} onTour={startTour} />
+      <NavMenu open={menuOpen} onClose={closeMenu} onLeave={leaveMenu} onTour={startTour} />
     </header>
   );
 }
