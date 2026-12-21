@@ -36,21 +36,42 @@ test('bottom tabs: exactly one keyboard stop per button, none unnamed', async ({
   expect(visited).toEqual(LABELS);
 });
 
-for (const [path, label] of [
-  ['/', 'Home'],
-  ['/map', 'Map'],
-  ['/report', 'Report'],
-  ['/lab/scanner', 'Ad Scanner'],
+const MEMBER = {
+  id: 'member-1',
+  email: 'member@oohearth.test',
+  role: 'user',
+  access: 'member',
+  agency: false,
+  full_name: 'Test Member',
+  created_date: '2026-01-15T00:00:00.000Z',
+};
+
+// Public tabs load signed out. The scanner, graffiti camera and console routes are behind a
+// sign-in gate (a signed-out visit redirects to /login), so those use a signed-in mock member.
+for (const [path, label, signedIn] of [
+  ['/', 'Home', false],
+  ['/map', 'Map', false],
+  ['/report', 'Report', false],
+  ['/channel', 'Channel', false],
+  ['/lab/scanner', 'Ad Scanner', true],
+  ['/lab/graffiti-cam', 'Graffiti Cam', true],
+  ['/dashboard', 'Console', true],
 ] as const) {
   test(`bottom tabs: ${label} is the only aria-current page on ${path}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile-chromium', 'phone bottom bar');
-    await mockBase44(page, { user: null, locations: {} });
-    await page.goto(path);
+    await mockBase44(page, { user: signedIn ? MEMBER : null, locations: {} });
+    await page.goto(signedIn ? `${path}?access_token=mock-member-token` : path);
     await expect(page.locator(nav)).toBeVisible({ timeout: 20_000 });
-    const current = await page
-      .locator(`${nav} [aria-current="page"]`)
-      .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
-    expect(current).toEqual([label]);
+    // Poll so a late redirect or render cannot race the assertion.
+    await expect
+      .poll(
+        () =>
+          page
+            .locator(`${nav} [aria-current="page"]`)
+            .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))),
+        { timeout: 10_000 },
+      )
+      .toEqual([label]);
   });
 }
 
