@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test';
+import { mockBase44 } from './fixtures/mockBase44';
+
+// The bottom navigation must be one keyboard stop per button (the icon wrappers used to carry
+// tabindex=0 from framer-motion's whileTap) and must expose the current page.
+const nav = 'nav[aria-label="Mobile navigation"]';
+const LABELS = ['Home', 'Map', 'Report', 'Channel', 'Ad Scanner', 'Graffiti Cam', 'Console'];
+
+test('bottom tabs: exactly one keyboard stop per button, none unnamed', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'phone bottom bar');
+  await mockBase44(page, { user: null, locations: {} });
+  await page.goto('/about');
+  await expect(page.locator(nav)).toBeVisible({ timeout: 20_000 });
+  const stops = await page
+    .locator(nav)
+    .evaluate((n) =>
+      [...n.querySelectorAll('*')]
+        .filter((e) => (e as HTMLElement).tabIndex >= 0)
+        .map((e) => `${e.tagName}:${e.getAttribute('aria-label') ?? ''}`),
+    );
+  expect(stops).toEqual(LABELS.map((l) => `BUTTON:${l}`));
+  // real keyboard: Tab from the first button visits each button once, in order
+  await page.locator(nav).getByRole('button', { name: 'Home' }).focus();
+  const visited = ['Home'];
+  for (let i = 1; i < LABELS.length; i++) {
+    await page.keyboard.press('Tab');
+    visited.push(
+      await page.evaluate(
+        () =>
+          document.activeElement?.getAttribute('aria-label') ??
+          document.activeElement?.tagName ??
+          '',
+      ),
+    );
+  }
+  expect(visited).toEqual(LABELS);
+});
+
+for (const [path, label] of [
+  ['/', 'Home'],
+  ['/map', 'Map'],
+  ['/report', 'Report'],
+  ['/lab/scanner', 'Ad Scanner'],
+] as const) {
+  test(`bottom tabs: ${label} is the only aria-current page on ${path}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile-chromium', 'phone bottom bar');
+    await mockBase44(page, { user: null, locations: {} });
+    await page.goto(path);
+    await expect(page.locator(nav)).toBeVisible({ timeout: 20_000 });
+    const current = await page
+      .locator(`${nav} [aria-current="page"]`)
+      .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+    expect(current).toEqual([label]);
+  });
+}

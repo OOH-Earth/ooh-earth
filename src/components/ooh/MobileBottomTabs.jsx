@@ -43,10 +43,12 @@ export default function MobileBottomTabs() {
         key={to}
         onClick={() => navigate(to, { state: { scannerTap: Date.now() } })}
         aria-label={label}
+        aria-current={isActive ? 'page' : undefined}
         className="relative flex h-11 w-11 min-w-0 shrink items-center justify-center"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >
         <motion.div
+          tabIndex={-1}
           whileTap={{ scale: 0.85 }}
           animate={{ scale: isActive ? 1.12 : 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 17 }}
@@ -70,10 +72,12 @@ export default function MobileBottomTabs() {
           key={to}
           onClick={() => navigate(to)}
           aria-label={label}
+          aria-current={isActive ? 'page' : undefined}
           className="relative flex h-12 w-12 min-w-0 shrink items-center justify-center"
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           <motion.div
+            tabIndex={-1}
             whileTap={{ scale: 0.85 }}
             transition={{ type: 'spring', stiffness: 400, damping: 17 }}
             className={`flex h-11 w-11 items-center justify-center rounded-full shadow-ozone-glow transition-colors duration-300 ${
@@ -94,6 +98,7 @@ export default function MobileBottomTabs() {
         key={to}
         onClick={() => navigate(to)}
         aria-label={label}
+        aria-current={isActive ? 'page' : undefined}
         className="relative flex h-11 w-11 min-w-0 shrink items-center justify-center"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >
@@ -105,6 +110,7 @@ export default function MobileBottomTabs() {
           />
         )}
         <motion.div
+          tabIndex={-1}
           whileTap={{ scale: 0.85 }}
           animate={{ scale: isActive ? 1.12 : 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 17 }}
