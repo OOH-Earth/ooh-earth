@@ -356,7 +356,8 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
                 Sign in to add an observation
               </h2>
               <p className="mt-2 text-[13px] text-dim">
-                Observations are saved to your account so you can find them again.
+                This is a simulated preview: nothing is sent to a server. Drafts stay in this
+                browser only.
               </p>
               <Link to="/login" className={`${btnPrimary} mt-4`}>
                 Sign in

@@ -9,7 +9,8 @@ import { WILDLIFE_GROUPS } from './taxonomy.js';
 //     substance.
 // This module is a MOCK: deterministic, no network, no model call, no cost.
 export const AI_LABEL = 'Suggested by AI. Not verified.';
-export const AI_CONFIDENCE_NOTE = 'Confidence is self-reported by the model and not calibrated.';
+export const AI_CONFIDENCE_NOTE =
+  'Simulated: no model is called. This confidence is a fixed demo value and is not calibrated.';
 export const APPROVAL_LABEL =
   'Approval by a moderator means this entry may be shown. It does not confirm a species or what a substance is.';
 
