@@ -19,7 +19,7 @@ function EqBars({ active, bars = 3 }) {
   );
 }
 
-export default function RadioMiniPlayer() {
+export default function RadioMiniPlayer({ touch = false }) {
   const {
     station,
     playing,
@@ -36,6 +36,12 @@ export default function RadioMiniPlayer() {
   } = useRadio();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  // Phone menu passes touch: the toggle, play/prev/next, mute and station rows are at least 44 CSS px.
+  // The volume slider itself is unchanged (4px track): a taller slider's rendering is unverified
+  // outside Chrome, so it is still a small touch target.
+  const H = touch ? 'h-[44px]' : 'h-8';
+  const W = touch ? 'w-[44px]' : 'w-8';
+  const WS = touch ? 'w-[44px]' : 'w-7';
 
   useEffect(() => {
     if (!open) return;
@@ -54,7 +60,7 @@ export default function RadioMiniPlayer() {
         aria-label="Open radio"
         aria-expanded={open}
         title="Radio"
-        className={`flex h-8 items-center gap-2 border border-slate2 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.25em] transition-colors hover:border-ozone hover:text-ozone ${playing ? 'border-ozone/60 text-ozone' : 'text-silver'}`}
+        className={`flex ${H} items-center gap-2 border border-slate2 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.25em] transition-colors hover:border-ozone hover:text-ozone ${playing ? 'border-ozone/60 text-ozone' : 'text-silver'}`}
       >
         <Radio className="h-3.5 w-3.5" />
         <span className="hidden sm:inline md:max-lg:hidden">Radio</span>
@@ -65,7 +71,7 @@ export default function RadioMiniPlayer() {
         onClick={togglePlay}
         aria-label={playing ? 'Pause' : 'Play'}
         title={playing ? 'Pause' : 'Play'}
-        className={`flex h-8 w-8 items-center justify-center border-y border-r border-slate2 transition-colors hover:border-ozone hover:text-ozone ${playing ? 'text-ozone' : 'text-silver'}`}
+        className={`flex ${H} ${W} items-center justify-center border-y border-r border-slate2 transition-colors hover:border-ozone hover:text-ozone ${playing ? 'text-ozone' : 'text-silver'}`}
       >
         {loading && !playing ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -97,14 +103,14 @@ export default function RadioMiniPlayer() {
                     onClick={() => stepStation(-1)}
                     aria-label="Previous station"
                     title="Previous station"
-                    className="flex h-8 w-7 items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone"
+                    className={`flex ${H} ${WS} items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone`}
                   >
                     <SkipBack className="h-3 w-3" />
                   </button>
                   <button
                     onClick={togglePlay}
                     aria-label={playing ? 'Pause' : 'Play'}
-                    className="flex h-8 w-8 items-center justify-center border border-ozone bg-ozone text-void transition-colors hover:bg-flare hover:border-flare"
+                    className={`flex ${H} ${W} items-center justify-center border border-ozone bg-ozone text-void transition-colors hover:bg-flare hover:border-flare`}
                   >
                     {loading && !playing ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -118,7 +124,7 @@ export default function RadioMiniPlayer() {
                     onClick={() => stepStation(1)}
                     aria-label="Next station"
                     title="Next station"
-                    className="flex h-8 w-7 items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone"
+                    className={`flex ${H} ${WS} items-center justify-center border border-slate2 text-silver transition-colors hover:border-ozone hover:text-ozone`}
                   >
                     <SkipForward className="h-3 w-3" />
                   </button>
@@ -166,7 +172,7 @@ export default function RadioMiniPlayer() {
                 <button
                   onClick={toggleMute}
                   aria-label={volume === 0 ? 'Unmute' : 'Mute'}
-                  className="text-dim transition-colors hover:text-ozone"
+                  className={`text-dim transition-colors hover:text-ozone ${touch ? 'flex h-[44px] w-[44px] shrink-0 items-center justify-center' : ''}`}
                 >
                   {volume === 0 ? (
                     <VolumeX className="h-3.5 w-3.5" />
@@ -193,7 +199,7 @@ export default function RadioMiniPlayer() {
                 <button
                   key={s.id}
                   onClick={() => selectStation(s.id)}
-                  className={`flex w-full items-center justify-between border-b border-slate2/30 px-4 py-2.5 text-left transition-colors hover:bg-slate2/30 ${s.id === station?.id ? 'bg-slate2/20' : ''}`}
+                  className={`flex w-full ${touch ? 'min-h-[44px]' : ''} items-center justify-between border-b border-slate2/30 px-4 py-2.5 text-left transition-colors hover:bg-slate2/30 ${s.id === station?.id ? 'bg-slate2/20' : ''}`}
                 >
                   <div className="min-w-0">
                     <div
