@@ -78,6 +78,10 @@ test.describe('sandbox UI (mocked)', () => {
   }) => {
     await setup(page);
     const apiCalls: string[] = [];
+    const writes: string[] = []; // any non-read request at all, to any host
+    page.on('request', (r) => {
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(r.method())) writes.push(`${r.method()} ${r.url()}`);
+    });
     page.on('request', (r) => {
       const u = r.url();
       if (/\/(entities|functions)\//.test(u) && /wildlife|pollution|observation/i.test(u))
@@ -131,6 +135,10 @@ test.describe('sandbox UI (mocked)', () => {
       apiCalls,
       'no entity or function call for wildlife/pollution exists in the sandbox',
     ).toEqual([]);
+    // The app shell itself POSTs to two existing read-only data functions on every page (header
+    // news/stats). Nothing else may be written: no upload, entity, model or notification call.
+    const sandboxWrites = writes.filter((w) => !/\/functions\/(fieldNews|fieldStats)$/.test(w));
+    expect(sandboxWrites, 'a full capture and submit sends no other write request').toEqual([]);
   });
 
   test('pollution: exact safety sentence, neutral wording, approximate area only', async ({
