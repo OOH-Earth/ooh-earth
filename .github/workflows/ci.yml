@@ -43,6 +43,21 @@ jobs:
         run: npm run test:hydro
       - name: Playwright collection (no silently empty spec files)
         run: npm run test:collection
+      # Offline unit tests (no secrets, no network, no paid services). A missing script makes
+      # npm exit non-zero, a failing test makes node --test exit non-zero, and the grep fails the
+      # step if nothing was collected, so none of these can silently turn into a no-op.
+      - name: Privacy unit tests (consent gate, account deletion)
+        run: |
+          set -o pipefail
+          npm run test:privacy 2>&1 | tee privacy-tests.log
+          grep -Eq '^(ℹ|#) tests [1-9][0-9]*$' privacy-tests.log
+          grep -Eq '^(ℹ|#) fail 0$' privacy-tests.log
+      - name: App-id resolution unit tests
+        run: |
+          set -o pipefail
+          npm run test:app-id 2>&1 | tee app-id-tests.log
+          grep -Eq '^(ℹ|#) tests [1-9][0-9]*$' app-id-tests.log
+          grep -Eq '^(ℹ|#) fail 0$' app-id-tests.log
       - name: Typecheck
         run: |
           npm run typecheck > typecheck.log 2>&1; code=$?
