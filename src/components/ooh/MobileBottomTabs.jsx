@@ -30,9 +30,11 @@ export default function MobileBottomTabs() {
   const current = location.pathname;
 
   const allTabs = [...TABS, ...CAMERAS, CONSOLE_TAB];
-  const activeIndex = allTabs.findIndex((t) =>
-    t.to === '/' ? current === '/' : current.startsWith(t.to),
-  );
+  // Whole-segment match so '/map' does not claim '/mapping'. Child routes ('/map/x') still match.
+  const isCurrent = (to) =>
+    to === '/' ? current === '/' : current === to || current.startsWith(`${to}/`);
+  const activeIndex = allTabs.findIndex((t) => isCurrent(t.to));
+  // Visual highlight falls back to Home; aria-current must not: only a real match is "the current page".
   const active = activeIndex >= 0 ? activeIndex : 0;
 
   const renderCamera = ({ to, icon: Icon, label, accent }, idx) => {
@@ -43,7 +45,7 @@ export default function MobileBottomTabs() {
         key={to}
         onClick={() => navigate(to, { state: { scannerTap: Date.now() } })}
         aria-label={label}
-        aria-current={isActive ? 'page' : undefined}
+        aria-current={i === activeIndex ? 'page' : undefined}
         className="relative flex h-11 w-11 min-w-0 shrink items-center justify-center"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >
@@ -72,7 +74,7 @@ export default function MobileBottomTabs() {
           key={to}
           onClick={() => navigate(to)}
           aria-label={label}
-          aria-current={isActive ? 'page' : undefined}
+          aria-current={i === activeIndex ? 'page' : undefined}
           className="relative flex h-12 w-12 min-w-0 shrink items-center justify-center"
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
@@ -98,7 +100,7 @@ export default function MobileBottomTabs() {
         key={to}
         onClick={() => navigate(to)}
         aria-label={label}
-        aria-current={isActive ? 'page' : undefined}
+        aria-current={i === activeIndex ? 'page' : undefined}
         className="relative flex h-11 w-11 min-w-0 shrink items-center justify-center"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >

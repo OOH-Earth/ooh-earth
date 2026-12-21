@@ -53,3 +53,26 @@ for (const [path, label] of [
     expect(current).toEqual([label]);
   });
 }
+
+for (const path of ['/about', '/contact', '/mapping', '/no-such-page']) {
+  test(`bottom tabs: no aria-current on ${path} (not a tab destination)`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile-chromium', 'phone bottom bar');
+    await mockBase44(page, { user: null, locations: {} });
+    await page.goto(path);
+    await expect(page.locator(nav)).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator(`${nav} [aria-current]`)).toHaveCount(0);
+  });
+}
+
+test('bottom tabs: a child route of a tab keeps that tab current', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'phone bottom bar');
+  await mockBase44(page, { user: null, locations: {} });
+  await page.goto('/map/anything');
+  await expect(page.locator(nav)).toBeVisible({ timeout: 20_000 });
+  const current = await page
+    .locator(`${nav} [aria-current="page"]`)
+    .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  expect(current).toEqual(['Map']);
+});
