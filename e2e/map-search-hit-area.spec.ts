@@ -8,7 +8,8 @@ test('map search: a tap on the field padding or icon focuses the input', async (
   await page.goto('/map');
   const input = page.getByRole('textbox', { name: 'Search map' }).first();
   await expect(input).toBeVisible({ timeout: 20_000 });
-  const field = input.locator('xpath=ancestor::label[1]');
+  // The input's direct wrapper: a plain div before the fix, a label after it.
+  const field = input.locator('xpath=..');
   const box = await field.boundingBox();
   const inBox = await input.boundingBox();
   expect(box && inBox).toBeTruthy();
