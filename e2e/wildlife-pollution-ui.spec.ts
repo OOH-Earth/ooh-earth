@@ -38,6 +38,17 @@ const nextBtn = (page: Page) => dlg(page).getByRole('button', { name: 'Next', ex
 // the zoom controls. Asserting on it before then would pass vacuously, so every HUD check waits
 // for the Air Commons panel or its toggle to be in the DOM first.
 const AIR_PANEL = '[data-tour="hud-pm25"]';
+async function stubAirData(page: Page) {
+  let n = 0;
+  const bands = [8, 25, 45, 90]; // GOOD, MODERATE, UNHEALTHY, HAZARD
+  await page.route('https://air-quality-api.open-meteo.com/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ current: { pm2_5: bands[n++ % bands.length] } }),
+    }),
+  );
+}
 async function hudMounted(page: Page) {
   await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible({ timeout: 60_000 });
   await expect(page.locator(`${AIR_PANEL}, button:text-is("AIR")`)).not.toHaveCount(0, {
@@ -197,6 +208,7 @@ for (const route of ROUTES) {
     }) => {
       await page.setViewportSize({ width: vw, height: vh });
       await setup(page, { mode: 'split' });
+      await stubAirData(page); // a full station list, as on the live site (an empty list is short)
       await go(page, route);
       await hudMounted(page);
 
@@ -403,15 +415,7 @@ for (const theme of THEMES) {
   test(`F3 Air Commons ${theme}: every PM2.5 band is readable when expanded`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await setup(page, { theme, mode: 'split' });
-    let n = 0;
-    const bands = [8, 25, 45, 90]; // GOOD, MODERATE, UNHEALTHY, HAZARD
-    await page.route('https://air-quality-api.open-meteo.com/**', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ current: { pm2_5: bands[n++ % bands.length] } }),
-      }),
-    );
+    await stubAirData(page);
     await go(page, '/wildlife');
     await hudMounted(page);
     expect(await expandAir(page)).toBe(true);

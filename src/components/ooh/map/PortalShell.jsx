@@ -56,9 +56,16 @@ export default function PortalShell({
   // Same contract as the /map frame: data-map-free = ok | tight | minimal, consumed by the globe's
   // control column. Free height is the map box minus whatever the top-right HUD panel occupies.
   useEffect(() => {
-    if (!reflowControls) return undefined;
     const box = mapBoxRef.current;
     if (!box) return undefined;
+    // Globe only: the same attributes also switch the flat (Leaflet) map's zoom buttons, which
+    // must keep their normal layout.
+    if (!reflowControls || view !== 'globe') {
+      delete box.dataset.mapRoom;
+      delete box.dataset.mapFree;
+      box.style.removeProperty('--map-overlay-right-bottom');
+      return undefined;
+    }
     // The same two hooks /map publishes: data-map-room turns on the HUD's container-size guards
     // (the Air Commons panel hides when the box is too short) and --map-overlay-right-bottom bounds
     // the panel's station list to the box height. Without them the panel keeps its full height
