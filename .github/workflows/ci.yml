@@ -151,10 +151,10 @@ jobs:
           if node scripts/verify-build-target.mjs dist production; then echo "default build passed as production"; exit 1; fi
           # 2. Explicitly targeted builds must pass for their own target only.
           BUILD_TARGET=backup VITE_BASE44_APP_ID=6a6748e009b947cb29591871 npx vite build --outDir dist-backup-check --logLevel error 2>&1 | tee target-build.log
-          node scripts/verify-build-target.mjs dist-backup-check backup --env 2>&1 | tee -a target-build.log
+          BUILD_TARGET=backup VITE_BASE44_APP_ID=6a6748e009b947cb29591871 node scripts/verify-build-target.mjs dist-backup-check backup --env 2>&1 | tee -a target-build.log
           if node scripts/verify-build-target.mjs dist-backup-check production; then echo "backup build passed as production"; exit 1; fi
           BUILD_TARGET=production VITE_BASE44_APP_ID=6a62213cff3ccbca88c04ff5 npx vite build --outDir dist-production-check --logLevel error 2>&1 | tee -a target-build.log
-          node scripts/verify-build-target.mjs dist-production-check production --env 2>&1 | tee -a target-build.log
+          BUILD_TARGET=production VITE_BASE44_APP_ID=6a62213cff3ccbca88c04ff5 node scripts/verify-build-target.mjs dist-production-check production --env 2>&1 | tee -a target-build.log
           if node scripts/verify-build-target.mjs dist-production-check backup; then echo "production build passed as backup"; exit 1; fi
           # 3. No canary secret in any artifact or log.
           if grep -rIl -e canary-ci- dist dist-backup-check dist-production-check target-build.log build.log; then echo "canary secret leaked"; exit 1; fi
