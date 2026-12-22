@@ -55,6 +55,7 @@ export default defineConfig({
         'verify-reject-workflow.spec.ts',
         'focus-trap.spec.ts',
         'mobile-bottom-tabs-a11y.spec.ts',
+        'walkthrough-empty-steps.spec.ts',
         'nav-menu-disclosure.spec.ts',
         'dashboard-location-links.spec.ts',
         'metro-slider.spec.ts',

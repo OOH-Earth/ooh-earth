@@ -51,8 +51,8 @@ export default function Walkthrough({ open, onClose, steps }) {
     };
   }, [open, i, steps, onClose]);
 
-  if (!open) return null;
   const step = steps[i];
+  if (!open || !step) return null; // never render a tour without a current step
   const last = i === steps.length - 1;
   const hasRect = !!rect;
 

@@ -24,7 +24,11 @@ export function WalkthroughProvider({ children }) {
 
   const startTour = useCallback(() => {
     const { path, steps: own } = stepsRef.current;
-    setSteps(path === window.location.pathname ? own : []);
+    const mine = path === window.location.pathname ? own : [];
+    // A page with no registered tour has nothing to show. Opening anyway rendered step
+    // undefined and crashed the whole app to a blank screen.
+    if (!mine.length) return;
+    setSteps(mine);
     setOpen(true);
   }, []);
 
