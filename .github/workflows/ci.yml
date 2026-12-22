@@ -58,6 +58,12 @@ jobs:
           npm run test:app-id 2>&1 | tee app-id-tests.log
           grep -Eq '^(ℹ|#) tests [1-9][0-9]*$' app-id-tests.log
           grep -Eq '^(ℹ|#) fail 0$' app-id-tests.log
+      - name: Build-target guard unit tests (negative fixtures)
+        run: |
+          set -o pipefail
+          npm run test:build-target 2>&1 | tee build-target-tests.log
+          grep -Eq '^(ℹ|#) tests [1-9][0-9]*$' build-target-tests.log
+          grep -Eq '^(ℹ|#) fail 0$' build-target-tests.log
       - name: Typecheck
         run: |
           npm run typecheck > typecheck.log 2>&1; code=$?
@@ -132,6 +138,27 @@ jobs:
           npm run build > build.log 2>&1; code=$?
           cat build.log
           exit $code
+      - name: Build-target guard (real builds, fake canary secrets)
+        env:
+          # Fake values only. They must never appear in an artifact or a log.
+          CANARY_SECRET: canary-ci-secret-A1B2C3D4E5
+          VITE_CANARY_UNREFERENCED: canary-ci-vite-F6G7H8I9
+          BASE44_SERVICE_TOKEN: canary-ci-token-J0K1L2M3
+        run: |
+          set -o pipefail
+          # 1. The default build (no explicit app id) must NOT be deployable to either target.
+          if node scripts/verify-build-target.mjs dist backup; then echo "default build passed as backup"; exit 1; fi
+          if node scripts/verify-build-target.mjs dist production; then echo "default build passed as production"; exit 1; fi
+          # 2. Explicitly targeted builds must pass for their own target only.
+          BUILD_TARGET=backup VITE_BASE44_APP_ID=6a6748e009b947cb29591871 npx vite build --outDir dist-backup-check --logLevel error 2>&1 | tee target-build.log
+          node scripts/verify-build-target.mjs dist-backup-check backup --env 2>&1 | tee -a target-build.log
+          if node scripts/verify-build-target.mjs dist-backup-check production; then echo "backup build passed as production"; exit 1; fi
+          BUILD_TARGET=production VITE_BASE44_APP_ID=6a62213cff3ccbca88c04ff5 npx vite build --outDir dist-production-check --logLevel error 2>&1 | tee -a target-build.log
+          node scripts/verify-build-target.mjs dist-production-check production --env 2>&1 | tee -a target-build.log
+          if node scripts/verify-build-target.mjs dist-production-check backup; then echo "production build passed as backup"; exit 1; fi
+          # 3. No canary secret in any artifact or log.
+          if grep -rIl -e canary-ci- dist dist-backup-check dist-production-check target-build.log build.log; then echo "canary secret leaked"; exit 1; fi
+          rm -rf dist-backup-check dist-production-check
       - name: Job summary — build
         if: failure()
         run: node scripts/ci-tool-summary.mjs vite build.log "Build" >> "$GITHUB_STEP_SUMMARY"
