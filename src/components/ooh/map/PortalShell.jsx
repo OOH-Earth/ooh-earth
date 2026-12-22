@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePersistentState } from '@/hooks/usePersistentState';
 import { Loader2, Map as MapIcon, Globe, Search, RotateCcw } from 'lucide-react';
 import Nav from '@/components/ooh/Nav';
@@ -33,12 +33,61 @@ export default function PortalShell({
   renderMap = null,
   // Optional node shown above the results list. Not counted as a result.
   listHeader = null,
+  // Optional full-width strip under the portal header. Lives in the layout flow, so it is visible
+  // in every layout mode (the results sidebar is hidden in Map mode and in Split on phones).
+  banner = null,
+  // Extra classes for the results sidebar (e.g. an inset that clears a fixed edge marker).
+  sidebarClassName = '',
+  // Colour for the portal title on the page background when the accent itself is too pale.
+  accentTextColor = null,
+  // Opt-in: set data-map-free from the measured free height so the globe's control column
+  // reflows (grid / row) instead of overlapping the Air Commons panel on short screens.
+  reflowControls = false,
+  // Passed to Globe3D (showFieldStats, airDefaultOpen).
+  globeOptions = null,
 }) {
   const [selectedId, setSelectedId] = useState(null);
   const [hoverId, setHoverId] = useState(null);
   const [view, setView] = usePersistentState('ooh-portal-view', 'globe');
   const [mode, setMode] = usePersistentState('ooh-portal-mode', 'split');
   const { style: mapStyle } = useMapStyle();
+  const mapBoxRef = useRef(null);
+
+  // Same contract as the /map frame: data-map-free = ok | tight | minimal, consumed by the globe's
+  // control column. Free height is the map box minus whatever the top-right HUD panel occupies.
+  useEffect(() => {
+    if (!reflowControls) return undefined;
+    const box = mapBoxRef.current;
+    if (!box) return undefined;
+    // The same two hooks /map publishes: data-map-room turns on the HUD's container-size guards
+    // (the Air Commons panel hides when the box is too short) and --map-overlay-right-bottom bounds
+    // the panel's station list to the box height. Without them the panel keeps its full height
+    // and can run past the bottom of a short map box.
+    box.dataset.mapRoom = 'full';
+    box.style.setProperty('--map-overlay-right-bottom', '3.5rem');
+    let raf = 0;
+    const measure = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const rect = box.getBoundingClientRect();
+        const air = box.querySelector('[data-tour="hud-pm25"]');
+        const ar = air ? air.getBoundingClientRect() : null;
+        const used = ar && ar.height > 0 ? ar.bottom - rect.top : 0;
+        const room = rect.height - used;
+        box.dataset.mapFree = room >= 230 ? 'ok' : room >= 120 ? 'tight' : 'minimal';
+      });
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    const mo = new MutationObserver(measure);
+    mo.observe(box, { childList: true, subtree: true });
+    measure();
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, [reflowControls, view, mode]);
 
   const cardsClass =
     mode === 'map'
@@ -91,7 +140,7 @@ export default function PortalShell({
       <div className="flex items-center gap-3 border-b border-slate2/40 px-4 py-2 md:px-8">
         <span
           className="font-mono text-[10px] font-bold uppercase tracking-[0.25em]"
-          style={{ color: accent }}
+          style={{ color: accentTextColor || accent }}
         >
           // {title}
         </span>
@@ -148,6 +197,8 @@ export default function PortalShell({
         </div>
       </div>
 
+      {banner}
+
       {/* Explanation for an unavailable layer: outside the results sidebar, which is hidden on
           small screens in split mode, so the reason is visible at every width. */}
       {unavailableNote && (
@@ -184,7 +235,9 @@ export default function PortalShell({
 
       <div className={`flex min-h-0 flex-1 flex-col lg:flex-row ${shortLandscapeBody}`}>
         {/* Results sidebar */}
-        <div className={`min-h-0 flex-col border-r border-slate2/60 ${cardsClass}`}>
+        <div
+          className={`min-h-0 flex-col border-r border-slate2/60 ${cardsClass} ${sidebarClassName}`}
+        >
           <div className="flex items-center justify-between border-b border-slate2/60 px-4 py-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-dim">
               // {unavailableNote ? 'unavailable' : `${results.length} results`}
@@ -200,7 +253,7 @@ export default function PortalShell({
         </div>
 
         {/* Map */}
-        <div className={`relative min-h-0 isolate ${mapClass}`}>
+        <div ref={mapBoxRef} className={`relative min-h-0 isolate ${mapClass}`}>
           <div className="absolute left-3 top-3 z-[1000] flex items-center gap-1.5">
             <div className="flex border border-slate2 bg-void/80 backdrop-blur-md">
               <button
@@ -228,6 +281,7 @@ export default function PortalShell({
               hoverId={hoverId}
               onSelect={setSelectedId}
               activeLayers={activeLayers}
+              {...(globeOptions || {})}
             />
           ) : (
             <LocationMap

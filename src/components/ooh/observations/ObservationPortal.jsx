@@ -123,6 +123,22 @@ export default function ObservationPortal({ domain }) {
         onFilterChange={setFilter}
         onRefresh={refresh}
         mapActions={mapActions}
+        banner={
+          <div
+            role="note"
+            data-testid="sandbox-banner"
+            className="border-b border-slate2/40 bg-card px-4 py-1.5 font-mono text-[10px] font-bold uppercase leading-snug tracking-[0.15em] text-ozone md:px-8"
+          >
+            // Sandbox preview · simulated · synthetic demo data · nothing is uploaded or sent
+          </div>
+        }
+        // Clears the 18px STAGE edge tab on BACKUP builds (and is harmless elsewhere).
+        sidebarClassName="pl-2"
+        accentTextColor={`var(--obs-accent-${domain})`}
+        reflowControls
+        // No platform promotional/"verified records" ticker and no live PM2.5 panel by default:
+        // neither belongs to these simulated reports.
+        globeOptions={{ showFieldStats: false, airDefaultOpen: false, readableBands: true }}
         renderCard={(item) => <ObservationCard key={item.id} item={item} mine={showingMine} />}
         listHeader={
           <div

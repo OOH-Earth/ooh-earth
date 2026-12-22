@@ -337,8 +337,17 @@ export default function ObservationCapture({ domain, open, onClose, onSaved }) {
         className="relative flex max-h-[94vh] w-full flex-col overflow-hidden border border-slate2 bg-void text-silver sm:max-w-xl"
       >
         <div className="flex items-center justify-between border-b border-slate2/60 px-4 py-3">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-ozone">
-            // {copy.title} · {step === 'done' ? 'Saved' : `Step ${idx + 1} of ${STEPS.length}`}
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-ozone">
+              // {copy.title} · {step === 'done' ? 'Saved' : `Step ${idx + 1} of ${STEPS.length}`}
+            </span>
+            {/* Present in every state (sign-in, steps, saved): the preview is always labelled. */}
+            <span
+              data-testid="capture-simulated"
+              className="border border-ozone px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-ozone"
+            >
+              Simulated preview
+            </span>
           </span>
           <button
             onClick={handleClose}

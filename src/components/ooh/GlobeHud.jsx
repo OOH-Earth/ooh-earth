@@ -15,14 +15,16 @@ const STATIONS = [
 
 const WHO_PM25 = 15; // 24-hour WHO 2021 guideline (µg/m³)
 
-function pmBand(v) {
+// readable: add darker light-theme shades for the neon bands (the neon greens/reds fail contrast on
+// the pale light base). Off by default so the Home globe and /map keep their existing colours.
+function pmBand(v, readable = false) {
   if (v == null || Number.isNaN(v))
     return { label: 'NO DATA', text: 'text-dim', bar: 'bg-dim', w: 0 };
   if (v <= WHO_PM25)
     return {
       label: 'GOOD',
-      text: 'text-[#39FF14]',
-      bar: 'bg-[#39FF14]',
+      text: readable ? 'text-[#39FF14] [.light_&]:text-[#1a6b0a]' : 'text-[#39FF14]',
+      bar: readable ? 'bg-[#39FF14] [.light_&]:bg-[#1a6b0a]' : 'bg-[#39FF14]',
       w: Math.min(v / WHO_PM25, 1),
     };
   if (v <= 35)
@@ -39,7 +41,12 @@ function pmBand(v) {
       bar: 'bg-flare',
       w: Math.min((v - 35) / 20, 1),
     };
-  return { label: 'HAZARD', text: 'text-[#FF0033]', bar: 'bg-[#FF0033]', w: 1 };
+  return {
+    label: 'HAZARD',
+    text: readable ? 'text-[#FF0033] [.light_&]:text-[#b0001f]' : 'text-[#FF0033]',
+    bar: readable ? 'bg-[#FF0033] [.light_&]:bg-[#b0001f]' : 'bg-[#FF0033]',
+    w: 1,
+  };
 }
 
 const fmt = (n, d = 2) => (Number(n) || 0).toFixed(d);
@@ -79,7 +86,9 @@ function MoonGlyph({ phase, r = 11 }) {
   );
 }
 
-export default function GlobeHud({ map }) {
+// airDefaultOpen: portals that show their own data (Wildlife/Pollution sandbox) start with the live
+// PM2.5 panel collapsed so it neither competes with the map controls nor reads as the portal's data.
+export default function GlobeHud({ map, airDefaultOpen = true, readableBands = false }) {
   const [pm, setPm] = useState(null);
   const [clock, setClock] = useState('');
   const [elapsed, setElapsed] = useState('00:00:00');
@@ -92,7 +101,7 @@ export default function GlobeHud({ map }) {
     span: 0,
   });
   const startRef = useRef(Date.now());
-  const [showAir, setShowAir] = useState(true);
+  const [showAir, setShowAir] = useState(airDefaultOpen);
   const [moon, setMoon] = useState({ phase: 0, name: '—', illum: 0 });
 
   // PM2.5 — Open-Meteo Air Quality (free, no key). Fetch each station
@@ -256,7 +265,7 @@ export default function GlobeHud({ map }) {
                 <div className="py-2 text-dim">// acquiring air data…</div>
               ) : (
                 pm.map((p, i) => {
-                  const b = pmBand(p.v);
+                  const b = pmBand(p.v, readableBands);
                   return (
                     <div key={i} className="flex items-center gap-2 py-0.5">
                       <span className="w-16 truncate text-[9px] text-silver/80">{p.name}</span>

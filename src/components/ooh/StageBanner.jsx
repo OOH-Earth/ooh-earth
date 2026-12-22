@@ -59,11 +59,12 @@ export default function StageBanner() {
           writingMode: 'vertical-rl',
           transform: 'translateY(-50%) rotate(180deg)',
           background:
-            'repeating-linear-gradient(45deg, rgba(255,0,64,0.28) 0 8px, rgba(10,10,10,0.94) 8px 16px)',
+            // solid dark base under the hatch: the label's contrast no longer depends on the page theme
+            'repeating-linear-gradient(45deg, rgba(255,0,64,0.28) 0 8px, rgba(10,10,10,0.94) 8px 16px), #0a0a0a',
         }}
       >
-        <AlertTriangle className="h-3 w-3 text-[#FF0040]" />
-        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-[#FF0040]">
+        <AlertTriangle className="h-3 w-3 text-[#FF5C7A]" />
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-[#FF5C7A]">
           Stage · not production
         </span>
       </div>
