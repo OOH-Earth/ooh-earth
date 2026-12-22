@@ -43,6 +43,18 @@
     --c-flare: 255 112 112;
   }
 
+  /* Wildlife / Pollution portal title colours on the page background. The dark and matrix
+     themes keep the brand accents; on the pale light base they fail contrast, so light uses
+     darker shades of the same hues (both >= 4.5:1 on #F1F1F1). */
+  :root {
+    --obs-accent-wildlife: #7cff6b;
+    --obs-accent-pollution: #ff9f43;
+  }
+  .light {
+    --obs-accent-wildlife: #1e6b14;
+    --obs-accent-pollution: #9a4f00;
+  }
+
   /* Light theme: #F1F1F1 base, dark text, restrained orange accent.
      The accent is #A83C00 (5.6:1 on the base); the brighter brand orange fails on pale. */
   .light {

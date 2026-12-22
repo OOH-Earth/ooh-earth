@@ -223,6 +223,10 @@ export default function Globe3D({
   onError = null,
   onCounts = null,
   attentionMode = false,
+  // Opt-out switches for portals that must not show platform-wide promotional or live-data chrome.
+  showFieldStats = true,
+  airDefaultOpen = true,
+  readableBands = false,
 }) {
   const mapStyle = useMapStyle().style;
   const containerRef = useRef(null);
@@ -769,8 +773,14 @@ export default function Globe3D({
       {ready && mapRef.current && (
         <GlobeLayerManager map={mapRef.current} activeLayers={activeLayers} />
       )}
-      {ready && <GlobeHud map={mapRef.current} />}
-      {ready && <FieldStatsHud />}
+      {ready && (
+        <GlobeHud
+          map={mapRef.current}
+          airDefaultOpen={airDefaultOpen}
+          readableBands={readableBands}
+        />
+      )}
+      {ready && showFieldStats && <FieldStatsHud />}
     </div>
   );
 }
