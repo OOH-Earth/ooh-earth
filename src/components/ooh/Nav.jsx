@@ -119,9 +119,12 @@ export default function Nav() {
           >
             <Tv className="h-3.5 w-3.5" />
           </Link>
-          <AccountMenu />
+          <span data-tour="account" className="inline-flex">
+            <AccountMenu />
+          </span>
           <button
             ref={menuOpenerRef}
+            data-tour="menu"
             onClick={openMenu}
             aria-label="Open menu"
             className="flex h-10 items-center gap-2 border border-slate2 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-silver transition-colors hover:border-ozone hover:text-ozone md:h-8"
