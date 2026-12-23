@@ -5,6 +5,7 @@ import { publishCertification } from './release-evidence.mjs';
 import { transitionRelease } from './release-state.mjs';
 import { assertBuildArtifact, writeReleaseManifestArtifact } from './release-utils.mjs';
 import { atomicWriteJson, requiredFunctionsFromManifest } from './release-evidence.mjs';
+import { appIdFor, verifyDist } from './build-target.mjs';
 
 const APP_IDS = Object.freeze({
   backup: '6a6748e009b947cb29591871',
@@ -257,6 +258,11 @@ export async function certifyEnvironment({ manifestPath, environment, execute = 
     [config.verifiedState]: { source: 'post-deploy-certification', candidate_sha: candidateSha },
   });
   const published = publishCertification(certified, evidence);
+  // Same gate as release.mjs: this path also runs `site deploy --no-build`, so it must refuse a
+  // bundle that is not provably aimed at the target (and a config id that drifted from it).
+  if (config.appId !== appIdFor(environment))
+    throw new Error(`Certification config for ${environment} does not match the build-target ids`);
+  verifyDist(resolve('dist'), environment);
   atomicWriteJson(manifestPath, published);
   assertBuildArtifact(existsSync(resolve('dist/index.html')));
   writeReleaseManifestArtifact(resolve('dist/release-manifest.json'), published);

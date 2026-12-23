@@ -24,7 +24,9 @@ export const ALLOWED_BASE_URL_HOSTS = Object.freeze({
 
 export const TARGETS = Object.keys(APP_IDS);
 const ID_RE = /^[0-9a-f]{24}$/;
-const shown = (v) => (ID_RE.test(String(v)) ? String(v) : '<not an app id>');
+// Only this repo's two public app ids are ever echoed; any other value (even 24-hex) is not.
+const shown = (v) =>
+  Object.values(APP_IDS).includes(String(v)) ? String(v) : '<not a known app id>';
 
 export function appIdFor(target) {
   if (!APP_IDS[target]) throw new Error(`Unknown target. Use one of: ${TARGETS.join(', ')}`);

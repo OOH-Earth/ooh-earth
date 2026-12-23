@@ -91,7 +91,33 @@ test('build env: explicit matching id required; omitted or wrong id rejected', (
     () => verifyBuildEnv('production', { VITE_BASE44_APP_ID: BACKUP }),
     /does not match/,
   );
+  assert.throws(() => verifyBuildEnv('production', {}), /not set/);
   assert.throws(() => appIdFor('staging'), /Unknown target/);
+});
+
+test('a pasted 24-hex value that is not one of our app ids is never echoed', () => {
+  const odd = 'abcdef0123456789abcdef01';
+  try {
+    verifyBuildEnv('backup', { VITE_BASE44_APP_ID: odd });
+    assert.fail('should have thrown');
+  } catch (e) {
+    assert.ok(!e.message.includes(odd), e.message);
+  }
+});
+
+test('every site deploy in the release scripts is preceded by verifyDist', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['scripts/release.mjs', 'scripts/release-certification.mjs']) {
+    const src = readFileSync(f, 'utf8');
+    const deploys = [...src.matchAll(/'site',\s*'deploy'/g)].map((m) => m.index);
+    const guards = [...src.matchAll(/verifyDist\(/g)].map((m) => m.index);
+    assert.ok(deploys.length > 0, `${f}: no deploy found (test out of date?)`);
+    for (const d of deploys)
+      assert.ok(
+        guards.some((g) => g < d),
+        `${f}: a site deploy at ${d} has no verifyDist before it`,
+      );
+  }
 });
 
 test('build env: auth/base URL must stay on the target host, https, no credentials', () => {
