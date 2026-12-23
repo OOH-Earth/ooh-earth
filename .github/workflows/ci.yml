@@ -49,6 +49,12 @@ jobs:
           npm run test:observations 2>&1 | tee observations-tests.log
           grep -Eq '^(ℹ|#) tests [1-9][0-9]*$' observations-tests.log
           grep -Eq '^(ℹ|#) fail 0$' observations-tests.log
+      - name: Sandbox CI guard unit tests (fixtures)
+        run: |
+          set -o pipefail
+          npm run test:sandbox-ci-guard 2>&1 | tee sandbox-guard-tests.log
+          grep -Eq '^(ℹ|#) tests [1-9][0-9]*$' sandbox-guard-tests.log
+          grep -Eq '^(ℹ|#) fail 0$' sandbox-guard-tests.log
       # Offline unit tests (no secrets, no network, no paid services). A missing script makes
       # npm exit non-zero, a failing test makes node --test exit non-zero, and the grep fails the
       # step if nothing was collected, so none of these can silently turn into a no-op.
@@ -199,6 +205,8 @@ jobs:
         run: npx playwright test --project=chromium
         env:
           CI: 'true'
+      - name: Sandbox flag-off exclusion test actually ran (flagged tests stay skipped)
+        run: node scripts/check-sandbox-run.mjs flag-off playwright-report/report.json
       - name: Job summary — test results
         if: always()
         run: node scripts/ci-test-summary.mjs playwright-report/report.json "Playwright (smoke + accessibility)" >> "$GITHUB_STEP_SUMMARY"
@@ -255,6 +263,56 @@ jobs:
             playwright-report
             test-results
           retention-days: 14
+
+  # The Wildlife/Pollution sandbox specs skip themselves unless the build has the flag on, so the
+  # ordinary Build + Playwright jobs above never execute them (a skipped test still counts as
+  # "collected"). This job builds WITH the flag, runs them against that artifact, and fails if any
+  # of them was skipped, retried, missing or below its floor. The flagged build is made and used
+  # inside this job only: it is never uploaded, so it cannot be mistaken for a release artifact.
+  # No secrets, no app id, no deploy: the specs run against an in-memory mock backend.
+  sandbox-flagged:
+    name: Playwright (sandbox flag on)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Flagged build (not uploaded)
+        run: VITE_SANDBOX_WILDLIFE_POLLUTION=on npm run build
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Playwright OS deps (cache hit)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Run sandbox browser regressions against the flagged build
+        run: npx playwright test --project=chromium e2e/wildlife-pollution-sandbox.spec.ts e2e/wildlife-pollution-ui.spec.ts
+        env:
+          CI: 'true'
+          SANDBOX_E2E: '1'
+      - name: Sandbox tests actually ran (none skipped, retried or missing)
+        run: node scripts/check-sandbox-run.mjs flag-on playwright-report/report.json
+      - name: Job summary — test results
+        if: always()
+        run: node scripts/ci-test-summary.mjs playwright-report/report.json "Playwright (sandbox flag on)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: playwright-report-sandbox
+          path: playwright-report/
+          retention-days: 7
 
   dependency-audit:
     name: Dependency audit (fails on high/critical only)

@@ -53,7 +53,8 @@
     "test:security-functions": "node scripts/server-function-security-check.mjs",
     "test:server-functions": "./node_modules/.bin/deno test --no-check base44/functions/tests/security.test.ts",
     "typecheck:functions": "cd base44/functions && deno check --node-modules-dir=none */entry.ts",
-    "test:observations": "node --test src/lib/observations/observations.test.js"
+    "test:observations": "node --test src/lib/observations/observations.test.js",
+    "test:sandbox-ci-guard": "node --test scripts/check-sandbox-run.test.mjs"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.48",
