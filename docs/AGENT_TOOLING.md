@@ -40,6 +40,9 @@ reviewer's role and the exact SHA reviewed in the release record.
 | `/safe-release-and-backup` | reserving, qualifying, restoring, verifying |
 | `/evidence-and-handoff` | one release record with exact statuses |
 | `/policy-change-review` | owner decision packet for behaviour changes |
+| `/github-operations` | branch, PR, merge handoff, remote verification |
+
+Review rules, release packet and owner-only settings: [REVIEW_CONTRACT.md](REVIEW_CONTRACT.md).
 
 ## Enforced versus advisory
 

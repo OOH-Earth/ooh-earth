@@ -1,0 +1,18 @@
+{
+  "prs": [],
+  "base_sha": "",
+  "candidate": { "sha": "", "tree": "" },
+  "commits": [],
+  "approved_commits": [],
+  "review": null,
+  "required_checks": [],
+  "checks": [],
+  "tests": null,
+  "artifact": null,
+  "qualification": null,
+  "changes": [],
+  "rollback": {},
+  "approval": null,
+  "deployment": null,
+  "known_gaps": ["empty example: nothing has been run"]
+}
