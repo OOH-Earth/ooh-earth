@@ -1,6 +1,6 @@
 # Security Policy
 
-OOH Earth holds community donor funds and real user-submitted data. We take security seriously and appreciate responsible disclosure.
+OOH Earth handles user accounts and user-submitted photographs and locations. We take security seriously and appreciate responsible disclosure.
 
 ## Reporting a vulnerability
 
