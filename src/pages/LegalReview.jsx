@@ -172,14 +172,14 @@ export default function LegalReview() {
   return (
     <div className="relative bg-void">
       <Nav />
-      <div
-        role="note"
-        data-testid="legal-draft-banner"
-        className="sticky top-0 z-[60] border-b border-flare bg-void px-4 py-2 text-center font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-flare"
-      >
-        {DRAFT_BANNER}
-      </div>
       <main id="main" className="mx-auto max-w-3xl px-5 pb-16 pt-24 md:px-8">
+        <div
+          role="note"
+          data-testid="legal-draft-banner"
+          className="mb-6 border border-flare px-3 py-2 text-center font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-flare"
+        >
+          {DRAFT_BANNER}
+        </div>
         <span className={LABEL}>// Review copy</span>
         <h1 className="mt-3 font-display text-4xl font-bold leading-[1.1] text-silver md:text-5xl">
           Contributor agreement, privacy and terms: drafts
