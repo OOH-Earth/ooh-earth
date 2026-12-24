@@ -15,6 +15,7 @@ import {
 // always labelled as a simulated preview.
 const ALLOWED = new Set(FEATURES.map((f) => f.to));
 
+/** @param {{ features?: any[] }} props */
 export default function FeatureFinder({ features }) {
   const list = useMemo(() => features ?? visibleFeatures(), [features]);
   const navigate = useNavigate();
