@@ -59,6 +59,10 @@ const About = lazy(() => import('@/pages/About'));
 const WhatIsOohEarth = lazy(() => import('@/pages/WhatIsOohEarth'));
 const Support = lazy(() => import('@/pages/Support'));
 const Contact = lazy(() => import('@/pages/Contact'));
+// Owner/legal review copy of the draft policies: present only in a build with
+// VITE_LEGAL_REVIEW_PREVIEW=on (kept a literal so the default build emits none of it).
+const LEGAL_REVIEW = import.meta.env.VITE_LEGAL_REVIEW_PREVIEW === 'on';
+const LegalReview = LEGAL_REVIEW ? lazy(() => import('@/pages/LegalReview')) : null;
 const Plans = lazy(() => import('@/pages/Plans'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const FdePortal = lazy(() => import('@/pages/FdePortal'));
@@ -183,6 +187,7 @@ const AuthenticatedApp = () => {
               <Route path="/what-is-ooh-earth" element={<WhatIsOohEarth />} />
               <Route path="/support" element={<Support />} />
               <Route path="/contact" element={<Contact />} />
+              {LEGAL_REVIEW && <Route path="/legal-review" element={<LegalReview />} />}
               <Route path="/plans" element={<Plans />} />
               <Route path="/campaign" element={<Campaign />} />
               <Route path="/store" element={<Store />} />
