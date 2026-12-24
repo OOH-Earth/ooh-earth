@@ -15,6 +15,7 @@ import {
 import ReportStep1Document from '@/components/ooh/report/ReportStep1Document';
 import ReportStep2Identify from '@/components/ooh/report/ReportStep2Identify';
 import ReportStep3Classify from '@/components/ooh/report/ReportStep3Classify';
+import ContributionNotice from '@/components/ooh/ContributionNotice';
 import ReportStep4Adbust from '@/components/ooh/report/ReportStep4Adbust';
 import DiscoveryPanel from '@/components/ooh/report/DiscoveryPanel';
 import { useGamification } from '@/hooks/useGamification';
@@ -371,6 +372,8 @@ export default function FieldReport() {
             </span>
           </div>
         )}
+
+        {step === 4 && <ContributionNotice className="mt-6" />}
 
         <div className="mt-8 flex gap-3">
           {step > 1 && (
