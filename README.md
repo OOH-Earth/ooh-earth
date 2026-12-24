@@ -34,9 +34,7 @@ What works in the live app can differ from what is on `main`: see
 1. Read [CONTRIBUTING.md](./CONTRIBUTING.md).
 2. Follow [docs/CONTRIBUTING-WITHOUT-BASE44.md](./docs/CONTRIBUTING-WITHOUT-BASE44.md) to install,
    build and run the tests **without any Base44 account or credentials**.
-3. Pick an issue labelled
-   [`good first issue`](https://github.com/OOH-Earth/ooh-earth/labels/good%20first%20issue), or open
-   an issue to propose something small.
+3. Open an issue to propose something small before you start.
 
 Please do not run the app against the live backend while developing; the setup guide explains why
 and what to do instead.
@@ -47,8 +45,7 @@ and what to do instead.
 - **Hosting:** the app is hosted on [Base44](https://base44.com), which also provides the backend,
   data and sign-in.
 - **Backend and data:** backend functions are Deno code in `base44/functions/<name>/` and data
-  models are in `base44/entities/`. Only maintainers can deploy them. See
-  [docs/DECISIONS-BASE44.md](./docs/DECISIONS-BASE44.md).
+  models are in `base44/entities/`. Only maintainers can deploy them.
 - **Secrets** live in the hosting environment only, never in code. See [SECURITY.md](./SECURITY.md).
 - Environment variables the repository reads: [.env.example](./.env.example).
 

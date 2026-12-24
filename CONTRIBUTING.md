@@ -20,8 +20,7 @@ carefully. This page tells you what you can safely do, and how.
 1. Follow [docs/CONTRIBUTING-WITHOUT-BASE44.md](./docs/CONTRIBUTING-WITHOUT-BASE44.md). It installs,
    builds and tests the project with no Base44 account and no credentials, and lists what you can
    and cannot do without one.
-2. Choose an issue labelled `good first issue` that nobody has claimed (comment to claim it), or
-   open an issue describing a small change before you start.
+2. Open an issue describing a small change before you start.
 3. Make a focused change, run the checks below, and open a pull request.
 
 ## What you can do without maintainer access
