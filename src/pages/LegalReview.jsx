@@ -224,7 +224,12 @@ export default function LegalReview() {
             Each row was checked against the code named in the last column. Wording in the drafts
             below may only claim what is verified here.
           </p>
-          <div className="mt-4 overflow-x-auto">
+          <div
+            className="mt-4 overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-ozone"
+            role="region"
+            aria-label="What the app does, scrollable table"
+            tabIndex={0}
+          >
             <table className="w-full min-w-[640px] border border-slate2 text-left text-[14px]">
               <caption className="sr-only">
                 What the app does, with the evidence for each row
