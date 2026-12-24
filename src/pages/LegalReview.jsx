@@ -172,7 +172,7 @@ export default function LegalReview() {
   return (
     <div className="relative bg-void">
       <Nav />
-      <main id="main" className="mx-auto max-w-3xl px-5 pb-16 pt-24 md:px-8">
+      <main id="main" className="mx-auto max-w-3xl px-5 pb-16 pt-32 md:px-8">
         <div
           role="note"
           data-testid="legal-draft-banner"
