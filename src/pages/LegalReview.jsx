@@ -49,6 +49,12 @@ const FACTS = [
     status: 'CHECK ON SERVED BUILD',
   },
   {
+    topic: 'Third-party requests',
+    does: 'Every page of the site loads fonts from Google Fonts and an air-quality reading from Open-Meteo for fixed example locations (not the visitor’s location). These requests send the visitor’s IP address and browser details to those providers. Map tiles and any other providers are not yet inventoried.',
+    source: 'Observed in a browser network log of the staging copy',
+    status: 'OBSERVED, INVENTORY INCOMPLETE',
+  },
+  {
     topic: 'Account deletion',
     does: 'Deleting an account removes the records the person created of these types: Location, DigitalBust, FieldCheck, LocationPhoto, QuestCompletion, LeadClaim (up to 500 of each type per run). It keeps Mint, FundingLead, Purchase and Subscription records. It cannot be undone.',
     source: 'base44/functions/deleteMyAccount/handler.ts, src/pages/Account.jsx',
@@ -150,11 +156,17 @@ export default function LegalReview() {
   // Never indexed, never treated as a real policy page.
   useEffect(() => {
     document.title = 'Legal drafts for review (not effective terms)';
-    const m = document.createElement('meta');
-    m.name = 'robots';
-    m.content = 'noindex,nofollow';
-    document.head.appendChild(m);
-    return () => m.remove();
+    // Replace the site-wide robots tag rather than adding a second, conflicting one.
+    const existing = document.querySelector('meta[name="robots"]');
+    const previous = existing ? existing.getAttribute('content') : null;
+    const m =
+      existing ||
+      document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'robots' }));
+    m.setAttribute('content', 'noindex,nofollow');
+    return () => {
+      if (!existing) m.remove();
+      else if (previous !== null) m.setAttribute('content', previous);
+    };
   }, []);
 
   return (

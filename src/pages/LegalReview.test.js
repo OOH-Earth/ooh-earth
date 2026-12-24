@@ -25,6 +25,7 @@ test('page is not in sitemap, menu, footer or feature registry', () => {
 test('draft banner is present, noindex is set, and no effective-terms or invented facts appear', () => {
   assert.ok(page.includes('Draft for owner/legal review—not effective terms'));
   assert.match(page, /noindex,nofollow/);
+  assert.match(page, /querySelector\('meta\[name="robots"\]'\)/); // replaces the site-wide tag, never adds a second
   for (const bad of [
     'registered charity',
     'incorporated in',
