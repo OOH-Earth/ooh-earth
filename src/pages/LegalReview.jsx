@@ -344,7 +344,7 @@ export default function LegalReview() {
                 <Gap key="b">requires country and operator, D1 and D4</Gap>,
               ],
             ].map(([t, d]) => (
-              <div key={t}>
+              <div key={String(t)}>
                 <dt className="font-semibold text-silver">{t}</dt>
                 <dd className="mt-1">{d}</dd>
               </div>
