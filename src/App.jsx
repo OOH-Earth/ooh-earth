@@ -59,6 +59,10 @@ const About = lazy(() => import('@/pages/About'));
 const WhatIsOohEarth = lazy(() => import('@/pages/WhatIsOohEarth'));
 const Support = lazy(() => import('@/pages/Support'));
 const Contact = lazy(() => import('@/pages/Contact'));
+const Privacy = lazy(() => import('@/pages/legal/Privacy'));
+const Terms = lazy(() => import('@/pages/legal/Terms'));
+const ContributorAgreement = lazy(() => import('@/pages/legal/ContributorAgreement'));
+const RequestRemoval = lazy(() => import('@/pages/legal/RequestRemoval'));
 const Plans = lazy(() => import('@/pages/Plans'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const FdePortal = lazy(() => import('@/pages/FdePortal'));
@@ -183,6 +187,10 @@ const AuthenticatedApp = () => {
               <Route path="/what-is-ooh-earth" element={<WhatIsOohEarth />} />
               <Route path="/support" element={<Support />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/contributor-agreement" element={<ContributorAgreement />} />
+              <Route path="/request-removal" element={<RequestRemoval />} />
               <Route path="/plans" element={<Plans />} />
               <Route path="/campaign" element={<Campaign />} />
               <Route path="/store" element={<Store />} />

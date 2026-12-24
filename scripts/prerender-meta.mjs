@@ -78,6 +78,9 @@ function applyMeta(html, route, meta) {
     /name="twitter:image" content="[^"]*"/,
     `name="twitter:image" content="${image}"`,
   );
+  if (meta.noindex && !/name="robots"/.test(out)) {
+    out = out.replace('</head>', '  <meta name="robots" content="noindex, nofollow" />\n  </head>');
+  }
   if (!meta.image) {
     // No custom image: drop every image tag rather than point at a broken one.
     out = out.replace(

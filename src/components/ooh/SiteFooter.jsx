@@ -179,6 +179,38 @@ export default function SiteFooter() {
                   Support
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/privacy"
+                  className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                >
+                  Privacy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/terms"
+                  className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                >
+                  Terms
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contributor-agreement"
+                  className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                >
+                  Contributor agreement
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/request-removal"
+                  className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                >
+                  Request removal
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
