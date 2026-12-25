@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { MapPin, BadgeCheck } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { PLATFORM_STATUS } from '@/components/ooh/movementEstimate';
 
 // Live streaming "Field Pulse" strip for the orbital HUD. Two clearly-separated
-// Shows the verified-record count from the fieldStats function and a founding-stage status.
+// Shows the public-record count from the fieldStats function and a founding-stage status.
 export default function FieldStatsHud() {
   const [items, setItems] = useState([]);
 
@@ -18,15 +18,16 @@ export default function FieldStatsHud() {
       try {
         const res = await base44.functions.invoke('fieldStats', {});
         const s = res.data || {};
-        // One public definition: records a moderator has verified. Totals that include
-        // unreviewed records, and member/agent/city tallies, are not shown here.
+        // Public records are those with status 'verified'. That includes imported reference points,
+        // which were not field-checked, so the label must not claim verification.
         if (s.verified != null)
-          out.push({
-            icon: BadgeCheck,
-            label: 'VERIFIED RECORDS',
-            value: s.verified,
-            accent: 'text-[#39FF14]',
-          });
+          out.push(
+            { icon: MapPin, label: 'PUBLIC RECORDS', value: s.verified, accent: 'text-silver' },
+            {
+              divider: true,
+              label: 'INCLUDES COMMUNITY SUBMISSIONS AND IMPORTED REFERENCE POINTS',
+            },
+          );
       } catch (e) {
         out.push({ icon: MapPin, label: 'PLATFORM', value: 'SYNCING…' });
       }

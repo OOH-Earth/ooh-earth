@@ -88,8 +88,9 @@ export default function About() {
                 <Link to="/report" className={LINK}>
                   report page
                 </Link>
-                : a located photograph with optional notes. New records are visible only to their
-                creator until reviewed.
+                : a located photograph with optional notes. New records are pending and are not
+                public unless verified. Their creator and authorised reviewers, including moderators
+                and administrators, can see them.
               </li>
               <li>
                 Explore the{' '}

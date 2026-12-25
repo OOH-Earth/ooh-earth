@@ -260,7 +260,7 @@ const ENTITIES = [
   ['User', 'ADMIN-ONLY'],
 ];
 const ROLES = [
-  ['MEMBER', 'Default', 'File reports, browse the verified atlas, manage own captures.'],
+  ['MEMBER', 'Default', 'File reports, browse the public atlas, manage own captures.'],
   ['OPERATIVE', 'Access: operative', 'Read-only field intel — sees the queue. No approve/reject.'],
   [
     'MODERATOR',
@@ -1869,7 +1869,7 @@ function RosterView() {
     ],
   ];
   const TIERS = [
-    ['Scout', 'Entry', 'Files reports, earns points, browses the verified atlas.'],
+    ['Scout', 'Entry', 'Files reports, earns points, browses the public atlas.'],
     ['Field Reporter', 'Trusted', 'Sees the moderation queue (read-only field intel).'],
     ['City Ambassador', 'Lead', 'Coordinates a city; can be granted moderator access.'],
   ];

@@ -23,7 +23,7 @@ const TOUR_STEPS = [
   {
     target: '[data-tour="report-form"]',
     title: 'The Report Form',
-    body: 'Fill in the 4-step form: pin the spot with GPS, identify the brand and agency, classify the harm, then log any adbust intervention. Your data saves to the live atlas.',
+    body: 'Fill in the 4-step form: pin the spot with GPS, identify the brand and agency, classify the harm, then log any adbust intervention. Your report is saved for moderator review.',
   },
   {
     target: '[data-tour="report-map-link"]',
@@ -57,7 +57,7 @@ export default function Report() {
             </h1>
             <TerminalTooltip
               label="field console"
-              text="The entry point for documenting OOH advertising in public space. Submitted reports are reviewed before anything is published."
+              text="The entry point for documenting OOH advertising in public space. New reports are saved as pending and are not public unless a moderator verifies them."
             />
           </div>
           <p className="mt-4 max-w-md font-display text-sm leading-[1.4] text-darkgray">
