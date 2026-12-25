@@ -127,7 +127,8 @@ export default function MapSearch({
 
   return (
     <div ref={boxRef} data-tour="search" className={`relative ${className}`}>
-      <div className="flex items-center gap-2 border border-slate2 bg-card px-3 py-2.5 transition-colors focus-within:border-ozone/60">
+      {/* A label so a tap anywhere in the field (padding, icon) focuses the input, not just its 20px text line. */}
+      <label className="flex cursor-text items-center gap-2 border border-slate2 bg-card px-3 py-2.5 transition-colors focus-within:border-ozone/60">
         <Search className="h-3.5 w-3.5 shrink-0 text-dim" />
         <input
           value={query}
@@ -150,7 +151,7 @@ export default function MapSearch({
             <X className="h-3.5 w-3.5" />
           </button>
         )}
-      </div>
+      </label>
       {open && suggestions.length > 0 && (
         <div className="absolute left-0 right-0 top-full z-[1100] max-h-64 overflow-auto border border-slate2 bg-void shadow-lg">
           {suggestions.map((s, i) => (
