@@ -233,7 +233,7 @@ export default function QuickCapture({ open, onClose }) {
             <p className="mt-2 font-display text-sm leading-[1.4] text-darkgray">
               {done.queued
                 ? `${queuedMessage(done.offline)} Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
-                : `Anonymous field report logged at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. It renders on the map pending verification.`}
+                : `Anonymous field report logged at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. It is saved as pending and is not public unless a moderator verifies it.`}
             </p>
             <PhotoSyncStatus state={photoSync} onRetry={retryFailedPhotos} />
             <div className="mt-5 flex gap-3">

@@ -80,16 +80,17 @@ export default function About() {
                 Browse the{' '}
                 <Link to="/map" className={LINK}>
                   public map
-                </Link>{' '}
-                of documented records that have been reviewed.
+                </Link>
+                . Records include community submissions and imported reference points.
               </li>
               <li>
                 Add a record from the{' '}
                 <Link to="/report" className={LINK}>
                   report page
                 </Link>
-                : a located photograph with optional notes. New records are visible only to their
-                creator until reviewed.
+                : a located photograph with optional notes. New records are pending and are not
+                public unless verified. Authorised reviewers, including moderators and
+                administrators, can see them, as can their creator if they were signed in.
               </li>
               <li>
                 Explore the{' '}
