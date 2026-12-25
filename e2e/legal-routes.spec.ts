@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { mockBase44 } from './fixtures/mockBase44';
 
+test.skip(
+  process.env.VITE_LEGAL_PREVIEW !== 'on',
+  'needs a preview build: VITE_LEGAL_PREVIEW=on npm run build',
+);
+
 // Legal pages: direct routes render, are labelled as drafts, keep one robots tag,
 // link from the footer, and the removal request never claims to have sent anything.
 

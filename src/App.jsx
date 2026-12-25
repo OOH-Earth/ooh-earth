@@ -59,10 +59,15 @@ const About = lazy(() => import('@/pages/About'));
 const WhatIsOohEarth = lazy(() => import('@/pages/WhatIsOohEarth'));
 const Support = lazy(() => import('@/pages/Support'));
 const Contact = lazy(() => import('@/pages/Contact'));
-const Privacy = lazy(() => import('@/pages/legal/Privacy'));
-const Terms = lazy(() => import('@/pages/legal/Terms'));
-const ContributorAgreement = lazy(() => import('@/pages/legal/ContributorAgreement'));
-const RequestRemoval = lazy(() => import('@/pages/legal/RequestRemoval'));
+// Literal compare so an ordinary build drops the draft legal chunks (see src/lib/legalConfig.js).
+const LEGAL_ON =
+  import.meta.env.VITE_LEGAL_PREVIEW === 'on' || import.meta.env.VITE_LEGAL_STATUS === 'final';
+const Privacy = LEGAL_ON ? lazy(() => import('@/pages/legal/Privacy')) : null;
+const Terms = LEGAL_ON ? lazy(() => import('@/pages/legal/Terms')) : null;
+const ContributorAgreement = LEGAL_ON
+  ? lazy(() => import('@/pages/legal/ContributorAgreement'))
+  : null;
+const RequestRemoval = LEGAL_ON ? lazy(() => import('@/pages/legal/RequestRemoval')) : null;
 const Plans = lazy(() => import('@/pages/Plans'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const FdePortal = lazy(() => import('@/pages/FdePortal'));
@@ -187,10 +192,12 @@ const AuthenticatedApp = () => {
               <Route path="/what-is-ooh-earth" element={<WhatIsOohEarth />} />
               <Route path="/support" element={<Support />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/terms" element={<Terms />} />
-              <Route path="/contributor-agreement" element={<ContributorAgreement />} />
-              <Route path="/request-removal" element={<RequestRemoval />} />
+              {LEGAL_ON && <Route path="/privacy" element={<Privacy />} />}
+              {LEGAL_ON && <Route path="/terms" element={<Terms />} />}
+              {LEGAL_ON && (
+                <Route path="/contributor-agreement" element={<ContributorAgreement />} />
+              )}
+              {LEGAL_ON && <Route path="/request-removal" element={<RequestRemoval />} />}
               <Route path="/plans" element={<Plans />} />
               <Route path="/campaign" element={<Campaign />} />
               <Route path="/store" element={<Store />} />

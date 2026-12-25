@@ -39,8 +39,13 @@ for (const vp of VIEWPORTS) {
     await notice.scrollIntoViewIfNeeded();
     await expect(notice).toBeVisible();
     await expect(notice).toContainText('Only send photographs you took or may share');
-    for (const href of ['/contributor-agreement', '/request-removal', '/privacy']) {
-      await expect(notice.locator(`a[href="${href}"]`)).toHaveAttribute('target', '_blank');
+    if (process.env.VITE_LEGAL_PREVIEW === 'on') {
+      for (const href of ['/contributor-agreement', '/request-removal', '/privacy']) {
+        await expect(notice.locator(`a[href="${href}"]`)).toHaveAttribute('target', '_blank');
+      }
+    } else {
+      await expect(notice.locator('a[href="mailto:hello@ooh.earth"]')).toBeVisible();
+      await expect(notice.locator('a[href^="/"]')).toHaveCount(0);
     }
     const submit = dialog.getByRole('button', { name: 'Transmit capture' });
     await submit.scrollIntoViewIfNeeded();

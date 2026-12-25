@@ -14,6 +14,7 @@ export default function ContributorAgreement() {
         What you confirm
       </h2>
       <ul className={LIST}>
+        <li>You are 18 or over (your own declaration, which we do not verify).</li>
         <li>You took the photograph, or you have permission from whoever did.</li>
         <li>
           To the best of your knowledge it shows no faces, vehicle plates, private interiors or

@@ -2,6 +2,11 @@ import { test, expect } from '@playwright/test';
 import { mockBase44 } from './fixtures/mockBase44';
 import { THEME_KEY } from '../src/lib/themes.js';
 
+test.skip(
+  process.env.VITE_LEGAL_PREVIEW !== 'on',
+  'needs a preview build: VITE_LEGAL_PREVIEW=on npm run build',
+);
+
 // Layout matrix for the legal pages: no horizontal overflow, content clear of the fixed bottom
 // navigation, and readable body text, at the five required viewports in every theme.
 const VIEWPORTS = [

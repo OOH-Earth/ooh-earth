@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import LegalPage, { BODY, H2, H3, LIST, LINK } from './LegalPage';
 import Pending from './Pending';
-import { CONTACT_EMAIL, OPERATOR } from '@/lib/legalConfig';
+import { CONTACT_EMAIL, OPERATOR, countryName } from '@/lib/legalConfig';
 
 export default function Privacy() {
   return (
@@ -14,27 +14,22 @@ export default function Privacy() {
       <h2 className={H2} id="who">
         Who is responsible
       </h2>
-      {OPERATOR ? (
-        <p className={`mt-3 ${BODY}`}>
-          {OPERATOR.name}, {OPERATOR.country}. Contact:{' '}
-          <a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
-          .
-        </p>
-      ) : (
-        <p className={`mt-3 ${BODY}`}>
-          OOH Earth is an early-stage open-source project. Questions about your information go to{' '}
-          <a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
-          .
-        </p>
-      )}
+      <p className={`mt-3 ${BODY}`}>
+        OOH Earth is an early-stage open-source project run by {OPERATOR.name}, its {OPERATOR.role},
+        who decides how personal information is used. OOH Earth is not a company or charity.{' '}
+        {OPERATOR.countryConfirmed
+          ? `The project is run from ${countryName(OPERATOR.country)}. `
+          : ''}
+        Questions about your information go to{' '}
+        <a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>
+          {CONTACT_EMAIL}
+        </a>
+        , which the operator handles personally.
+      </p>
       <Pending>
-        name the person or organisation that decides how personal information is used, and its
-        country. The owner has asked for no personal name on these pages; if the law requires a
-        controller to be identifiable, that conflicts with the request and needs advice.
+        the owner has confirmed he is the controller. Earlier facts place the operation in{' '}
+        {countryName(OPERATOR.country)}; confirm that public description before this goes final. No
+        home address, visa detail or incorporation claim is made.
       </Pending>
 
       <h2 className={H2} id="what">
@@ -44,6 +39,14 @@ export default function Privacy() {
       <p className={`mt-2 ${BODY}`}>
         Sign-in and account creation run on the Base44 platform, using email or Google sign-in. You
         can browse the maps without an account. Filing a report needs one.
+      </p>
+      <h3 className={H3}>Age declaration</h3>
+      <p className={`mt-2 ${BODY}`}>
+        Accounts and contributions are for people aged 18 or over. Before your first contribution
+        you tick a box to say you are 18 or over. We keep only that you made the declaration and the
+        wording version. We do not ask for a date of birth, identity documents or a photo of you,
+        and we do not use an age-checking service. It is your own declaration and we do not verify
+        it. Browsing does not need one.
       </p>
       <h3 className={H3}>What you contribute</h3>
       <ul className={LIST}>

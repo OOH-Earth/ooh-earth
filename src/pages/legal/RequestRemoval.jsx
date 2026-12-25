@@ -58,6 +58,10 @@ export default function RequestRemoval() {
           and where.
         </li>
         <li>
+          If an account or contribution belongs to someone under 18, choose that option and tell us
+          where to find it. Contributions are for people aged 18 or over.
+        </li>
+        <li>
           We will review each request. We do not promise a time or an outcome on this draft, and we
           may need to keep some information, for example to deal with a dispute.
         </li>

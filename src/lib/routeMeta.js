@@ -3,7 +3,7 @@
 // JS-executing crawlers + direct page loads get per-route meta; non-JS bots
 // still see the static index.html defaults (server prerender is platform-level).
 
-import { IS_DRAFT } from './legalConfig.js';
+import { IS_DRAFT, LEGAL_ROUTES_ENABLED } from './legalConfig.js';
 
 const DEFAULT_IMAGE =
   'https://media.base44.com/images/public/6a62213cff3ccbca88c04ff5/6cfe92653_generated_image.png';
@@ -331,30 +331,34 @@ export const META = {
     desc: 'Ad Free Streets brand standards — voice, identity, and visual system for the OOH Earth movement.',
     image: OG_IMAGES.default,
   },
-  '/privacy': {
-    title: 'Privacy — OOH Earth',
-    desc: 'What information OOH Earth handles, why, who can see it, and how to ask about it.',
-    image: null,
-    noindex: IS_DRAFT,
-  },
-  '/terms': {
-    title: 'Terms of use — OOH Earth',
-    desc: 'The plain rules for using OOH Earth: what it is, responsible use, moderation and removal.',
-    image: null,
-    noindex: IS_DRAFT,
-  },
-  '/contributor-agreement': {
-    title: 'Contributor agreement — OOH Earth',
-    desc: 'What you confirm when you submit a photograph or record, and the limited permission you give.',
-    image: null,
-    noindex: IS_DRAFT,
-  },
-  '/request-removal': {
-    title: 'Request removal — OOH Earth',
-    desc: 'How to ask OOH Earth to remove or review a contribution.',
-    image: null,
-    noindex: IS_DRAFT,
-  },
+  ...(LEGAL_ROUTES_ENABLED
+    ? {
+        '/privacy': {
+          title: 'Privacy — OOH Earth',
+          desc: 'What information OOH Earth handles, why, who can see it, and how to ask about it.',
+          image: null,
+          noindex: IS_DRAFT,
+        },
+        '/terms': {
+          title: 'Terms of use — OOH Earth',
+          desc: 'The plain rules for using OOH Earth: what it is, responsible use, moderation and removal.',
+          image: null,
+          noindex: IS_DRAFT,
+        },
+        '/contributor-agreement': {
+          title: 'Contributor agreement — OOH Earth',
+          desc: 'What you confirm when you submit a photograph or record, and the limited permission you give.',
+          image: null,
+          noindex: IS_DRAFT,
+        },
+        '/request-removal': {
+          title: 'Request removal — OOH Earth',
+          desc: 'How to ask OOH Earth to remove or review a contribution.',
+          image: null,
+          noindex: IS_DRAFT,
+        },
+      }
+    : {}),
   '/contact': {
     title: 'Contact — OOH Earth',
     desc: 'Get in touch with OOH Earth — join, collaborate, report a billboard, or support the work.',

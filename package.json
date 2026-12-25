@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender-meta.mjs && node scripts/generate-release-manifest.mjs dist/release-manifest.json",
+    "build": "node scripts/check-legal-final.mjs && vite build && node scripts/prerender-meta.mjs && node scripts/generate-release-manifest.mjs dist/release-manifest.json && node scripts/check-legal-dist.mjs",
     "build:analyze": "ANALYZE=true vite build",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",

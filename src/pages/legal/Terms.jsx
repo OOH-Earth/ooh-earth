@@ -33,6 +33,19 @@ export default function Terms() {
         </li>
       </ul>
 
+      <h2 className={H2} id="age">
+        Who may contribute
+      </h2>
+      <p className={`mt-3 ${BODY}`}>
+        Accounts and contributions are limited to people aged 18 or over, based on your own
+        declaration. We do not verify age. Anyone can browse the maps. If you think an account or
+        contribution belongs to someone under 18, tell us at{' '}
+        <a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>
+          {CONTACT_EMAIL}
+        </a>{' '}
+        and we will look into it.
+      </p>
+
       <h2 className={H2} id="use">
         Using it responsibly
       </h2>
