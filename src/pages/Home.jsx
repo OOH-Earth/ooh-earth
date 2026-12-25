@@ -9,6 +9,9 @@ import HorizonProgress from '@/components/ooh/HorizonProgress';
 import ViewfinderCursor from '@/components/ooh/ViewfinderCursor';
 import { useWalkthrough } from '@/lib/walkthroughContext';
 import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
+import FeatureFinder from '@/components/ooh/FeatureFinder';
+import GuidedStart from '@/components/ooh/GuidedStart';
+import { sandboxEnabled } from '@/lib/observations/config';
 
 // Everything below is below-the-fold on first paint (rendered after Hero/
 // MetroSlider/GlobeSection, the only above-the-fold sections). Lazy-loaded
@@ -43,32 +46,47 @@ const DonationMomentum = lazy(() => import('@/components/ooh/DonationMomentum'))
 const ImpactLedger = lazy(() => import('@/components/ooh/ImpactLedger'));
 const LiveActivityFeed = lazy(() => import('@/components/ooh/LiveActivityFeed'));
 
-const HOME_TOUR = [
-  {
-    title: 'OOH Earth',
-    body: 'An open-source, community-funded atlas of public-space advertising — and the people reimagining it. This tour walks you through the app.',
-  },
-  {
-    target: '[data-tour="globe"]',
-    title: 'Orbital Atlas',
-    body: 'The live globe of logged spots. Drag to rotate, click a marker to inspect. Scroll-zoom is off here to keep the page steady — use the + / − keys (click the globe first) or open the full field map for scroll zoom.',
-  },
-  {
-    target: '[data-tour="theme"]',
-    title: 'Field controls',
-    body: 'Toggle Solar Smoke light mode, haptics, sound and read-aloud. Everything stays calm and quiet by default — turn up what you need.',
-  },
-  {
-    title: 'Join the community',
-    body: 'File a report, claim a lead, or support the project. The Command Center (top-right) opens every channel and tool. Press the Tour button on any page to walk it.',
-    cta: true,
-  },
-];
+// Guided start: every step points at a control that exists on Home. Sign-in is explained as what it
+// is (needed to submit, not to browse); the sandbox step appears only in a flagged build.
+export function buildHomeTour(sandbox = sandboxEnabled()) {
+  return [
+    {
+      target: '[data-tour="finder"]',
+      title: 'Start with a task',
+      body: 'Type what you want to do (map, scanner, report) and jump straight to it. Nothing you type is sent anywhere.',
+    },
+    {
+      target: '[data-tour="globe"]',
+      title: 'Explore the map',
+      body: 'The globe shows logged advertising spots. Open the Field Atlas for filters, or Adbusting for the campaign map. Both are open to anyone.',
+    },
+    {
+      target: '[data-tour="menu"]',
+      title: 'Scanner and campaigns',
+      body: 'The menu lists every tool. The Ad Scanner photographs an advertisement; you review what it suggests, and submissions go to moderators before they are public.',
+    },
+    ...(sandbox
+      ? [
+          {
+            target: '[data-tour="menu"]',
+            title: 'Wildlife and Pollution (simulated preview)',
+            body: 'These two are a staging preview. AI, saving and moderation are simulated: nothing is sent or saved on a server, and entries disappear on reload.',
+          },
+        ]
+      : []),
+    {
+      target: '[data-tour="account"]',
+      title: 'When you need an account',
+      body: 'Browsing is open without one. You sign in to file reports or keep a profile. Creating an account is optional.',
+      cta: { to: '/login', label: 'Sign in or create an account' },
+    },
+  ];
+}
 
 export default function Home() {
   const { registerSteps } = useWalkthrough();
   useEffect(() => {
-    registerSteps(HOME_TOUR);
+    registerSteps(buildHomeTour());
   }, [registerSteps]);
 
   return (
@@ -79,6 +97,8 @@ export default function Home() {
 
       <main>
         <Hero />
+        <FeatureFinder />
+        <GuidedStart />
         <MetroSlider />
         <GlobeSection />
         <Suspense fallback={null}>
