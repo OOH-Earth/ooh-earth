@@ -236,6 +236,11 @@ export async function certifyEnvironment({ manifestPath, environment, execute = 
   // a stale OperationalHealth snapshot. submitOffline is probed with a
   // deliberately invalid payload (see runServiceChecks) so its deployed
   // handler is exercised without ever writing a real business record.
+  // Same gate as release.mjs: this path also runs `site deploy --no-build`. It runs first, so a
+  // wrong or stale bundle (or a drifted config id) is refused before anything on the target changes.
+  if (config.appId !== appIdFor(environment))
+    throw new Error(`Certification config for ${environment} does not match the build-target ids`);
+  verifyDist(resolve('dist'), environment);
   bindRuntime(environment, candidateSha);
   const smoke = await publicSmoke(environment, candidateSha);
   const serviceResult = runServiceChecks(environment, candidateSha, requiredFunctions);
@@ -258,11 +263,6 @@ export async function certifyEnvironment({ manifestPath, environment, execute = 
     [config.verifiedState]: { source: 'post-deploy-certification', candidate_sha: candidateSha },
   });
   const published = publishCertification(certified, evidence);
-  // Same gate as release.mjs: this path also runs `site deploy --no-build`, so it must refuse a
-  // bundle that is not provably aimed at the target (and a config id that drifted from it).
-  if (config.appId !== appIdFor(environment))
-    throw new Error(`Certification config for ${environment} does not match the build-target ids`);
-  verifyDist(resolve('dist'), environment);
   atomicWriteJson(manifestPath, published);
   assertBuildArtifact(existsSync(resolve('dist/index.html')));
   writeReleaseManifestArtifact(resolve('dist/release-manifest.json'), published);

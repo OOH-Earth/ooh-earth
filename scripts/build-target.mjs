@@ -81,7 +81,12 @@ export function inspectDist(dist) {
   for (const entry of entries) {
     const js = readFileSync(join(dist, 'assets', entry), 'utf8');
     const sites = [...js.matchAll(/envId:("([0-9a-f]{24})"|void 0)/g)].map((m) => m[2] || 'unset');
-    if (sites.length) return { entry, sites };
+    // The sign-in/sign-out host: `window.location.origin` when unset, a literal when the build set
+    // VITE_BASE44_APP_BASE_URL (from the shell or any .env* file).
+    const bases = [...js.matchAll(/appBaseUrl:(?:typeof window\b|(["'`])(.*?)\1)/g)].map(
+      (m) => m[2] || '',
+    );
+    if (sites.length) return { entry, sites, bases };
   }
   throw new Error(
     'Could not find the SDK app-id wiring in the entry bundle (bundle shape changed?). Failing closed.',
@@ -92,7 +97,7 @@ export function inspectDist(dist) {
 // is never accepted, for any target, because it proves nothing about intent.
 export function verifyDist(dist, target) {
   const want = appIdFor(target);
-  const { entry, sites } = inspectDist(dist);
+  const { entry, sites, bases } = inspectDist(dist);
   if (sites.includes('unset')) {
     throw new Error(
       `Entry ${entry}: no app id is baked in (VITE_BASE44_APP_ID was omitted, so the build would fall back to PRODUCTION). Rebuild with BUILD_TARGET=${target} VITE_BASE44_APP_ID=${want}.`,
@@ -103,6 +108,31 @@ export function verifyDist(dist, target) {
     throw new Error(
       `Entry ${entry}: baked app id ${[...new Set(sites)].join(',')} is not the ${target} app id (${want}).`,
     );
+  }
+  if (!bases.length) {
+    throw new Error(
+      `Entry ${entry}: could not find the auth base URL wiring (bundle shape changed?). Failing closed.`,
+    );
+  }
+  for (const base of bases.filter(Boolean)) {
+    let url;
+    try {
+      url = new URL(base);
+    } catch {
+      url = null;
+    }
+    const ok =
+      url &&
+      !url.username &&
+      !url.password &&
+      url.protocol === 'https:' &&
+      ALLOWED_BASE_URL_HOSTS[target].includes(url.host);
+    if (!ok) {
+      // The value is not echoed: it could be a secret pasted into the wrong variable.
+      throw new Error(
+        `Entry ${entry}: the baked auth base URL is not an allowed ${target} host (check VITE_BASE44_APP_BASE_URL in the shell and .env* files).`,
+      );
+    }
   }
   return { entry, appId: want };
 }

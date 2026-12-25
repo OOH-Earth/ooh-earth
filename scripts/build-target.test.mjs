@@ -10,7 +10,10 @@ const { backup: BACKUP, production: PROD } = APP_IDS;
 const CLI = new URL('./verify-build-target.mjs', import.meta.url).pathname;
 
 // Synthetic dist: only the shape the guard reads. No real build output, nothing deployable.
-function fixture(callSite, { extra = '' } = {}) {
+function fixture(
+  callSite,
+  { extra = '', base = 'typeof window<"u"?window.location.origin:""' } = {},
+) {
   const dir = mkdtempSync(join(tmpdir(), 'bt-'));
   mkdirSync(join(dir, 'assets'));
   writeFileSync(
@@ -20,7 +23,7 @@ function fixture(callSite, { extra = '' } = {}) {
   writeFileSync(
     join(dir, 'assets', 'index-abc123.js'),
     // resolver declaration (parameter named envId) + the single call site, as the minifier emits them
-    `function o$({envId:e,dev:t}){return(e||"").trim()||"${PROD}"}const a=()=>o$(${callSite});${extra}`,
+    `function o$({envId:e,dev:t}){return(e||"").trim()||"${PROD}"}const a=()=>o$(${callSite});const q={appBaseUrl:${base}};${extra}`,
   );
   return dir;
 }
@@ -211,4 +214,33 @@ test('CLI: exit codes and output (no env values) for default, wrong and correct 
     cleanup(bad);
     cleanup(good);
   }
+});
+
+test('NEGATIVE: a baked auth base URL for another host is rejected, and never echoed', () => {
+  const site = `{envId:"${BACKUP}",dev:!1}`;
+  const wrong = fixture(site, { base: '"https://oohearth.app"' });
+  const right = fixture(site, { base: '"https://ooh-earth-backup.base44.app"' });
+  const secret = fixture(site, { base: '"sk_live_SUPERSECRET"' });
+  const gone = fixture(site, { base: 'z' });
+  try {
+    assert.throws(() => verifyDist(wrong, 'backup'), /auth base URL is not an allowed backup/);
+    assert.equal(verifyDist(right, 'backup').appId, BACKUP);
+    assert.throws(
+      () => verifyDist(secret, 'backup'),
+      (e) => !e.message.includes('SUPERSECRET'),
+    );
+    assert.throws(() => verifyDist(gone, 'backup'), /Failing closed/);
+  } finally {
+    [wrong, right, secret, gone].forEach(cleanup);
+  }
+});
+
+test('the guard runs before any write or target change', async () => {
+  const { readFileSync } = await import('node:fs');
+  const release = readFileSync('scripts/release.mjs', 'utf8');
+  const publish = release.slice(release.indexOf('function publish('));
+  assert.ok(publish.indexOf('verifyDist(') < publish.indexOf('atomicWriteJson('));
+  const cert = readFileSync('scripts/release-certification.mjs', 'utf8');
+  const call = cert.indexOf('bindRuntime(environment, candidateSha);');
+  assert.ok(call > 0 && cert.lastIndexOf('verifyDist(', call) > 0);
 });

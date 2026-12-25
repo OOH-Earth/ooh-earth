@@ -134,6 +134,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Production build
+        # Fake values, so the canary scan below also covers this build and its log.
+        env:
+          CANARY_SECRET: canary-ci-secret-A1B2C3D4E5
+          VITE_CANARY_UNREFERENCED: canary-ci-vite-F6G7H8I9
+          BASE44_SERVICE_TOKEN: canary-ci-token-J0K1L2M3
         run: |
           npm run build > build.log 2>&1; code=$?
           cat build.log
@@ -156,6 +161,10 @@ jobs:
           BUILD_TARGET=production VITE_BASE44_APP_ID=6a62213cff3ccbca88c04ff5 npx vite build --outDir dist-production-check --logLevel error 2>&1 | tee -a target-build.log
           BUILD_TARGET=production VITE_BASE44_APP_ID=6a62213cff3ccbca88c04ff5 node scripts/verify-build-target.mjs dist-production-check production --env 2>&1 | tee -a target-build.log
           if node scripts/verify-build-target.mjs dist-production-check backup; then echo "production build passed as backup"; exit 1; fi
+          # A right app id with another target's auth host must be refused from the bundle alone.
+          VITE_BASE44_APP_ID=6a6748e009b947cb29591871 VITE_BASE44_APP_BASE_URL=https://oohearth.app npx vite build --outDir dist-wrong-host --logLevel error
+          if node scripts/verify-build-target.mjs dist-wrong-host backup; then echo "wrong auth host passed as backup"; exit 1; fi
+          rm -rf dist-wrong-host
           # 3. No canary secret in any artifact or log.
           if grep -rIl -e canary-ci- dist dist-backup-check dist-production-check target-build.log build.log; then echo "canary secret leaked"; exit 1; fi
           rm -rf dist-backup-check dist-production-check

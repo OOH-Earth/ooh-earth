@@ -146,10 +146,10 @@ function publish(target) {
     return;
   }
   assertBuildArtifact(existsSync(resolve('dist/index.html')));
+  verifyDist(resolve('dist'), target); // refuses before anything is marked as published
   const originalManifest = readFileSync(manifestPath, 'utf8');
   atomicWriteJson(manifestPath, published);
   writeReleaseManifestArtifact(resolve('dist/release-manifest.json'), published);
-  verifyDist(resolve('dist'), target); // refuses a bundle that is not provably aimed at this target
   const appId = appIdFor(target);
   try {
     const output = execFileSync(
