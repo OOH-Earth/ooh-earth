@@ -18,6 +18,7 @@ import {
   publishCertification,
   requiredFunctionsFromManifest,
 } from './release-evidence.mjs';
+import { appIdFor, verifyDist } from './build-target.mjs';
 
 const args = process.argv.slice(2);
 const command = args[0] || 'status';
@@ -68,7 +69,8 @@ function deploy(target) {
     return;
   }
   assertBuildArtifact(existsSync(resolve('dist/index.html')));
-  const appId = target === 'backup' ? '6a6748e009b947cb29591871' : '6a62213cff3ccbca88c04ff5';
+  verifyDist(resolve('dist'), target); // refuses a bundle that is not provably aimed at this target
+  const appId = appIdFor(target);
   try {
     const requiredFunctions = requiredFunctionsFromManifest(manifest);
     if (requiredFunctions.length) {
@@ -144,10 +146,11 @@ function publish(target) {
     return;
   }
   assertBuildArtifact(existsSync(resolve('dist/index.html')));
+  verifyDist(resolve('dist'), target); // refuses before anything is marked as published
   const originalManifest = readFileSync(manifestPath, 'utf8');
   atomicWriteJson(manifestPath, published);
   writeReleaseManifestArtifact(resolve('dist/release-manifest.json'), published);
-  const appId = target === 'backup' ? '6a6748e009b947cb29591871' : '6a62213cff3ccbca88c04ff5';
+  const appId = appIdFor(target);
   try {
     const output = execFileSync(
       'npx',
