@@ -234,7 +234,7 @@ export default function GraffitiCam() {
             <p className="mt-2 font-mono text-[11px] leading-relaxed text-darkgray">
               {done.queued
                 ? `Saved on this device and not confirmed as received. Check Saved drafts for its status. Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
-                : `Graffiti documented at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. Renders on the map and graffiti portal pending verification.`}
+                : `Graffiti documented at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. It is saved as pending and is not public unless a moderator verifies it.`}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link

@@ -89,8 +89,8 @@ export default function About() {
                   report page
                 </Link>
                 : a located photograph with optional notes. New records are pending and are not
-                public unless verified. Their creator and authorised reviewers, including moderators
-                and administrators, can see them.
+                public unless verified. Authorised reviewers, including moderators and
+                administrators, can see them, as can their creator if they were signed in.
               </li>
               <li>
                 Explore the{' '}

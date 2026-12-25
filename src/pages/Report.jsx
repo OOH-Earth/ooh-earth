@@ -28,7 +28,7 @@ const TOUR_STEPS = [
   {
     target: '[data-tour="report-map-link"]',
     title: 'Live Atlas',
-    body: "When you're done, jump to the live map to see your report alongside the rest of the network. Every pin is a piece of reclaimed visual commons.",
+    body: "When you're done, open the live map to see public records. Your report becomes public there only if it is verified. Every pin is a piece of reclaimed visual commons.",
   },
 ];
 

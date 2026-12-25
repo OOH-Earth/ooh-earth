@@ -5,7 +5,7 @@ import { mockBase44 } from './fixtures/mockBase44';
 // Public records include imported reference points that nobody field-checked, so no public copy may
 // call the whole set "verified" or "reviewed".
 const BLANKET =
-  /verified records|verified atlas|have been reviewed|reviewed before anything is published|visible only to (their|its) creator/i;
+  /verified records|verified atlas|have been reviewed|reviewed before anything is published|visible only to (their|its) creator|renders on the map|saves to the live atlas|see your report alongside/i;
 const MIXED = 'community submissions and imported reference points';
 
 test('Home labels its figures as public records and says what they include', async ({ page }) => {
@@ -32,7 +32,7 @@ for (const path of ['/about', '/what-is-ooh-earth']) {
     await mockBase44(page, { user: null, locations: {} });
     await page.goto(path);
     await expect(page.getByText(`Records include ${MIXED}.`)).toBeVisible();
-    await expect(page.getByText(/authorised reviewers, including moderators/)).toBeVisible();
+    await expect(page.getByText(/authorised reviewers, including moderators/i)).toBeVisible();
     await expect(page.locator('body')).not.toContainText(BLANKET);
   });
 }
@@ -43,6 +43,9 @@ test('no source file brings back a blanket verification claim', () => {
     'src/pages/About.jsx',
     'src/pages/WhatIsOohEarth.jsx',
     'src/pages/Report.jsx',
+    'src/pages/GraffitiCam.jsx',
+    'src/components/ooh/QuickCapture.jsx',
+    'src/components/ooh/GraffitiCamera.jsx',
     'src/pages/PortalOps.jsx',
     'src/components/ooh/HeroConsole.jsx',
     'src/components/ooh/MetroKit.jsx',

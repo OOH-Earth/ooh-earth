@@ -69,8 +69,8 @@ export default function WhatIsOohEarth() {
                 report page
               </Link>{' '}
               for adding a located photograph with optional field notes. New records are pending and
-              are not public unless verified. Their creator and authorised reviewers, including
-              moderators and administrators, can see them.
+              are not public unless verified. Authorised reviewers, including moderators and
+              administrators, can see them, as can their creator if they were signed in.
             </li>
             <li>
               Open-source code under AGPL-3.0, with site content under CC BY-SA 4.0 (details below).
