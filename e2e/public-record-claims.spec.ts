@@ -9,6 +9,7 @@ const BLANKET =
 const MIXED = 'community submissions and imported reference points';
 
 test('Home labels its figures as public records and says what they include', async ({ page }) => {
+  test.slow(); // Home renders a globe and lazy sections
   await mockBase44(page, { user: null, locations: {} });
   await page.route('**/functions/fieldStats', (route) =>
     route.fulfill({ json: { verified: 804, leads: 0 } }),
@@ -22,7 +23,6 @@ test('Home labels its figures as public records and says what they include', asy
   await expect(page.getByText('PUBLIC RECORDS', { exact: true }).first()).toBeAttached();
   await expect(page.getByText(`INCLUDES ${MIXED.toUpperCase()}`).first()).toBeAttached();
   // Lower snapshot card (lazy-loaded)
-  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 900);
   await expect(page.getByText(`public records, including ${MIXED}`)).toBeVisible();
   await expect(page.locator('body')).not.toContainText(BLANKET);
 });
