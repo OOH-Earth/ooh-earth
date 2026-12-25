@@ -60,8 +60,8 @@ export default function WhatIsOohEarth() {
               A public{' '}
               <Link to="/map" className={LINK}>
                 map
-              </Link>{' '}
-              showing documented records that have been reviewed.
+              </Link>
+              . Records include community submissions and imported reference points.
             </li>
             <li>
               A{' '}

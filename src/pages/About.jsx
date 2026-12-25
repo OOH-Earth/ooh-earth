@@ -80,8 +80,8 @@ export default function About() {
                 Browse the{' '}
                 <Link to="/map" className={LINK}>
                   public map
-                </Link>{' '}
-                of documented records that have been reviewed.
+                </Link>
+                . Records include community submissions and imported reference points.
               </li>
               <li>
                 Add a record from the{' '}
