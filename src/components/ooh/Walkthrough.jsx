@@ -1,11 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export default function Walkthrough({ open, onClose, steps }) {
   const [i, setI] = useState(0);
   const [rect, setRect] = useState(null);
+  const panelRef = useRef(null);
+  // Moves focus into the card, keeps Tab inside it, restores focus to the opener on close and
+  // labels it as a dialog.
+  useFocusTrap(panelRef, open, { label: 'Guided tour' });
 
   useEffect(() => {
     if (open) setI(0);
@@ -25,8 +33,9 @@ export default function Walkthrough({ open, onClose, steps }) {
         setRect(null);
         return;
       }
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      raf = setTimeout(() => setRect(el.getBoundingClientRect()), 320);
+      const calm = prefersReducedMotion();
+      el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      raf = setTimeout(() => setRect(el.getBoundingClientRect()), calm ? 0 : 320);
     };
     measure();
     const onResize = () => {
@@ -79,7 +88,7 @@ export default function Walkthrough({ open, onClose, steps }) {
             height: rect.height + 12,
             boxShadow: '0 0 0 9999px rgba(0,0,0,0.74)',
             border: '2px solid rgb(var(--c-ozone))',
-            transition: 'all 0.25s ease',
+            transition: prefersReducedMotion() ? 'none' : 'all 0.25s ease',
           }}
         />
       ) : (
@@ -88,6 +97,7 @@ export default function Walkthrough({ open, onClose, steps }) {
       {hasRect && <div className="absolute inset-0" style={{ pointerEvents: 'auto' }} />}
 
       <div
+        ref={panelRef}
         style={{ position: 'absolute', ...ttStyle, pointerEvents: 'auto' }}
         className="w-[300px] border border-ozone/50 bg-void p-5 shadow-[0_0_0_1px_rgba(237,255,0,0.15),0_8px_40px_rgba(0,0,0,0.8),0_0_24px_rgba(237,255,0,0.12)]"
       >
@@ -95,9 +105,12 @@ export default function Walkthrough({ open, onClose, steps }) {
           <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ozone">
             // Step {i + 1} / {steps.length}
           </span>
+          <span role="status" aria-live="polite" className="sr-only">
+            Step {i + 1} of {steps.length}: {step.title}
+          </span>
           <button
             onClick={onClose}
-            aria-label="Skip tour"
+            aria-label="Close tour"
             className="text-silver/70 transition-colors hover:text-ozone"
           >
             <X className="h-4 w-4" />
@@ -111,11 +124,11 @@ export default function Walkthrough({ open, onClose, steps }) {
         {step.cta && (
           <div className="mt-5">
             <Link
-              to="/report"
+              to={step.cta?.to ?? '/report'}
               onClick={onClose}
               className="inline-flex items-center gap-1.5 bg-ozone px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-void transition-colors hover:bg-flare"
             >
-              File a report <ArrowUpRight className="h-3.5 w-3.5" />
+              {step.cta?.label ?? 'File a report'} <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         )}
@@ -128,6 +141,14 @@ export default function Walkthrough({ open, onClose, steps }) {
           >
             <ChevronLeft className="h-3.5 w-3.5" /> Back
           </button>
+          {!last && (
+            <button
+              onClick={onClose}
+              className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-silver/70 underline-offset-4 hover:text-ozone hover:underline"
+            >
+              Skip
+            </button>
+          )}
           {last ? (
             <button
               onClick={onClose}

@@ -66,6 +66,8 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
+import { SANDBOX_FEATURES, SANDBOX_LABEL } from '@/lib/featureRegistry';
+import { sandboxEnabled } from '@/lib/observations/config';
 
 // Navigation hierarchy — intent-first. `tier: 'primary'` groups (Tools,
 // Campaigns) are what someone opening the menu should see and act on
@@ -111,6 +113,14 @@ const ALL_SITEMAP = [
       { to: '/graffiti', label: 'Graffiti', status: 'live' },
       { to: '/ecology', label: 'Ecology', status: 'live' },
       { to: '/rivers', label: 'Rivers', status: 'live' },
+      // Flagged staging build only; absent from every other build. Same list as the Home finder.
+      ...(sandboxEnabled()
+        ? SANDBOX_FEATURES.map((f) => ({
+            to: f.to,
+            label: `${f.label} · ${SANDBOX_LABEL}`,
+            status: 'testing',
+          }))
+        : []),
       { to: '/warzones', label: 'War Zones', status: 'live' },
       { to: '/campaign', label: 'Support OOH Earth', status: 'testing' },
       { to: '/media-corps', label: 'Media Corps Map', status: 'live' },

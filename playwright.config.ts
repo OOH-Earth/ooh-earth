@@ -74,6 +74,7 @@ export default defineConfig({
         'public-space-moderation.spec.ts',
         'founding-profile.spec.ts',
         'header-fit.spec.ts',
+        'feature-finder-guided-start.spec.ts',
         'nav-menu-focus-and-targets.spec.ts',
         'seo-delivery.spec.ts',
         'submission-recovery.spec.ts',
