@@ -482,7 +482,7 @@ export const ROLES = [
       'Grow community funding — run campaigns, steward supporters, and rally small donors behind the resistance.',
     tags: ['Fundraising', 'Campaigns', 'Donors'],
     about:
-      'Community funding is the whole point — every pound comes from people, not advertisers. You help grow it: running fundraising campaigns, welcoming supporters, and turning a movement into a membership.',
+      'Contributions are currently paused. When they reopen, you would help run fundraising campaigns, welcome supporters and grow a membership. Advertising does not fund this work.',
     responsibilities: [
       'Plan and run community fundraising campaigns',
       'Welcome and steward recurring supporters',
