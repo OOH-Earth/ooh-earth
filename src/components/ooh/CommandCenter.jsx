@@ -29,7 +29,7 @@ const ACTIONS = [
   },
   { name: 'Member Profile', desc: 'Your field ID, points & badges.', to: '/operative' },
   { name: 'Store / Library', desc: 'Research docs, tools, digital drops.', to: '/store' },
-  { name: 'Support the mission', desc: 'Sponsor community-funded infrastructure.', to: '/support' },
+  { name: 'Support the mission', desc: 'Sponsor open-source infrastructure.', to: '/support' },
 ];
 
 const CRYPTO_LINKS = /zora\.co|pump\.fun/;
@@ -96,7 +96,7 @@ const GROUPS = [
       },
       {
         name: 'Sponsors / Funding',
-        desc: 'Community-funded infrastructure.',
+        desc: 'Open-source infrastructure.',
         href: 'https://donorbox.org/ooh',
         priority: true,
       },

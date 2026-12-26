@@ -62,7 +62,7 @@ import { attentionMatchesFilter, MAP_ATTENTION_FILTERS } from '@/lib/mapAttentio
 const TOUR = [
   {
     title: 'Welcome to OOH Map',
-    body: 'The live field map of corporate advertising spots — documented by members worldwide.',
+    body: 'The live field map of advertising records, including community submissions and imported reference points.',
   },
   {
     target: '[data-tour="layout"]',

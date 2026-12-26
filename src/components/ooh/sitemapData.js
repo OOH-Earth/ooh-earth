@@ -106,7 +106,7 @@ export const SITEMAP_GROUPS = [
         name: 'About',
         vis: 'public',
         status: 'live',
-        ux: "Mission, origin story, the 'Orbital Perspective' design system, and the open-source / community-funded model.",
+        ux: "Mission, origin story, the 'Orbital Perspective' design system, and the open-source model.",
         audience: 'All visitors',
         auth: 'none',
         flows: ['/campaign', '/careers'],

@@ -88,7 +88,7 @@ export const PANELS_B = {
       <div class="jm-stage"><div class="jm-connect"><span class="jm-arrow">&rarr;</span><div class="jm-scard">
         <div class="jm-stagetop"><span class="jm-idx">04</span><span class="jm-sname">Confirm + trust</span></div>
         <div class="jm-screen"><span class="jm-sbk tl"></span><span class="jm-sbk br"></span><div style="text-align:center;padding-top:8px"><div style="width:30px;height:30px;border:2px solid var(--live);border-radius:50%;margin:0 auto;box-shadow:var(--jm-glow-g)"></div></div><div class="jm-bar jm-w70" style="margin:12px auto 4px"></div><div class="jm-bar jm-w55" style="margin:0 auto"></div><span class="jm-lbl" style="bottom:8px;left:0;right:0;text-align:center;color:var(--live)">every pound &rarr; movement</span></div>
-        <div class="jm-desc">Receipt + a plain statement of where it goes. No overhead theatre &mdash; the <b>copyleft, community-funded</b> promise restated at the moment of giving.</div>
+        <div class="jm-desc">Receipt + a plain statement of where it goes. No overhead theatre &mdash; the <b>copyleft</b> promise restated at the moment of giving.</div>
         <div class="jm-feats"><div class="jm-feat building"><span class="d"></span>Donation &rarr; n8n event<span class="st">BUILDING</span></div></div>
         <div class="jm-friction"><b>Gap:</b> real donation trigger into n8n still to wire.</div>
       </div></div></div>

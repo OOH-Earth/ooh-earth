@@ -26,9 +26,8 @@ export default function SiteFooter() {
               OOH Street Art & Adbusting Maps
             </p>
             <p className="mt-4 max-w-sm font-display text-sm font-normal leading-[1.4] text-darkgray">
-              An open-source, community-funded adbusting platform. OOH Earth documents outdoor
-              advertising, supports creative interventions, and helps communities reclaim the visual
-              commons.
+              An open-source adbusting platform. OOH Earth documents outdoor advertising, supports
+              creative interventions, and helps communities reclaim the visual commons.
             </p>
           </div>
 

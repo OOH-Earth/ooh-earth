@@ -46,7 +46,7 @@ const LiveActivityFeed = lazy(() => import('@/components/ooh/LiveActivityFeed'))
 const HOME_TOUR = [
   {
     title: 'OOH Earth',
-    body: 'An open-source, community-funded atlas of public-space advertising — and the people reimagining it. This tour walks you through the app.',
+    body: 'An open-source atlas of public-space advertising — and the people reimagining it. This tour walks you through the app.',
   },
   {
     target: '[data-tour="globe"]',

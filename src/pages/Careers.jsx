@@ -40,9 +40,9 @@ export default function Careers() {
             <span className="text-ozone text-glow-ozone">street-level ad media</span>.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-darkgray md:text-lg">
-            OOH Earth is in public beta — community-funded, open-source, and run by a lean core team
-            plus a global volunteer network. We're looking for members, engineers and organisers who
-            want to make public-space advertising visible, accountable and subvertible.
+            OOH Earth is in public beta — open-source, and run by a lean core team plus a global
+            volunteer network. We're looking for members, engineers and organisers who want to make
+            public-space advertising visible, accountable and subvertible.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a

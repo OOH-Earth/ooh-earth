@@ -1,4 +1,4 @@
-// Open roles for OOH Earth — public beta, community-funded, lean core team
+// Open roles for OOH Earth — public beta, lean core team
 // plus a global volunteer network. Volunteering is the backbone; paid contracts
 // exist where the treasury allows. Each role carries full detail for its page.
 
@@ -462,7 +462,7 @@ export const ROLES = [
     requirements: [
       'Clear, persuasive writing',
       'Organised and deadline-driven',
-      'Belief in a community-funded, no-strings model',
+      'Belief in an open, no-strings model',
     ],
     gain: [
       'Direct hand in keeping every tool free and open',
@@ -497,7 +497,7 @@ export const ROLES = [
     gain: [
       'A direct line between your work and the treasury',
       'Fundraising and campaign experience',
-      'A role at the heart of a community-funded model',
+      'A role at the heart of how the project will be funded',
     ],
   },
   {
@@ -540,7 +540,7 @@ export const ROLES = [
     commitment: 'Part-time — regular hours',
     comp: 'Part-time — paid where funded, honorarium otherwise',
     summary:
-      'Own the funding operations layer — campaign consolidation, payment plumbing, and the pipeline that keeps a community-funded platform solvent.',
+      'Own the funding operations layer — campaign consolidation, payment plumbing, and the pipeline that keeps the platform solvent.',
     tags: ['Fundraising', 'Operations', 'Leadership'],
     about:
       "Above the volunteer fundraising and grants roles sits the person who owns the whole funding operation — consolidating campaigns, keeping payment processing straight, and building a pipeline that doesn't depend on one founder holding it all in their head.",
@@ -680,7 +680,7 @@ export const LOOK_FOR = [
   },
   {
     title: "You're in it for the right reasons",
-    body: "Community-funded, no ad money. The reward isn't a windfall — it's public space reclaimed and a movement that outgrows you.",
+    body: "No ad money. The reward isn't a windfall — it's public space reclaimed and a movement that outgrows you.",
   },
   {
     title: 'You look out for everyone',
@@ -717,8 +717,8 @@ export const VALUES = [
   },
   {
     icon: 'HandHeart',
-    title: 'Community-funded',
-    body: 'No ad money. The treasury and the work answer to members.',
+    title: 'No ad money',
+    body: 'Advertising does not fund this work.',
   },
   {
     icon: 'Zap',

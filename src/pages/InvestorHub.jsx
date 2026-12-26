@@ -284,7 +284,7 @@ export default function InvestorHub() {
               <p>
                 Investor area · gated
                 <br />
-                Community-funded · copyleft
+                Open source · copyleft
                 <br />
                 hello@ooh.earth
               </p>

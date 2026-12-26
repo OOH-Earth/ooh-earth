@@ -37,8 +37,7 @@ export default function Support() {
               Help &amp; <span className="text-ozone">funding</span>
             </h1>
             <p className="mt-4 max-w-xl font-display text-sm leading-[1.5] text-darkgray md:text-base">
-              Get answers, reach the agency, or support the project. OOH Earth is open-source and
-              community-funded.
+              Get answers, reach the agency, or support the project. OOH Earth is open-source.
             </p>
           </div>
         </section>

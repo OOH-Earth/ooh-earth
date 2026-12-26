@@ -95,7 +95,7 @@ export default function Mandate() {
             </h2>
           </div>
           <p className="max-w-sm font-display text-sm font-normal leading-[1.4] text-darkgray">
-            OOH operates as a community-funded app reclaiming public space from corporate occupation
+            OOH operates as an open-source app reclaiming public space from corporate occupation
           </p>
         </div>
 
@@ -159,7 +159,7 @@ export default function Mandate() {
         <div className="mt-10 flex flex-col gap-4 border-t border-slate2/40 pt-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.25em] text-darkgray">
             <ShieldCheck className="h-4 w-4 text-ozone" />
-            Non-state · Community-funded · Open-source field protocol
+            Non-state · Open-source field protocol
           </div>
           <a
             href="#ledger"

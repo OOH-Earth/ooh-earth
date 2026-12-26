@@ -15,7 +15,7 @@ const TIERS = [
   { label: 'Field Reporter', pts: '2k' },
   { label: 'Champion', pts: '5k' },
 ];
-const TRUST = ['Community-funded', 'Copyleft'];
+const TRUST = ['Open source', 'Copyleft'];
 
 export const INPUT =
   'w-full border border-slate2 bg-void py-3 pl-10 pr-3 font-mono text-sm text-silver outline-none transition-colors placeholder:text-darkgray focus:border-ozone';
@@ -57,8 +57,7 @@ export default function AuthShell({ children }) {
             </h1>
             <p className="mt-4 max-w-md font-mono text-xs leading-loose text-silver/60">
               Map advertising in public space, add what you see to the public record, and take part
-              in creative responses — one city at a time. Community-funded, copyleft, and not for
-              sale.
+              in creative responses — one city at a time. Open source, copyleft, and not for sale.
             </p>
           </div>
 
