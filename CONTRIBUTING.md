@@ -65,13 +65,28 @@ the full pipeline; see [CI_PIPELINE.md](./CI_PIPELINE.md) for what blocks a merg
 
 ## Pull requests
 
-1. Branch from `main` with a short name (`fix/map-marker-drift`). See
-   [BRANCHING_STRATEGY.md](./BRANCHING_STRATEGY.md).
+1. Branch from `main` with a short name (`fix/map-marker-drift`). `main` is **not** the deployed
+   source: the live site is built from `maintenance/ui-release-base-infra`. If you are fixing
+   something you see on the live site, say so and a maintainer will tell you which branch to
+   target. See [BRANCHING_STRATEGY.md](./BRANCHING_STRATEGY.md).
 2. Keep each PR to one concern.
 3. Title it with [Conventional Commits](./RELEASE_PROCESS.md) (`fix: …`, `docs: …`). Squash merges
    use the title as the commit message.
 4. Fill in the PR template: what changed, why, and how you tested it.
 5. Say plainly if your change affects production or data so a maintainer can sequence it.
+
+## Sensitive paths
+
+Changes under `.github/`, `base44/`, `scripts/`, `package.json`, `package-lock.json` and any payment,
+access or wallet function need a reviewer who reads **every changed line** (including lockfile
+changes and generated files), not just the summary.
+
+- Nobody working on this project will ever ask you for a credential, token, password or access code.
+  If someone does, do not send it; report it privately (see [SECURITY.md](./SECURITY.md)).
+- Do not run tests, scripts or deployments against production, and do not create real submissions,
+  uploads or payments there, without explicit written authorisation from a maintainer.
+- `.github/CODEOWNERS` is advisory: it requests a review but does not block a merge unless repository
+  settings require code-owner review.
 
 ## Release control
 

@@ -1,7 +1,7 @@
 # OOH Earth
 
-An early-stage, independently developed open-source project. We document outdoor advertising in
-public space and publish eligible records openly. **We record observations; we do not accuse.** A
+An early-stage, independently developed open-source project. We document outdoor advertising and
+shared public space, and make eligible records public. **We record observations; we do not accuse.** A
 record says what someone saw, where and when. It is not a finding of fault, an expert
 identification or a legal claim.
 
@@ -22,12 +22,20 @@ identification or a legal claim.
 
 - A map of documented advertising and public-space records, with moderation status shown where
   available.
-- A report form and a quick-capture flow. New submissions are reviewed by a moderator before they
-  are shown publicly.
+  Records include community submissions and imported reference points.
+- A report form and a quick-capture flow. New submissions are saved as pending and are not public
+  unless a moderator verifies them.
 - Experimental tools (for example an AI-assisted ad scanner). Treat their output as suggestions.
+- **Not released:** recording wildlife and pollution observations is being explored and is not a
+  working feature.
 
 What works in the live app can differ from what is on `main`: see
 [SECURITY.md](./SECURITY.md#scope) for how the deployed and source branches relate.
+
+## Not for sale
+
+OOH Earth is anti-VC by design. There is no exit, no acquisition, no growth-at-all-costs. The code
+is copyleft so it can never be enclosed.
 
 ## Contribute in about an hour
 

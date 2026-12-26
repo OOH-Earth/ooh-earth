@@ -14,7 +14,7 @@
 - [ ] `npm run lint` and `npm run typecheck` pass (CI enforces both — see CI_PIPELINE.md)
 - [ ] Proven on the **BACKUP/sandbox** environment first if it's risky or touches data
 - [ ] No secrets, keys, tokens, or `.env` files committed
-- [ ] User-facing copy matches the campaign-page voice (punchy, direct, not corporate)
+- [ ] User-facing copy is plain, factual and calm (British English)
 - [ ] Commit messages follow [Conventional Commits](../RELEASE_PROCESS.md) (`feat:`, `fix:`, `chore:`, …)
 - [ ] My contribution is released under AGPL-3.0 (code) / CC BY-SA 4.0 (content)
 - [ ] Non-trivial change: linked `specs/<id>-<name>/` (spec + validation with exact SHA/tree), or stated why not needed — see `docs/engineering/WORKFLOW.md`
