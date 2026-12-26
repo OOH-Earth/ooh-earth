@@ -35,6 +35,7 @@
     "test:ci-workflow-guard": "node --test scripts/ci-workflow-guard.test.mjs",
     "test:release-utils": "node --test scripts/release-utils.test.mjs",
     "test:release-evidence": "node --test scripts/release-evidence.test.mjs",
+    "test:legal-review": "node --test src/pages/LegalReview.test.js",
     "test:privacy": "node --test src/lib/analyticsConsent.test.js src/lib/accountDeletion.test.js",
     "test:jarvis": "node --test src/lib/jarvisReasoning.test.js",
     "test:autopilot": "node --test src/lib/autopilotReasoning.test.js",
