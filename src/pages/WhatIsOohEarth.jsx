@@ -60,16 +60,17 @@ export default function WhatIsOohEarth() {
               A public{' '}
               <Link to="/map" className={LINK}>
                 map
-              </Link>{' '}
-              showing documented records that have been reviewed.
+              </Link>
+              . Records include community submissions and imported reference points.
             </li>
             <li>
               A{' '}
               <Link to="/report" className={LINK}>
                 report page
               </Link>{' '}
-              for adding a located photograph with optional field notes. A new record is visible
-              only to its creator until it has been reviewed.
+              for adding a located photograph with optional field notes. New records are pending and
+              are not public unless verified. Authorised reviewers, including moderators and
+              administrators, can see them, as can their creator if they were signed in.
             </li>
             <li>
               Open-source code under AGPL-3.0, with site content under CC BY-SA 4.0 (details below).

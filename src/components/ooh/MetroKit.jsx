@@ -171,8 +171,8 @@ export default function MetroKit() {
               </div>
               {s.loaded ? (
                 <p className="font-display text-sm text-primary-foreground/80">
-                  <span className="font-mono text-2xl font-bold tabular">{s.verified}</span>{' '}
-                  verified records
+                  <span className="font-mono text-2xl font-bold tabular">{s.verified}</span> public
+                  records, including community submissions and imported reference points
                 </p>
               ) : (
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary-foreground/60">

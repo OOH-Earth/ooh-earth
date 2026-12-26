@@ -197,7 +197,7 @@ export default function HeroConsole() {
         </span>
       </div>
 
-      {/* Featured bento — verified records + sparkline */}
+      {/* Featured bento — public records + sparkline */}
       <Link
         to="/map"
         className="group relative col-span-2 block overflow-hidden border border-ozone/40 bg-card p-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-ozone hover:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.6)] active:scale-[0.99]"
@@ -208,12 +208,15 @@ export default function HeroConsole() {
         <div className="relative flex items-start justify-between">
           <div>
             <span className="font-mono text-[8px] uppercase tracking-[0.3em] text-ozone">
-              // verified records
+              // public records
             </span>
             <div className="mt-1 flex items-end font-mono text-4xl font-bold tabular leading-none text-foreground text-glow-ozone">
               {String(spotsCount).padStart(3, '0')}
               <span className="ml-1 animate-blink text-ozone">_</span>
             </div>
+            <p className="mt-2 font-display text-[12px] leading-snug text-muted-foreground">
+              Includes community submissions and imported reference points.
+            </p>
           </div>
         </div>
         <div className="relative mt-3">

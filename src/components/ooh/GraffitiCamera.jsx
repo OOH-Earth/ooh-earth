@@ -224,7 +224,7 @@ export default function GraffitiCamera({ open, onClose }) {
             <p className="mt-2 font-display text-sm leading-[1.4] text-darkgray">
               {done.queued
                 ? `${queuedMessage(done.offline)} Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
-                : `Graffiti documented at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. It renders on the map and graffiti portal pending verification.`}
+                : `Graffiti documented at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. It is saved as pending and is not public unless a moderator verifies it.`}
             </p>
             <div className="mt-5 flex gap-3">
               <button
