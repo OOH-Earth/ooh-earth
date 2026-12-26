@@ -43,6 +43,12 @@ jobs:
         run: npm run test:hydro
       - name: Playwright collection (no silently empty spec files)
         run: npm run test:collection
+      - name: Wildlife/Pollution sandbox unit tests (offline, mocked)
+        run: |
+          set -o pipefail
+          npm run test:observations 2>&1 | tee observations-tests.log
+          grep -Eq '^(ℹ|#) tests [1-9][0-9]*$' observations-tests.log
+          grep -Eq '^(ℹ|#) fail 0$' observations-tests.log
       # Offline unit tests (no secrets, no network, no paid services). A missing script makes
       # npm exit non-zero, a failing test makes node --test exit non-zero, and the grep fails the
       # step if nothing was collected, so none of these can silently turn into a no-op.

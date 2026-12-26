@@ -99,6 +99,12 @@ const Regions = lazy(() => import('@/pages/Regions'));
 const AdbustingPortal = lazy(() => import('@/pages/portals/AdbustingPortal'));
 const GraffitiPortal = lazy(() => import('@/pages/portals/GraffitiPortal'));
 const EcologyPortal = lazy(() => import('@/pages/portals/EcologyPortal'));
+// Wildlife / Pollution sandbox: routes exist only when the build sets VITE_SANDBOX_WILDLIFE_POLLUTION=on.
+// The comparison must stay a literal so the bundler replaces it at build time: in a normal build
+// the condition is constant false and the portal code is not emitted at all.
+const SANDBOX_WP = import.meta.env.VITE_SANDBOX_WILDLIFE_POLLUTION === 'on';
+const WildlifePortal = SANDBOX_WP ? lazy(() => import('@/pages/portals/WildlifePortal')) : null;
+const PollutionPortal = SANDBOX_WP ? lazy(() => import('@/pages/portals/PollutionPortal')) : null;
 const RiversPortal = lazy(() => import('@/pages/portals/RiversPortal'));
 const WarZonesPortal = lazy(() => import('@/pages/portals/WarZonesPortal'));
 const Careers = lazy(() => import('@/pages/Careers'));
@@ -175,6 +181,8 @@ const AuthenticatedApp = () => {
               <Route path="/adbusting" element={<AdbustingPortal />} />
               <Route path="/graffiti" element={<GraffitiPortal />} />
               <Route path="/ecology" element={<EcologyPortal />} />
+              {SANDBOX_WP && <Route path="/wildlife" element={<WildlifePortal />} />}
+              {SANDBOX_WP && <Route path="/pollution" element={<PollutionPortal />} />}
               <Route path="/rivers" element={<RiversPortal />} />
               <Route path="/warzones" element={<WarZonesPortal />} />
               <Route path="/report" element={<Report />} />
