@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, lazy, Suspense } from 'react';
+import ErrorBoundary from '@/components/ErrorBoundary';
 
 // Lazy, not a top-level import: CommandCenterProvider wraps the whole app
 // (mounted unconditionally in App.jsx), so a static import here put
@@ -32,10 +33,13 @@ export function CommandCenterProvider({ children }) {
   return (
     <CommandCenterCtx.Provider value={{ openCommand, closeCommand }}>
       {children}
+      {/* Without its own boundary a failed chunk here unmounts the whole app. */}
       {everOpened && (
-        <Suspense fallback={null}>
-          <CommandCenter open={open} onClose={closeCommand} />
-        </Suspense>
+        <ErrorBoundary variant="overlay">
+          <Suspense fallback={null}>
+            <CommandCenter open={open} onClose={closeCommand} />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </CommandCenterCtx.Provider>
   );

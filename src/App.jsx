@@ -276,6 +276,11 @@ const AuthenticatedApp = () => {
   );
 };
 
+function RouteBoundary({ children }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -289,9 +294,9 @@ function App() {
                     <LabGateProvider>
                       <ScrollToTop />
                       <StageBanner />
-                      <ErrorBoundary>
+                      <RouteBoundary>
                         <AuthenticatedApp />
-                      </ErrorBoundary>
+                      </RouteBoundary>
                       <CrtOverlay />
                       <TvStatic />
                       <CognitiveLayer />
