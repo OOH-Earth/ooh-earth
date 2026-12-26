@@ -1,6 +1,6 @@
 # Security Policy
 
-OOH Earth holds community donor funds and real user-submitted data. We take security seriously and appreciate responsible disclosure.
+OOH Earth handles user accounts and user-submitted photographs and locations. We take security seriously and appreciate responsible disclosure.
 
 ## Reporting a vulnerability
 
@@ -31,6 +31,7 @@ Two things are supported, and they are not the same branch:
 - **Deployed code:** the live site is built from the production release line, the `maintenance/ui-release-base-infra` branch. Findings against what is live are the priority.
 - **Source:** the production release line and the default branch (`main`). `main` can lag the production line, so a report against `main` may already be fixed (or not yet present) in what is deployed; say which you tested.
 
-## On-chain treasury
+## Payments and wallets
 
-The project treasury is held in a multi-signature wallet with a public, verifiable address for donor transparency. Treasury security concerns can be raised through the same private channel above.
+Financial contributions are paused. Report problems in payment or wallet code through the same
+private channel above.
