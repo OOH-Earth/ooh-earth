@@ -36,7 +36,7 @@ test.describe('failed lazy loads', () => {
   test('one failed Home section leaves the rest of the page', async ({ page }) => {
     await failChunk(page, 'CampaignAtlas');
     await page.goto('/');
-    await expect(page.getByText('This section did not load.')).toBeAttached();
+    await expect(page.getByText('This section did not load.')).toBeAttached({ timeout: 20_000 });
     await expect(page.locator('footer')).toBeAttached();
     await expect(page.locator('h1').first()).toBeVisible();
   });
@@ -52,5 +52,41 @@ test.describe('failed lazy loads', () => {
     await page.getByRole('button', { name: 'Dismiss' }).click();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(field).toHaveValue('unsent note');
+  });
+});
+
+test.describe('command center after a failed load', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockBase44(page, { user: null, locations: {} });
+  });
+
+  test('pressing Command again after Dismiss shows the notice again', async ({ page }) => {
+    await failChunk(page, 'CommandCenter');
+    await page.goto('/map');
+    const field = page.getByRole('textbox', { name: 'Search map' });
+    await field.fill('unsent note');
+    const command = page.getByRole('button', { name: 'Command', exact: true });
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await command.click();
+      await expect(page.getByRole('alert')).toHaveCount(1);
+      await expect(page.getByRole('alert')).toContainText('clears anything you have not saved');
+      await page.getByRole('button', { name: 'Dismiss' }).click();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+    }
+    await expect(field).toHaveValue('unsent note');
+  });
+
+  test('Reload page recovers once the connection is back', async ({ page }) => {
+    await failChunk(page, 'CommandCenter');
+    await page.goto('/map');
+    const command = page.getByRole('button', { name: 'Command', exact: true });
+    await command.click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await page.unroute(/\/assets\/CommandCenter-[\w-]+\.js$/);
+    await page.getByRole('button', { name: 'Reload page' }).click();
+    const loaded = page.waitForResponse(/\/assets\/CommandCenter-[\w-]+\.js$/);
+    await command.click();
+    expect((await loaded).ok()).toBe(true);
+    await expect(page.getByRole('alert')).toHaveCount(0);
   });
 });

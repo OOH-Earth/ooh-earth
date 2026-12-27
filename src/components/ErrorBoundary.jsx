@@ -13,7 +13,8 @@ import { isChunkError } from '@/lib/chunkError';
 //   variant "section" replaces one lazily loaded block, leaving the page usable
 //   variant "overlay" a dismissible notice over an untouched page
 //
-// A change of resetKey (the pathname) clears the error, so navigating away works.
+// A change of resetKey clears the error: the pathname for routes, and each press
+// of the opening control for overlays, so the notice comes back.
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -30,7 +31,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidUpdate(previous) {
     if (this.state.error && previous.resetKey !== this.props.resetKey) {
-      this.setState({ error: null });
+      this.setState({ error: null, dismissed: false });
     }
   }
 
@@ -45,7 +46,8 @@ export default class ErrorBoundary extends Component {
       ? {
           page: 'This page did not load. Check your connection, then try again.',
           section: 'This section did not load.',
-          overlay: 'That panel did not load. This page has not changed.',
+          overlay:
+            'That panel did not load. This page has not changed. Reloading clears anything you have not saved.',
         }[variant]
       : 'Something went wrong loading this page.';
 

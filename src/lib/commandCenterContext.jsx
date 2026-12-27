@@ -25,7 +25,9 @@ export function CommandCenterProvider({ children }) {
   // relied on by useFocusTrap (KNOWN_ISSUES #38), it just isn't in the DOM
   // (or the bundle) at all before that first open.
   const [everOpened, setEverOpened] = useState(false);
+  const [presses, setPresses] = useState(0);
   const openCommand = useCallback(() => {
+    setPresses((n) => n + 1);
     setEverOpened(true);
     setOpen(true);
   }, []);
@@ -35,7 +37,7 @@ export function CommandCenterProvider({ children }) {
       {children}
       {/* Without its own boundary a failed chunk here unmounts the whole app. */}
       {everOpened && (
-        <ErrorBoundary variant="overlay">
+        <ErrorBoundary variant="overlay" resetKey={presses}>
           <Suspense fallback={null}>
             <CommandCenter open={open} onClose={closeCommand} />
           </Suspense>
