@@ -11,6 +11,7 @@ import { isChunkError } from '@/lib/chunkError';
 //
 //   variant "page"    (default) replaces the route
 //   variant "section" replaces one lazily loaded block, leaving the page usable
+//   variant "silent"  renders nothing: for optional extras such as the live feed
 //   variant "overlay" a dismissible notice over an untouched page
 //
 // A change of resetKey clears the error: the pathname for routes, and each press
@@ -39,13 +40,13 @@ export default class ErrorBoundary extends Component {
     const { error, dismissed } = this.state;
     if (!error) return this.props.children;
     const { variant = 'page' } = this.props;
-    if (dismissed) return null;
+    if (dismissed || variant === 'silent') return null;
 
     const chunk = isChunkError(error);
     const message = chunk
       ? {
           page: 'This page did not load. Check your connection, then try again.',
-          section: 'This section did not load.',
+          section: 'This section did not load. Reloading clears anything you have not saved.',
           overlay:
             'That panel did not load. This page has not changed. Reloading clears anything you have not saved.',
         }[variant]
@@ -99,7 +100,7 @@ const STYLES = {
     left: 12,
     right: 12,
     top: 72,
-    zIndex: 100,
+    zIndex: 1300,
     border: '1px solid #EDFF00',
   },
 };

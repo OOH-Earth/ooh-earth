@@ -160,9 +160,11 @@ export default function Home() {
         </Suspense>
       </main>
 
-      <Suspense fallback={null}>
-        <LiveActivityFeed />
-      </Suspense>
+      <ErrorBoundary variant="silent">
+        <Suspense fallback={null}>
+          <LiveActivityFeed />
+        </Suspense>
+      </ErrorBoundary>
       <SiteFooter />
     </div>
   );
