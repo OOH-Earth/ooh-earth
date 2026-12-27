@@ -64,9 +64,7 @@ reports the dialog as still open and focus as not returned (a false failure seen
 Force `pointer-events:auto` on every element, then list what `elementsFromPoint` puts **above** the control at its centre
 and inset corners. Ignore ancestors and full-viewport decorative layers (this app has CRT scanline/glow overlays above
 everything, so "something is above me" alone is a false positive). Count as covering any remaining element with an
-(almost) opaque background (alpha >= 0.5) or its own text. Reference implementation:
-`e2e/adbusting-short-landscape-hud.spec.ts` (test "AIR is a labelled disclosure ...").
-Two attempts that did **not** work and must not be reused: (1) comparing screenshots with the control hidden vs shown
+(almost) opaque background (alpha >= 0.5) or its own text. Two attempts that did **not** work and must not be reused: (1) comparing screenshots with the control hidden vs shown
 (passed with the control covered); (2) "anything above the control" with forced pointer events (flagged the global
 scanline layers, failed on the fixed build).
 Found with this: the AIR disclosure button (a child of a `z-900` HUD layer) sat under the shared `z-950` ticker band at

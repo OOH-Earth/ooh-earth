@@ -49,7 +49,7 @@ Review rules, release packet and owner-only settings: [REVIEW_CONTRACT.md](REVIE
 | Enforced today | Where |
 | --- | --- |
 | lint, typecheck, build, tests, spec collection, dependency audit | `.github/workflows/ci.yml` |
-| explicit build target on the built bundle | `scripts/build-target.mjs` (PR #482; enforced only once merged) |
+| explicit build target on the built bundle | `scripts/build-target.mjs` (`npm run build:release`) |
 | release state transitions | `scripts/release-state.mjs` |
 
 Advisory: every agent, every skill, and `scripts/agent-tooling/checks.mjs` (run by hand; **not in CI**).

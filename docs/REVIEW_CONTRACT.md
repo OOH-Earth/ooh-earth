@@ -38,21 +38,10 @@ Fill [release-packet.example.json](../scripts/agent-tooling/release-packet.examp
 `node scripts/agent-tooling/release-packet.mjs <packet.json>`. It reports missing or stale evidence. It
 reads what you typed: it cannot prove an approval or a check happened, so confirm those on GitHub.
 
-## Owner-only settings (observed 2026-12-24; proposals, nothing changed)
-
-| Observed | Proposal |
-| --- | --- |
-| `maintenance/ui-release-base-infra` (builds production) has no protection or rules | require PR; require the CI check names below; block force push and deletion |
-| `main` requires 8 checks, strict, admins included, 0 approvals, conversation resolution on | also require `Server, security & entity tests` |
-| Actions: all actions allowed, SHA pinning not required | require pinning after fixing the two `actions/checkout@v4` uses in `lynxie-publish-pr-head.yml` (it has `contents: write`) |
-
-Check names: `Lint & Typecheck`, `Build`, `Playwright (smoke + accessibility)`,
-`Playwright (mobile Chromium)`, `Server, security & entity tests`, `Prettier`,
-`Dependency audit (fails on high/critical only)`, `Dependency Review`, `Analyze (javascript-typescript)`.
-
-Do **not** require an approving or code-owner review while there is one maintainer: it would block that
-maintainer's own PRs. A required audit check also blocks every PR when a new advisory lands, so agree
-who handles that before enabling it.
+## Owner-only settings
+Repository settings are the owner's to change. Observed values and proposals are kept in private release records,
+not here. Do **not** require an approving or code-owner review while there is one maintainer: it would block that
+maintainer's own PRs.
 
 ## Free-plan and tool limits
 Public repository: Actions, CodeQL and Dependency Review run at no charge. CodeRabbit is only proposed

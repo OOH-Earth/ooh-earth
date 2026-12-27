@@ -1,8 +1,7 @@
 # Phone-first audit checklist (long form)
 
 Run in the order of the pipeline in `SKILL.md`. Tick only what you actually ran; list the rest under "not checked".
-Standards: `docs/design/UI-STANDARDS.md` (acceptance) and WCAG 2.2 AA. OSIRIS (pinned in
-`docs/design/OOH-UI-UX-REFERENCE.md`; live https://osirisai.live/) informs hierarchy, spacing, disclosure and keeping the map
+Standards: `docs/design/UI-STANDARDS.md` (acceptance) and WCAG 2.2 AA. OSIRIS (live https://osirisai.live/) informs hierarchy, spacing, disclosure and keeping the map
 usable. It is not a conformance standard: do not copy its 5-9px labels or fixed offsets.
 
 ## 0. Setup

@@ -44,8 +44,8 @@ Record browser, input mode, viewport, source SHA, artifact, screenshots, limitat
    consumer of any shared component (`PortalShell` has 5). Say who owns the thing you are about to change.
 2. `docs/design/UI-STANDARDS.md` (rules tagged **[Standard]** vs **[Preference]**; WCAG 2.2 AA is the floor) and the
    single ledger `docs/design/UI-Fixes.md` (never start a second one; IDs are allocated there).
-3. `docs/design/OOH-UI-UX-REFERENCE.md` for the OSIRIS study (live reference: https://osirisai.live/ ; pinned source in that doc). OSIRIS is a **pattern** source only, pinned at
-   commit `59634bc2cbe418c64b258548eeda8f056b4823d0` (links in that doc): grouping, hierarchy, height-aware compact
+3. The OSIRIS study (live reference: https://osirisai.live/ ). OSIRIS is a **pattern** source only, pinned at
+   commit `59634bc2cbe418c64b258548eeda8f056b4823d0` (upstream repository): grouping, hierarchy, height-aware compact
    mode, bounded panels (`min-h-0 overflow-y-auto`), `aria-pressed`/`aria-expanded`, Escape to dismiss. Never copy its
    5-9px labels, fixed offsets, root `overflow:hidden`, hover-only affordances, or branding. Use it for hierarchy, spacing, disclosure and keeping the map usable. It is a design reference,
    not a conformance standard. **Acceptance is OOH standards (`docs/design/UI-STANDARDS.md`) and the applicable WCAG 2.2
