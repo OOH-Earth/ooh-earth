@@ -9,7 +9,7 @@ name: CI
 #
 on:
   push:
-    branches: [main]
+    branches: [main, maintenance/ui-release-base-infra]
   pull_request:
     branches: [main, 'maintenance/**']
   workflow_dispatch: {}
@@ -18,10 +18,9 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Read-only by default. Only the summary job, which runs no candidate code, may write.
 permissions:
   contents: read
-  pull-requests: write
-  checks: write
 
 env:
   NODE_VERSION: '20'
@@ -30,8 +29,11 @@ jobs:
   lint-and-typecheck:
     name: Lint & Typecheck
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -86,8 +88,11 @@ jobs:
     # Added because the production line did not run these gates (security audit F-11).
     name: Server, security & entity tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -103,12 +108,15 @@ jobs:
   format-check:
     name: Prettier
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Blocking as of 2026-08-12 -- the one-time 444-file formatting PR
     # (CI_PIPELINE.md Decision Register #1) landed, so there's no longer a
     # pre-existing backlog to hide behind. Was "Prettier (informational)"
     # with continue-on-error: true before this.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -126,8 +134,11 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -202,8 +213,11 @@ jobs:
     name: Playwright (smoke + accessibility)
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -246,8 +260,11 @@ jobs:
     name: Playwright (mobile Chromium)
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -289,6 +306,7 @@ jobs:
   dependency-audit:
     name: Dependency audit (fails on high/critical only)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Moderate/low findings are surfaced via the uploaded report and PR
     # summary but don't block — a transitive moderate CVE shouldn't stop an
     # unrelated PR from merging. High/critical does block: as of 2026-08-10
@@ -296,6 +314,8 @@ jobs:
     # not pre-broken. See GITHUB_ENGINEERING_PIPELINE.md §2.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -317,6 +337,7 @@ jobs:
   dependency-review:
     name: Dependency Review
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Also runs on workflow_dispatch so release-please.yml can re-verify a
     # release PR (its GITHUB_TOKEN-authored push never fires a pull_request
     # event -- see release-please.yml). dependency-review-action needs
@@ -326,6 +347,8 @@ jobs:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
         with:
           base-ref: ${{ github.event_name == 'workflow_dispatch' && github.event.repository.default_branch || '' }}
@@ -336,6 +359,7 @@ jobs:
     needs:
       [
         lint-and-typecheck,
+        server-security-entity-tests,
         format-check,
         build,
         e2e,
@@ -344,7 +368,11 @@ jobs:
         dependency-review,
       ]
     if: always() && github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
@@ -353,6 +381,15 @@ jobs:
         continue-on-error: true
       - name: Build summary body
         id: body
+        env:
+          R_LINT: ${{ needs.lint-and-typecheck.result }}
+          R_SERVER: ${{ needs.server-security-entity-tests.result }}
+          R_BUILD: ${{ needs.build.result }}
+          R_E2E: ${{ needs.e2e.result }}
+          R_MOBILE: ${{ needs.e2e-mobile.result }}
+          R_FORMAT: ${{ needs.format-check.result }}
+          R_AUDIT: ${{ needs.dependency-audit.result }}
+          R_REVIEW: ${{ needs.dependency-review.result }}
         run: |
           {
             echo "body<<PIPELINE_SUMMARY_EOF"
@@ -360,13 +397,14 @@ jobs:
             echo ""
             echo "| Gate | Status |"
             echo "|---|---|"
-            echo "| Lint & Typecheck | ${{ needs.lint-and-typecheck.result }} |"
-            echo "| Build | ${{ needs.build.result }} |"
-            echo "| Playwright (smoke + a11y) | ${{ needs.e2e.result }} |"
-            echo "| Playwright (mobile Chromium) | ${{ needs.e2e-mobile.result }} |"
-            echo "| Prettier | ${{ needs.format-check.result }} |"
-            echo "| Dependency audit (fails on high/critical) | ${{ needs.dependency-audit.result }} |"
-            echo "| Dependency Review | ${{ needs.dependency-review.result }} |"
+            echo "| Lint & Typecheck | $R_LINT |"
+            echo "| Server, security & entity tests | $R_SERVER |"
+            echo "| Build | $R_BUILD |"
+            echo "| Playwright (smoke + a11y) | $R_E2E |"
+            echo "| Playwright (mobile Chromium) | $R_MOBILE |"
+            echo "| Prettier | $R_FORMAT |"
+            echo "| Dependency audit (fails on high/critical) | $R_AUDIT |"
+            echo "| Dependency Review | $R_REVIEW |"
             echo ""
             if [ -f bundle-report/sizes.json ]; then
               echo "**Bundle size (dist/assets, uncompressed):**"
@@ -380,11 +418,20 @@ jobs:
             echo "_Blocking gates: Lint & Typecheck, Build, Playwright (desktop + mobile), Prettier, Dependency audit (high/critical only), Dependency Review._"
             echo "PIPELINE_SUMMARY_EOF"
           } >> "$GITHUB_OUTPUT"
+      - name: Write step summary
+        env:
+          BODY: ${{ steps.body.outputs.body }}
+        run: printf '%s\n' "$BODY" >> "$GITHUB_STEP_SUMMARY"
+      # Fork PRs get a read-only token. The step summary above still shows every result,
+      # and the gates themselves fail their own jobs whether or not this comment posts.
       - name: Comment on PR
+        continue-on-error: true
+        env:
+          BODY: ${{ steps.body.outputs.body }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
-            const body = ${{ toJSON(steps.body.outputs.body) }};
+            const body = process.env.BODY;
             const marker = '<!-- ci-pipeline-summary -->';
             const full = marker + '\n' + body;
             const { data: comments } = await github.rest.issues.listComments({
@@ -408,5 +455,3 @@ jobs:
                 body: full,
               });
             }
-      - name: Write step summary
-        run: echo "${{ steps.body.outputs.body }}" >> "$GITHUB_STEP_SUMMARY"
