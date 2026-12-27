@@ -33,6 +33,7 @@
     "test:release": "node --test scripts/release-state.test.mjs",
     "test:collection": "node scripts/check-test-collection.mjs",
     "test:ci-workflow-guard": "node --test scripts/ci-workflow-guard.test.mjs scripts/ci-hardening.test.mjs",
+    "test:audit-gate": "node --test scripts/audit-gate.test.mjs",
     "test:release-utils": "node --test scripts/release-utils.test.mjs",
     "test:release-evidence": "node --test scripts/release-evidence.test.mjs",
     "test:privacy": "node --test src/lib/analyticsConsent.test.js src/lib/accountDeletion.test.js",
