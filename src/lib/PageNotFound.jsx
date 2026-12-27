@@ -12,7 +12,7 @@ export default function PageNotFound() {
   });
 
   return (
-    <div className="grid-bg flex min-h-screen items-center justify-center bg-void px-6 py-16 text-silver">
+    <main className="grid-bg flex min-h-screen items-center justify-center bg-void px-6 py-16 text-silver">
       <div className="w-full max-w-md text-center">
         <div className="mx-auto mb-8 flex h-24 w-24 items-center justify-center">
           <BrandMark className="h-20 w-20" />
@@ -37,7 +37,13 @@ export default function PageNotFound() {
             About OOH Earth
           </Link>
         </div>
+        <Link
+          to="/"
+          className="mt-4 inline-flex min-h-[44px] items-center font-mono text-[12px] uppercase tracking-[0.2em] text-silver underline underline-offset-4 hover:text-ozone"
+        >
+          Back to home
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }

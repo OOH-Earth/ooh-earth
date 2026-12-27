@@ -12,6 +12,8 @@ async function expectNotFound(page: Page) {
     'href',
     '/about',
   );
+  await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('main')).toContainText('Page not found');
   await expect(page.locator('body')).not.toContainText(/builder|admin note/i);
 }
 
