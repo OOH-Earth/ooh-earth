@@ -5,7 +5,7 @@ import { mockBase44 } from './fixtures/mockBase44';
 
 // Nothing shows the project is community funded (payments are paused, there is no fiscal host), so
 // no public surface may say so.
-const CLAIM = /community[- ]funded|every pound/i;
+const CLAIM = /community[- ]funded|community funds|every pound/i;
 
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {

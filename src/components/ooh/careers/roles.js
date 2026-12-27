@@ -452,7 +452,7 @@ export const ROLES = [
       'Help the movement fund itself without ad money — find grants, draft applications, keep the pipeline moving.',
     tags: ['Grants', 'Funding', 'Research'],
     about:
-      'Everything here is free because the community funds it — no ad money. You help keep it that way: hunting down grants and fellowships, drafting applications, and keeping our funding pipeline organised and moving.',
+      'Everything here is free, with no ad money. You help keep it that way: hunting down grants and fellowships, drafting applications, and keeping our funding pipeline organised and moving.',
     responsibilities: [
       'Research grants, fellowships and funds that fit the mission',
       'Draft and assemble applications with the core team',
