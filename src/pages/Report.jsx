@@ -57,7 +57,7 @@ export default function Report() {
             </h1>
             <TerminalTooltip
               label="field console"
-              text="The entry point for documenting OOH advertising in public space. New reports are saved as pending and are not public unless a moderator verifies them."
+              text="The entry point for documenting OOH advertising in public space. New reports are saved as pending and are not listed publicly unless a moderator verifies them. Photo files are not private: anyone who has a photo’s link can open it."
             />
           </div>
           <p className="mt-4 max-w-md font-display text-sm leading-[1.4] text-darkgray">

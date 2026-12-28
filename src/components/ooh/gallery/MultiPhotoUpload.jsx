@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Images, Plus, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { validateImageFile } from '@/lib/validateUpload';
+import { validateImageFile, uploadErrorMessage } from '@/lib/validateUpload';
 import { compressImage } from '@/lib/imageCompress';
 
 // The cover photograph is collected separately. Eleven additional photos lets
@@ -88,7 +88,9 @@ export async function uploadLocationPhotos(
   return {
     uploaded: results.filter((r) => r.status === 'fulfilled').map((r) => r.value),
     failed: results.flatMap((r, index) =>
-      r.status === 'rejected' ? [{ index, error: r.reason?.message || 'Upload failed.' }] : [],
+      r.status === 'rejected'
+        ? [{ index, error: uploadErrorMessage(r.reason, r.reason?.message || 'Upload failed.') }]
+        : [],
     ),
   };
 }

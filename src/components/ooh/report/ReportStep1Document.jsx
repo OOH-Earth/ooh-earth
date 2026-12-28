@@ -2,7 +2,7 @@ import { Camera, Crosshair, Loader2, Upload } from 'lucide-react';
 import exifr from 'exifr';
 import { base44 } from '@/api/base44Client';
 import { compressImage } from '@/lib/imageCompress';
-import { validateImageFile } from '@/lib/validateUpload';
+import { validateImageFile, uploadErrorMessage } from '@/lib/validateUpload';
 import { useKeyboardFilePicker } from '@/hooks/useKeyboardFilePicker';
 import { useState } from 'react';
 import ReportScanner from '@/components/ooh/report/ReportScanner';
@@ -70,8 +70,8 @@ export default function ReportStep1Document({ data, onChange }) {
     try {
       const res = await base44.integrations.Core.UploadFile({ file: await compressImage(file) });
       onChange({ image_url: res.file_url });
-    } catch {
-      setUploadError('Photo upload failed — try again.');
+    } catch (err) {
+      setUploadError(uploadErrorMessage(err, 'Photo upload failed — try again.'));
     } finally {
       setUploading(false);
     }
@@ -213,7 +213,8 @@ export default function ReportStep1Document({ data, onChange }) {
           Use a JPG, PNG, WebP or HEIC photo (HEIC does not work in every browser; GIF is not
           accepted). Photograph the advertising surface and its setting. Avoid close-ups of faces,
           number plates, private property or personal information. Location and camera details
-          embedded in a photo are removed from the uploaded copy. If a moderator verifies the
+          embedded in a photo are removed from the uploaded copy. The uploaded photo is not private:
+          anyone who has its link can open it, even before review. If a moderator verifies the
           report, its photo, pin location and the details you enter may be shown publicly.
         </p>
       </div>
