@@ -56,6 +56,7 @@ export default defineConfig({
         'focus-trap.spec.ts',
         'mobile-bottom-tabs-a11y.spec.ts',
         'map-search-hit-area.spec.ts',
+        'lazy-load-recovery.spec.ts',
         'walkthrough-empty-steps.spec.ts',
         'nav-menu-disclosure.spec.ts',
         'dashboard-location-links.spec.ts',

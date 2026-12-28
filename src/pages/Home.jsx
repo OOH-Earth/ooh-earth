@@ -1,4 +1,5 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, lazy, Suspense, Children } from 'react';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import Nav from '@/components/ooh/Nav';
 import MetroSlider from '@/components/ooh/MetroSlider';
 import Hero from '@/components/ooh/Hero';
@@ -65,6 +66,13 @@ const HOME_TOUR = [
   },
 ];
 
+// One section that fails to download must not take the whole page with it.
+function Isolated({ children }) {
+  return Children.map(children, (child) => (
+    <ErrorBoundary variant="section">{child}</ErrorBoundary>
+  ));
+}
+
 export default function Home() {
   const { registerSteps } = useWalkthrough();
   useEffect(() => {
@@ -82,77 +90,81 @@ export default function Home() {
         <MetroSlider />
         <GlobeSection />
         <Suspense fallback={null}>
-          <Reveal>
-            <MetroKit />
-          </Reveal>
-          <Reveal>
-            <Mandate />
-          </Reveal>
-          <SpotIdentifyTag />
-          <Reveal>
-            <CampaignAtlas />
-          </Reveal>
-          <OffenseCategories />
-          <Reveal>
-            <CityGrid />
-          </Reveal>
-          <Reveal>
-            <CityPulse />
-          </Reveal>
-          <Reveal>
-            <NomadPulse />
-          </Reveal>
-          <Reveal>
-            <MiniMapStack />
-          </Reveal>
-          <Reveal>
-            <AirCommons />
-          </Reveal>
-          <Reveal>
-            <CarbonCounter />
-          </Reveal>
-          <Reveal>
-            <OffenderRegistry />
-          </Reveal>
-          <Reveal>
-            <AdSpendDamage />
-          </Reveal>
-          <Reveal>
-            <OperativeNetwork />
-          </Reveal>
-          <FieldWorkflow />
-          <Reveal>
-            <FieldIdGenerator />
-          </Reveal>
-          <Reveal>
-            <Leaderboard />
-          </Reveal>
-          <Reveal>
-            <GamificationWidget />
-          </Reveal>
-          <Reveal>
-            <Manifesto />
-          </Reveal>
-          {SHOW_CRYPTO_PROMOTION && (
+          <Isolated>
             <Reveal>
-              <OnChain />
+              <MetroKit />
             </Reveal>
-          )}
-          <Reveal>
-            <SkyIntel />
-          </Reveal>
-          <Reveal>
-            <DonationMomentum />
-          </Reveal>
-          <Reveal>
-            <ImpactLedger />
-          </Reveal>
+            <Reveal>
+              <Mandate />
+            </Reveal>
+            <SpotIdentifyTag />
+            <Reveal>
+              <CampaignAtlas />
+            </Reveal>
+            <OffenseCategories />
+            <Reveal>
+              <CityGrid />
+            </Reveal>
+            <Reveal>
+              <CityPulse />
+            </Reveal>
+            <Reveal>
+              <NomadPulse />
+            </Reveal>
+            <Reveal>
+              <MiniMapStack />
+            </Reveal>
+            <Reveal>
+              <AirCommons />
+            </Reveal>
+            <Reveal>
+              <CarbonCounter />
+            </Reveal>
+            <Reveal>
+              <OffenderRegistry />
+            </Reveal>
+            <Reveal>
+              <AdSpendDamage />
+            </Reveal>
+            <Reveal>
+              <OperativeNetwork />
+            </Reveal>
+            <FieldWorkflow />
+            <Reveal>
+              <FieldIdGenerator />
+            </Reveal>
+            <Reveal>
+              <Leaderboard />
+            </Reveal>
+            <Reveal>
+              <GamificationWidget />
+            </Reveal>
+            <Reveal>
+              <Manifesto />
+            </Reveal>
+            {SHOW_CRYPTO_PROMOTION && (
+              <Reveal>
+                <OnChain />
+              </Reveal>
+            )}
+            <Reveal>
+              <SkyIntel />
+            </Reveal>
+            <Reveal>
+              <DonationMomentum />
+            </Reveal>
+            <Reveal>
+              <ImpactLedger />
+            </Reveal>
+          </Isolated>
         </Suspense>
       </main>
 
-      <Suspense fallback={null}>
-        <LiveActivityFeed />
-      </Suspense>
+      <ErrorBoundary variant="silent">
+        <Suspense fallback={null}>
+          <LiveActivityFeed />
+        </Suspense>
+      </ErrorBoundary>
       <SiteFooter />
     </div>
   );

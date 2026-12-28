@@ -43,24 +43,45 @@ jobs:
     name: Verify preprod credentials are configured
     runs-on: ubuntu-latest
     environment: preprod
+    timeout-minutes: 5
     outputs:
       configured: ${{ steps.check.outputs.configured }}
     steps:
       - id: check
+        env:
+          HAS_CREATOR: ${{ secrets.PREPROD_CREATOR_PASSWORD != '' }}
+          HAS_OTHER: ${{ secrets.PREPROD_OTHER_USER_PASSWORD != '' }}
+          HAS_ADMIN: ${{ secrets.PREPROD_ADMIN_PASSWORD != '' }}
         run: |
-          if [ -z "${{ secrets.PREPROD_CREATOR_PASSWORD }}" ] || [ -z "${{ secrets.PREPROD_OTHER_USER_PASSWORD }}" ] || [ -z "${{ secrets.PREPROD_ADMIN_PASSWORD }}" ]; then
+          if [ "$HAS_CREATOR" != true ] || [ "$HAS_OTHER" != true ] || [ "$HAS_ADMIN" != true ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
             echo "::error::Preprod test identities are not configured. See docs/TESTING_AND_RELEASE.md 'Pre-production test identities' -- this workflow cannot run real-backend E2E without them, and will not report a false pass."
             exit 1
           fi
           echo "configured=true" >> "$GITHUB_OUTPUT"
 
+  # Runs no candidate code and holds no secrets: the input is rejected before anything uses it.
+  check-candidate:
+    name: Validate candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Candidate is a full commit SHA on a branch of this repository
+        env:
+          CANDIDATE: ${{ inputs.candidate_sha }}
+        run: bash scripts/check-candidate-sha.sh "$CANDIDATE"
+
   real-backend-e2e:
     name: Preprod / Real Backend E2E (${{ matrix.project }})
-    needs: check-secrets
+    needs: [check-secrets, check-candidate]
     if: needs.check-secrets.outputs.configured == 'true'
     environment: preprod
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -69,6 +90,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.candidate_sha }}
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -87,10 +109,12 @@ jobs:
         if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
       - name: Verify candidate SHA is actually live on BACKUP before testing it
+        env:
+          CANDIDATE: ${{ inputs.candidate_sha }}
         run: |
           live_sha=$(curl -fsS https://ooh-earth-backup.base44.app/release-manifest.json | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>console.log(JSON.parse(d).git_sha))")
-          if [ "$live_sha" != "${{ inputs.candidate_sha }}" ]; then
-            echo "::error::BACKUP is serving $live_sha, not the candidate ${{ inputs.candidate_sha }} this run was asked to verify. Refusing to test the wrong artifact."
+          if [ "$live_sha" != "$CANDIDATE" ]; then
+            echo "::error::BACKUP is serving $live_sha, not the candidate $CANDIDATE this run was asked to verify. Refusing to test the wrong artifact."
             exit 1
           fi
       - name: Run real-backend preprod suite
@@ -103,8 +127,9 @@ jobs:
           PREPROD_ADMIN_PASSWORD: ${{ secrets.PREPROD_ADMIN_PASSWORD }}
       - name: Cleanup any orphaned test-owned BACKUP records
         if: always()
-        run: node e2e/preprod/cleanup.mjs --run-id "${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.project }}"
+        run: node e2e/preprod/cleanup.mjs --run-id "$RUN_ID"
         env:
+          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.project }}
           PREPROD_ADMIN_PASSWORD: ${{ secrets.PREPROD_ADMIN_PASSWORD }}
       - name: Upload Playwright report (screenshots, video -- trace is OFF for this suite; see playwright.preprod.config.ts for why)
         if: always()
