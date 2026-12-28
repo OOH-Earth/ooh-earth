@@ -31,12 +31,12 @@ export default function MetroSlider() {
   return (
     <div className="group relative z-40 border-b border-slate2/40 bg-void/80 backdrop-blur-sm">
       <div className="flex items-center justify-between px-5 py-2 md:px-8">
-        <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-dim">
+        <span className="font-mono text-[12px] uppercase tracking-[0.15em] text-dim">
           // Latest field log
         </span>
         <Link
           to="/map"
-          className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.25em] text-ozone transition-colors hover:text-flare"
+          className="flex min-h-6 items-center gap-1 font-mono text-[12px] uppercase tracking-[0.12em] text-ozone transition-colors hover:text-flare"
         >
           Open atlas <ArrowUpRight className="h-3 w-3" />
         </Link>
@@ -80,19 +80,22 @@ export default function MetroSlider() {
                   />
                 )}
                 <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-void/90 via-void/10 to-transparent transition-opacity duration-300 group-hover/card:from-void" />
-                <span
-                  className="pointer-events-none absolute left-2 top-2 z-10 flex items-center gap-1 font-mono text-[8px] uppercase tracking-[0.25em]"
-                  style={{ color: accent }}
-                >
-                  <Icon className="h-2.5 w-2.5" />
+                {/* The type chip sits on an arbitrary photo, so it carries its own opaque surface and
+                    uses the theme's text colour; the brand accent stays on the icon only. */}
+                <span className="pointer-events-none absolute left-2 top-2 z-10 flex items-center gap-1 bg-void/90 px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.1em] text-silver">
+                  <Icon className="h-3 w-3" style={{ color: accent }} />
                   {label}
                 </span>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-2">
+                {/* The caption also sits on the photo, so it carries its own surface. */}
+                <div
+                  data-testid="field-log-caption"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-void/95 p-2"
+                >
                   <div className="truncate font-display text-xs font-bold text-silver">
                     {l.title}
                   </div>
                   {l.address && (
-                    <div className="truncate font-mono text-[8px] uppercase tracking-[0.15em] text-darkgray">
+                    <div className="truncate font-mono text-[12px] uppercase tracking-[0.06em] text-darkgray">
                       {l.address}
                     </div>
                   )}
@@ -100,7 +103,7 @@ export default function MetroSlider() {
                     <Link
                       to={`/map?highlight=${encodeURIComponent(l.id)}`}
                       data-testid="field-log-map-link"
-                      className="pointer-events-auto relative z-20 mt-1 inline-flex items-center gap-1 font-mono text-[8px] uppercase tracking-[0.15em] text-ozone/80 hover:text-ozone"
+                      className="pointer-events-auto relative z-20 mt-1 inline-flex min-h-6 items-center gap-1 font-mono text-[12px] uppercase tracking-[0.1em] text-ozone hover:text-flare"
                     >
                       Open map <ArrowUpRight className="h-2.5 w-2.5" />
                     </Link>

@@ -72,7 +72,7 @@ export function thumbHTML(m) {
     <span style="display:flex;height:40px;width:40px;align-items:center;justify-content:center;border-radius:999px;border:1px solid ${accent}55">
       <svg viewBox="0 0 32 32" width="22" height="22" fill="none">${glyph}</svg>
     </span>
-    <span style="font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:0.2em;color:hsl(var(--muted-foreground));opacity:0.75;font-family:'Inter Tight',sans-serif">No photo yet</span>
+    <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#c4c4c4;font-family:'Inter Tight',sans-serif">No photo yet</span>
     <span style="position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.2em;color:${accent};opacity:0.85;font-family:'Inter Tight',sans-serif">${meta.label}</span>
   </div>`;
   if (!m.image) return placeholder;
@@ -121,7 +121,7 @@ export default function LocationThumb({ m, className = '', imgClassName = '' }) 
       >
         <Icon className="h-5 w-5" style={{ color: accent }} strokeWidth={1.5} />
       </span>
-      <span className="font-mono text-[6px] font-bold uppercase tracking-[0.2em] text-dim/75">
+      <span className="px-1 text-center font-mono text-[12px] font-semibold uppercase leading-tight text-[#c4c4c4]">
         No photo yet
       </span>
       <span

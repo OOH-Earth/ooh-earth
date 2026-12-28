@@ -200,9 +200,9 @@ export default function MapPinDropper({
 
       {/* ── Command prompt + search bar ── */}
       <div ref={boxRef} className="relative border-b border-slate2/60">
-        <div className="flex items-center gap-2 bg-void px-3 py-2 pl-9">
-          <span className="font-mono text-[10px] text-ozone">$</span>
-          <Search className="h-3.5 w-3.5 shrink-0 text-dim" />
+        <div className="flex items-center gap-2 bg-void px-3 py-2 pl-9 max-[359px]:gap-1 max-[359px]:pl-3">
+          <span className="font-mono text-[10px] text-ozone max-[359px]:hidden">$</span>
+          <Search className="h-3.5 w-3.5 shrink-0 text-dim max-[359px]:hidden" />
           <input
             value={query}
             onChange={(e) => {
@@ -212,7 +212,7 @@ export default function MapPinDropper({
             onFocus={() => setSearching(true)}
             placeholder={placeholder}
             aria-label="Search for an address or place"
-            className="min-h-6 w-full bg-transparent font-mono text-[11px] text-silver outline-none placeholder:text-dim"
+            className="min-h-6 w-full min-w-0 text-ellipsis bg-transparent font-mono text-[11px] text-silver outline-none placeholder:text-dim"
           />
           {loading && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-ozone" />}
           <span className="flex items-center gap-1">

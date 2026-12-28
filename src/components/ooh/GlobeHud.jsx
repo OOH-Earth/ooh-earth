@@ -163,7 +163,10 @@ export default function GlobeHud({ map }) {
   const overWHO = pm ? pm.filter((p) => p.v != null && p.v > WHO_PM25).length : 0;
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-[900] select-none font-mono [container-type:size] text-[10px] uppercase tracking-[0.18em] text-silver/70">
+    <div
+      data-dense
+      className="pointer-events-none absolute inset-0 z-[900] select-none font-mono [container-type:size] text-[10px] uppercase tracking-[0.18em] text-silver/70"
+    >
       {/* viewfinder corner brackets */}
       <span className="absolute left-2 top-2 h-3 w-3 border-l border-t border-ozone/60" />
       <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-ozone/60" />
