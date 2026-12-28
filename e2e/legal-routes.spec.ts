@@ -76,3 +76,13 @@ test('privacy anchor #removal exists', async ({ page }) => {
   await page.goto('/privacy#removal');
   await expect(page.locator('#removal')).toBeVisible();
 });
+
+test('sign-up links the policies and asks for no acceptance', async ({ page }) => {
+  await mockBase44(page, { user: null, locations: {} });
+  await page.goto('/register');
+  const links = page.getByTestId('signup-policy-links');
+  await expect(links.locator('a[href="/privacy"]')).toBeVisible();
+  await expect(links.locator('a[href="/terms"]')).toBeVisible();
+  await expect(links).not.toContainText(/agree|accept/i);
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+});

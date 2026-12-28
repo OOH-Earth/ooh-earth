@@ -24,6 +24,12 @@ const GOOD_DECISIONS = {
   operatorContactSet: true,
   handlingCommitmentsSet: true,
   professionalReviewDone: true,
+  aiTrainingDecided: true,
+  trackingDecided: true,
+  agePolicyDecided: true,
+  paymentsResolved: true,
+  outreachConfirmed: true,
+  accountDeletionResolved: true,
 };
 
 test('default build is a draft: visible label state, noindex, pages still render', () => {
@@ -138,4 +144,21 @@ test('mailto tolerates empty and hostile input without throwing', () => {
     contact: '',
   });
   assert.ok(!/[?&]cc=/i.test(href));
+});
+
+test('every unresolved decision alone blocks a final build', () => {
+  for (const k of [
+    'aiTrainingDecided',
+    'trackingDecided',
+    'agePolicyDecided',
+    'paymentsResolved',
+    'outreachConfirmed',
+    'accountDeletionResolved',
+  ]) {
+    assert.equal(
+      publicationBlockers(GOOD_OP, { ...GOOD_DECISIONS, [k]: false }, LEGAL_VERSION).length,
+      1,
+      k,
+    );
+  }
 });

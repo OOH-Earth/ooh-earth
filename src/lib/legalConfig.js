@@ -41,6 +41,12 @@ export const LEGAL_DECISIONS = {
   operatorContactSet: false,
   handlingCommitmentsSet: false,
   professionalReviewDone: false,
+  aiTrainingDecided: false,
+  trackingDecided: false,
+  agePolicyDecided: false,
+  paymentsResolved: false,
+  outreachConfirmed: false,
+  accountDeletionResolved: false,
 };
 // The exact wording version the owner approved. Must equal LEGAL_VERSION.
 export const APPROVED_VERSION = null;
@@ -95,6 +101,14 @@ export function publicationBlockers(
     blockers.push('Handling and response commitments not decided');
   if (decisions?.professionalReviewDone !== true)
     blockers.push('Professional legal review not done');
+  if (decisions?.aiTrainingDecided !== true) blockers.push('Host AI training position not decided');
+  if (decisions?.trackingDecided !== true) blockers.push('Visitor tracking cookies not decided');
+  if (decisions?.agePolicyDecided !== true) blockers.push('Age policy not decided');
+  if (decisions?.paymentsResolved !== true)
+    blockers.push('Paid plan terms or checkout not resolved');
+  if (decisions?.outreachConfirmed !== true) blockers.push('Outreach processing not confirmed');
+  if (decisions?.accountDeletionResolved !== true)
+    blockers.push('Account deletion wording and behaviour not reconciled');
   if (approved !== LEGAL_VERSION) blockers.push('Exact wording not approved by the owner');
   return blockers;
 }

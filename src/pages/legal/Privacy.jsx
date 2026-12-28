@@ -91,9 +91,28 @@ export default function Privacy() {
       <h3 className={H3}>Messages and contact forms</h3>
       <p className={`mt-2 ${BODY}`}>
         If you use a contact or sign-up form, we store your name, email address, message and any
-        amount you mention, and send a copy to {CONTACT_EMAIL}. If you email us, we receive what you
-        send.
+        amount you mention, and try to send a copy to {CONTACT_EMAIL}. Our code does not pass these
+        messages to an AI feature. If you email us, we receive what you send.
       </p>
+
+      <h3 className={H3}>If we write to you or your organisation</h3>
+      <p className={`mt-2 ${BODY}`}>
+        This is separate from using the site. We sometimes email organisations, and some named
+        individuals, to ask for advice or help, using an address published on their own website or
+        in a public directory. We keep the address, where we found it, what we sent and any reply,
+        on a computer used by the project. Messages are sent and received through Resend, an email
+        delivery service, in its Japan region, with open and click tracking off, and a copy goes to
+        the project owner’s mailbox. We use an AI tool (Claude, from Anthropic) to research public
+        pages, write and send these messages and read replies. We rely on our interest in finding
+        people who can help the project. Reply “no thanks” and we will not contact you again; we
+        keep your address on a do-not-contact list for that purpose. Nothing in this correspondence
+        is deleted automatically.
+      </p>
+      <Pending>
+        confirm these outreach facts, decide how long to keep correspondence, and have an adviser
+        check the lawful basis (especially for individuals), rules on unsolicited email, transfer
+        safeguards, and what Resend and the AI provider keep or may train on.
+      </Pending>
 
       <h3 className={H3}>Payments</h3>
       <p className={`mt-2 ${BODY}`}>
@@ -103,10 +122,11 @@ export default function Privacy() {
 
       <h3 className={H3}>AI features</h3>
       <p className={`mt-2 ${BODY}`}>
-        Some tools send your photo or the text you type to an AI model through our host: the ad
-        scanner, identification helpers, field-check suggestions, area search and image generation.
-        The ad scanner is set to use an Anthropic model and area search a Google model; other tools
-        use the host’s default. Results are suggestions and can be wrong. Separately, our host’s
+        Quick capture and the graffiti cameras do not send your photo to an AI feature. Some other
+        tools send your photo or the text you type to an AI model through our host: the ad scanner,
+        identification helpers, field-check suggestions, area search and image generation. The ad
+        scanner is set to use an Anthropic model and area search a Google model; other tools use the
+        host’s default. Results are suggestions and can be wrong. Separately, our host’s
         documentation says that on plans like ours, data held in the app, including what you submit,
         can be used to train AI models, and that there is no setting to opt out.
       </p>
@@ -256,13 +276,15 @@ export default function Privacy() {
       </h2>
       <p className={`mt-3 ${BODY}`}>
         You can ask for a copy of your information, to have it corrected or deleted, to limit or
-        object to its use, or to withdraw consent where we rely on it. Email{' '}
+        object to its use, to receive it in a portable form, or to withdraw consent where we rely on
+        it. Email{' '}
         <a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>
-        . Which rights can be enforced depends on where you are and which law applies. Please tell
-        us first if something is wrong. You can also complain to a data protection regulator: in the
-        United Kingdom the{' '}
+        . There is no export or download button: we handle these requests by email. Which rights can
+        be enforced depends on where you are and which law applies. Please tell us first if
+        something is wrong. You can also complain to a data protection regulator: in the United
+        Kingdom the{' '}
         <a className={LINK} href="https://ico.org.uk/make-a-complaint/" {...EXT}>
           Information Commissioner’s Office
         </a>
