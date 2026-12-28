@@ -270,7 +270,7 @@ export default function FieldReport() {
         <p className="mt-2 font-display text-sm leading-[1.4] text-darkgray">
           {done.queued
             ? `Saved on this device and not confirmed as received. Check Saved drafts for its status. Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
-            : `Saved and waiting for review. It is not public and will not appear on the map until a moderator verifies it, and review is not guaranteed.`}
+            : `Saved and waiting for review. It will not be listed or appear on the map until a moderator verifies it, and review is not guaranteed. Anyone who has the photo’s link can open the photo.`}
         </p>
         {done.brand_name && (
           <div className="mt-4 border border-slate2/60 bg-void px-4 py-3">

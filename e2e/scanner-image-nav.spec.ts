@@ -224,10 +224,8 @@ test.describe('signed-out guidance', () => {
     await openScanner(page, null);
     await runToResults(page, [IMG1]);
     await catalog(page);
-    await expect(page.getByTestId('signed-out-notice')).toContainText('sign in');
-    await expect(
-      page.getByTestId('signed-out-notice').getByRole('link', { name: 'Sign in' }),
-    ).toHaveAttribute('href', /^\/login\?returnTo=%2Flocation%2F/);
+    await expect(page.getByTestId('signed-out-notice')).toContainText('not listed publicly yet');
+    await expect(page.getByTestId('signed-out-notice').getByRole('link')).toHaveCount(0);
   });
 });
 

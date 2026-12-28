@@ -20,7 +20,7 @@ const FAQS = [
   },
   {
     q: 'How do I report advertising I see?',
-    a: 'Open /report, drop a pin, add a photo and the access key if you know it. It saves to the public record as pending until a moderator verifies it.',
+    a: 'Open /report, drop a pin, add a photo and the access key if you know it. It is saved as pending and listed publicly only if a moderator verifies it. Anyone who has a photo’s link can open the photo.',
   },
   {
     q: 'What is adbusting?',

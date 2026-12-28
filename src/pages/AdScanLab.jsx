@@ -839,14 +839,9 @@ export default function AdScanLab() {
                     data-testid="signed-out-notice"
                     className="px-4 text-center font-mono text-[10px] leading-relaxed text-flare"
                   >
-                    Submitted for moderation. Pending records are visible only to their creator, so
-                    sign in to open this one.{' '}
-                    <Link
-                      to={`/login?returnTo=${encodeURIComponent(`/location/${cataloged.id}`)}`}
-                      className="underline"
-                    >
-                      Sign in
-                    </Link>
+                    Submitted for moderation and not listed publicly yet. Anyone who has the photo’s
+                    link can open the photo. A report sent while signed out cannot be opened here
+                    unless a moderator verifies it.
                   </span>
                 )}
                 <Link

@@ -27,7 +27,7 @@ test.describe('report flow without a photo (mock write path)', () => {
 
     await expect(page.getByText(/Transmission received/i)).toBeVisible({ timeout: 10_000 });
     await expect(
-      page.getByText(/not public and will not appear on the map until a moderator/i),
+      page.getByText(/will not be listed or appear on the map until a moderator/i),
     ).toBeVisible();
     await expect(page.getByText(/photo.*required/i)).toHaveCount(0);
 

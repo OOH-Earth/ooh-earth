@@ -60,6 +60,8 @@ jobs:
           npm run test:app-id 2>&1 | tee app-id-tests.log
           grep -Eq '^(ℹ|#) tests [1-9][0-9]*$' app-id-tests.log
           grep -Eq '^(ℹ|#) fail 0$' app-id-tests.log
+      - name: Upload error message unit tests
+        run: npm run test:upload-errors
       - name: Build-target guard unit tests (negative fixtures)
         run: |
           set -o pipefail
