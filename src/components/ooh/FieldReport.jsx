@@ -1,7 +1,12 @@
 // @ts-nocheck -- upload progress state is runtime-shaped per photo.
+import { useAuth } from '@/lib/AuthContext';
 import { useEffect, useRef, useState } from 'react';
 import { submitCapture } from '@/lib/offlineQueue';
-import { PhotoSyncStatus, uploadLocationPhotos } from '@/components/ooh/gallery/MultiPhotoUpload';
+import {
+  PhotoSyncStatus,
+  uploadLocationPhotos,
+  describeFailures,
+} from '@/components/ooh/gallery/MultiPhotoUpload';
 import { Link } from 'react-router-dom';
 import {
   MapPin,
@@ -67,6 +72,7 @@ export default function FieldReport() {
   const [step, setStep] = useState(1);
   const [data, setData] = useState({ ...EMPTY });
   const [submitting, setSubmitting] = useState(false);
+  const { isAuthenticated } = useAuth();
   const [done, setDone] = useState(null);
   const [error, setError] = useState('');
   const [errorTick, setErrorTick] = useState(0);
@@ -222,18 +228,26 @@ export default function FieldReport() {
   };
 
   async function syncExtraPhotos(files, locationId, indexes = files.map((_, i) => i)) {
-    setPhotoSync({ status: 'uploading', completed: 0, total: files.length, failed: [] });
+    setPhotoSync((current) => ({
+      uploaded: current?.uploaded || 0,
+      status: 'uploading',
+      completed: 0,
+      total: files.length,
+      failed: [],
+    }));
     const result = await uploadLocationPhotos(files, locationId, {
       displayOrders: indexes,
       onProgress: ({ completed, total }) =>
         setPhotoSync((current) => ({ ...current, status: 'uploading', completed, total })),
     });
-    setPhotoSync({
+    setPhotoSync((current) => ({
+      uploaded: (current?.uploaded || 0) + result.uploaded.length,
       status: result.failed.length ? 'partial' : 'complete',
       completed: result.uploaded.length,
       total: files.length,
+      reasons: describeFailures(result.failed, files, indexes),
       failed: result.failed.map((failure) => indexes[failure.index]),
-    });
+    }));
   }
 
   const retryFailedPhotos = () => {
@@ -270,7 +284,15 @@ export default function FieldReport() {
         <p className="mt-2 font-display text-sm leading-[1.4] text-darkgray">
           {done.queued
             ? `Saved on this device and not confirmed as received. Check Saved drafts for its status. Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
-            : `Saved and waiting for review. It will not be listed or appear on the map until a moderator verifies it, and review is not guaranteed. Anyone who has the photo’s link can open the photo.`}
+            : `Saved and waiting for review. It will not be listed or appear on the map until a moderator verifies it, and review is not guaranteed.${
+                data.image_url || data.adbust_image_url || photoSync?.uploaded
+                  ? ' Anyone who has an uploaded photo’s link can open that photo.'
+                  : ''
+              }${
+                isAuthenticated
+                  ? ''
+                  : ' You sent this while signed out, so you cannot open it unless a moderator verifies it. Signing in later does not make it yours.'
+              }`}
         </p>
         {done.brand_name && (
           <div className="mt-4 border border-slate2/60 bg-void px-4 py-3">
@@ -285,7 +307,7 @@ export default function FieldReport() {
         <DiscoveryPanel data={discovery} />
         <PhotoSyncStatus state={photoSync} onRetry={retryFailedPhotos} />
         <div className="mt-6 flex flex-wrap gap-3">
-          {done.id && (
+          {done.id && isAuthenticated && (
             <Link
               to={`/location/${done.id}`}
               className="inline-flex items-center gap-2 bg-ozone px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-void transition-colors hover:bg-flare"
@@ -294,8 +316,8 @@ export default function FieldReport() {
             </Link>
           )}
           <Link
-            to={done.id ? `/map?highlight=${done.id}` : '/map'}
-            className={`inline-flex items-center gap-2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] transition-colors ${done.id ? 'border border-slate2 text-darkgray hover:border-ozone hover:text-ozone' : 'bg-ozone text-void hover:bg-flare'}`}
+            to={done.id && isAuthenticated ? `/map?highlight=${done.id}` : '/map'}
+            className={`inline-flex items-center gap-2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] transition-colors ${done.id && isAuthenticated ? 'border border-slate2 text-darkgray hover:border-ozone hover:text-ozone' : 'bg-ozone text-void hover:bg-flare'}`}
           >
             View on map <ArrowRight className="h-3.5 w-3.5" />
           </Link>

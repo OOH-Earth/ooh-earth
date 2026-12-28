@@ -48,6 +48,7 @@ export default defineConfig({
       testMatch: [
         'location-detail.spec.ts',
         'multi-photo-upload.spec.ts',
+        'photo-followups.spec.ts',
         'report-release-r1m2.spec.ts',
         'report-trust.spec.ts',
         'unsupported-claims.spec.ts',

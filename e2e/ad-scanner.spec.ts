@@ -317,7 +317,8 @@ test.describe('Ad Scanner — catalog to atlas', () => {
     const consoleErrors = trackConsoleErrors(page);
     const locationPosts: string[] = [];
     const photoPosts: Record<string, unknown>[] = [];
-    await mockBase44(page, { user: null, locations: {}, locationPhotos: [] });
+    const db = { user: null, locations: {} as Record<string, unknown>, locationPhotos: [] };
+    await mockBase44(page, db);
     await page.route('**/functions/scanAd', (route) =>
       route.fulfill({
         json: {
@@ -369,8 +370,9 @@ test.describe('Ad Scanner — catalog to atlas', () => {
     // client-side Link click) -- verifies persistence against the backend
     // itself, not whatever the SPA's client-side query cache happens to
     // hold over from the same tab/session.
-    const detailHref = await page.getByRole('link', { name: /page ·/i }).getAttribute('href');
-    await page.goto(detailHref!);
+    // A signed-out sender is offered no record link, so open the stored record directly.
+    await expect(page.getByRole('link', { name: /page ·/i })).toHaveCount(0);
+    await page.goto(`/location/${Object.keys(db.locations)[0]}`);
     await expect(page).toHaveURL(/\/location\//);
     await expect(page.getByRole('heading', { name: /Shell/i })).toBeVisible();
 
@@ -405,6 +407,7 @@ test.describe('Ad Scanner — catalog to atlas', () => {
     // mockBase44.ts now mirrors the real RLS predicate, so this test fails
     // against the pre-fix PhotoGallery.jsx and passes against the fix.
     const OWNER = { id: 'scout-1', email: 'scout@oohearth.test', role: 'user', access: 'member' };
+    await page.addInitScript(() => localStorage.setItem('base44_access_token', 'mock'));
     await mockBase44(page, { user: OWNER, locations: {}, locationPhotos: [] });
     await page.route('**/functions/scanAd', (route) =>
       route.fulfill({

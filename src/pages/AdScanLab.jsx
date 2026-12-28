@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import exifr from 'exifr';
 import { compressImage } from '@/lib/imageCompress';
-import { validateImageFile } from '@/lib/validateUpload';
+import { validateImageFile, uploadErrorMessage } from '@/lib/validateUpload';
 import { useKeyboardFilePicker } from '@/hooks/useKeyboardFilePicker';
 import Nav from '@/components/ooh/Nav';
 import Breadcrumbs from '@/components/ooh/Breadcrumbs';
@@ -199,8 +199,12 @@ export default function AdScanLab() {
         photoCountRef.current += 1;
         setPhotos((prev) => [...prev, file_url]);
         return true;
-      } catch {
-        toast({ title: `Upload failed: ${file.name || 'photo'}`, variant: 'destructive' });
+      } catch (err) {
+        toast({
+          title: `Upload failed: ${file.name || 'photo'}`,
+          description: uploadErrorMessage(err, undefined),
+          variant: 'destructive',
+        });
         return false;
       } finally {
         setUploading(false);
@@ -394,9 +398,11 @@ export default function AdScanLab() {
                 className="border border-ozone/30 bg-ozone/5 px-3 py-2 font-mono text-[10px] leading-relaxed text-silver/70"
               >
                 Previous scan cataloged{lastCataloged.title ? `: ${lastCataloged.title}` : ''}.{' '}
-                <Link to={`/location/${lastCataloged.id}`} className="text-ozone underline">
-                  Open record
-                </Link>
+                {isAuthenticated && (
+                  <Link to={`/location/${lastCataloged.id}`} className="text-ozone underline">
+                    Open record
+                  </Link>
+                )}
               </p>
             )}
             <div className="flex items-center justify-between">
@@ -841,18 +847,28 @@ export default function AdScanLab() {
                   >
                     Submitted for moderation and not listed publicly yet. Anyone who has the photo’s
                     link can open the photo. A report sent while signed out cannot be opened here
-                    unless a moderator verifies it.
+                    unless a moderator verifies it. Signing in later does not make it yours.
                   </span>
                 )}
-                <Link
-                  to={`/location/${cataloged.id}`}
-                  className="group flex w-full items-center justify-between gap-2 border-2 border-ozone bg-ozone px-5 py-4 font-mono text-[13px] font-bold uppercase tracking-[0.2em] text-void transition-colors hover:bg-flare hover:border-flare"
-                >
-                  <span className="flex items-center gap-2">
-                    &gt; page · {cataloged.id?.slice(-8) || 'detail'}
-                  </span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
+                {isAuthenticated ? (
+                  <Link
+                    to={`/location/${cataloged.id}`}
+                    className="group flex w-full items-center justify-between gap-2 border-2 border-ozone bg-ozone px-5 py-4 font-mono text-[13px] font-bold uppercase tracking-[0.2em] text-void transition-colors hover:bg-flare hover:border-flare"
+                  >
+                    <span className="flex items-center gap-2">
+                      &gt; page · {cataloged.id?.slice(-8) || 'detail'}
+                    </span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                ) : (
+                  <Link
+                    to="/map"
+                    className="flex w-full items-center justify-between gap-2 border-2 border-ozone bg-ozone px-5 py-4 font-mono text-[13px] font-bold uppercase tracking-[0.2em] text-void transition-colors hover:bg-flare hover:border-flare"
+                  >
+                    Open the map
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={reset}

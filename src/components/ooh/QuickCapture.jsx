@@ -12,6 +12,7 @@ import CameraViewfinder from '@/components/ooh/CameraViewfinder';
 import MultiPhotoUpload, {
   PhotoSyncStatus,
   uploadLocationPhotos,
+  describeFailures,
 } from '@/components/ooh/gallery/MultiPhotoUpload';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { useKeyboardFilePicker } from '@/hooks/useKeyboardFilePicker';
@@ -184,6 +185,7 @@ export default function QuickCapture({ open, onClose }) {
       status: result.failed.length ? 'partial' : 'complete',
       completed: result.uploaded.length,
       total: files.length,
+      reasons: describeFailures(result.failed, files, indexes),
       failed: result.failed.map((failure) => indexes[failure.index]),
     });
   }

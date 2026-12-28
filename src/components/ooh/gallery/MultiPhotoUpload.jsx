@@ -95,6 +95,15 @@ export async function uploadLocationPhotos(
   };
 }
 
+// Which photo failed and why, numbered as the person picked them.
+export function describeFailures(failed, files, indexes) {
+  return failed.map((failure) => ({
+    photo: indexes[failure.index] + 1,
+    name: files[failure.index]?.name || '',
+    error: failure.error,
+  }));
+}
+
 export function PhotoSyncStatus({ state, onRetry }) {
   if (!state || state.status === 'complete') return null;
   if (state.status === 'uploading') {
@@ -113,6 +122,17 @@ export function PhotoSyncStatus({ state, onRetry }) {
         {state.failed.length} additional photo{state.failed.length === 1 ? '' : 's'} failed. The
         successful photos remain attached to this Location.
       </p>
+      <ul
+        className="mt-1 space-y-0.5 font-display text-xs text-silver"
+        data-testid="photo-failures"
+      >
+        {(state.reasons || []).map((r) => (
+          <li key={r.photo}>
+            Additional photo {r.photo}
+            {r.name ? ` (${r.name})` : ''}: {r.error}
+          </li>
+        ))}
+      </ul>
       <button
         type="button"
         onClick={onRetry}
