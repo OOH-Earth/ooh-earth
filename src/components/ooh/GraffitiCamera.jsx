@@ -10,6 +10,7 @@ import { useSlowAction } from '@/hooks/useSlowAction';
 import CameraViewfinder from '@/components/ooh/CameraViewfinder';
 import { useKeyboardFilePicker } from '@/hooks/useKeyboardFilePicker';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
+import ContributionNotice from '@/components/ooh/ContributionNotice';
 
 const GRAFFITI_TYPES = [
   { value: 'painted', label: 'Painted' },
@@ -434,6 +435,7 @@ export default function GraffitiCamera({ open, onClose }) {
               </p>
             )}
 
+            <ContributionNotice className="mt-4" />
             <button
               onClick={submit}
               disabled={submitting || uploading}

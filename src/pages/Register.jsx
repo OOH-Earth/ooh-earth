@@ -5,6 +5,7 @@ import { Mail, Lock, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import GoogleIcon from '@/components/GoogleIcon';
 import PasswordStrength from '@/components/ooh/PasswordStrength';
 import AuthShell, { INPUT, LBL } from '@/components/ooh/AuthShell';
+import { LEGAL_ROUTES_ENABLED } from '@/lib/legalConfig';
 import { safeReturnTo } from '@/lib/authReturnTo';
 
 // OOH Earth — Register (branded). Base44 register → email OTP verify flow.
@@ -260,6 +261,19 @@ export default function Register() {
           )}
         </button>
       </form>
+      {LEGAL_ROUTES_ENABLED && (
+        <p data-testid="signup-policy-links" className="mt-4 text-[12px] text-darkgray">
+          Before you sign up, read the{' '}
+          <a href="/privacy" target="_blank" rel="noopener" className="underline">
+            privacy notice
+          </a>{' '}
+          (how we use your information) and the{' '}
+          <a href="/terms" target="_blank" rel="noopener" className="underline">
+            terms of use
+          </a>
+          .
+        </p>
+      )}
 
       <div className="mt-6 border-t border-slate2/60 pt-5 text-center font-mono text-[11px] text-dim">
         Already enlisted?{' '}

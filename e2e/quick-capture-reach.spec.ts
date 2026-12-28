@@ -120,6 +120,17 @@ for (const viewport of VIEWPORTS) {
     const submit = dialog.getByRole('button', { name: 'Transmit capture' });
 
     await dialog.getByRole('textbox', { name: 'Longitude' }).focus();
+    // The contribution notice sits between the fields and the button: its three links are
+    // legitimate tab stops, so tab through them and then expect the submit button.
+    // An ordinary build has one link instead: the removal email address.
+    const links =
+      process.env.VITE_LEGAL_PREVIEW === 'on'
+        ? ['/contributor-agreement', '/request-removal', '/privacy']
+        : ['mailto:hello@ooh.earth'];
+    for (const href of links) {
+      await page.keyboard.press('Tab');
+      await expect(dialog.locator(`a[href="${href}"]`)).toBeFocused();
+    }
     await page.keyboard.press('Tab');
     await expect(submit).toBeFocused();
     await expectUnobstructed(submit, 'focused submit');

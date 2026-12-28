@@ -4,6 +4,7 @@ import BrandMark from '@/components/ooh/BrandMark';
 import BetaTag from '@/components/ooh/BetaTag';
 import { useCommandCenter } from '@/lib/commandCenterContext';
 import { SHOW_CRYPTO_PROMOTION } from '@/lib/publicPresentation';
+import { LEGAL_ROUTES_ENABLED } from '@/lib/legalConfig';
 
 export default function SiteFooter() {
   const { openCommand } = useCommandCenter();
@@ -179,6 +180,42 @@ export default function SiteFooter() {
                   Support
                 </Link>
               </li>
+              {LEGAL_ROUTES_ENABLED && (
+                <>
+                  <li>
+                    <Link
+                      to="/privacy"
+                      className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                    >
+                      Privacy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/terms"
+                      className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                    >
+                      Terms
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/contributor-agreement"
+                      className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                    >
+                      Contributor agreement
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/request-removal"
+                      className="inline-block py-1.5 -my-1.5 transition-colors hover:text-ozone"
+                    >
+                      Request removal
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>

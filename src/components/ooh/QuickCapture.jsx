@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
+import ContributionNotice from '@/components/ooh/ContributionNotice';
 import { compressImage } from '@/lib/imageCompress';
 import { validateImageFile } from '@/lib/validateUpload';
 import { Camera, Crosshair, Loader2, Check, X, MapPin, CloudOff } from 'lucide-react';
@@ -383,6 +384,8 @@ export default function QuickCapture({ open, onClose }) {
                 {error}
               </p>
             )}
+
+            <ContributionNotice className="mt-4" />
 
             <button
               onClick={submit}
