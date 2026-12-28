@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, lazy, Suspense } from 'react';
+import ErrorBoundary from '@/components/ErrorBoundary';
 
 // Lazy, not a top-level import: CommandCenterProvider wraps the whole app
 // (mounted unconditionally in App.jsx), so a static import here put
@@ -24,7 +25,9 @@ export function CommandCenterProvider({ children }) {
   // relied on by useFocusTrap (KNOWN_ISSUES #38), it just isn't in the DOM
   // (or the bundle) at all before that first open.
   const [everOpened, setEverOpened] = useState(false);
+  const [presses, setPresses] = useState(0);
   const openCommand = useCallback(() => {
+    setPresses((n) => n + 1);
     setEverOpened(true);
     setOpen(true);
   }, []);
@@ -32,10 +35,13 @@ export function CommandCenterProvider({ children }) {
   return (
     <CommandCenterCtx.Provider value={{ openCommand, closeCommand }}>
       {children}
+      {/* Without its own boundary a failed chunk here unmounts the whole app. */}
       {everOpened && (
-        <Suspense fallback={null}>
-          <CommandCenter open={open} onClose={closeCommand} />
-        </Suspense>
+        <ErrorBoundary variant="overlay" resetKey={presses}>
+          <Suspense fallback={null}>
+            <CommandCenter open={open} onClose={closeCommand} />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </CommandCenterCtx.Provider>
   );

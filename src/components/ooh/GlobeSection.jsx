@@ -1,5 +1,6 @@
 import { useState, lazy, Suspense } from 'react';
 import MatrixLoader from '@/components/ooh/MatrixLoader';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import { Link } from 'react-router-dom';
 import { Globe } from 'lucide-react';
 const Globe3D = lazy(() => import('@/components/ooh/Globe3D'));
@@ -27,9 +28,11 @@ export default function GlobeSection() {
       onClick={handleClick}
       className="group relative isolate h-[58dvh] min-h-[360px] w-full cursor-pointer overflow-hidden border-b border-slate2/60 bg-void transition-all duration-500 hover:border-ozone/40 hover:shadow-[inset_0_0_90px_-24px_rgba(237,255,0,0.2)]"
     >
-      <Suspense fallback={<MatrixLoader label="ATLAS" fullscreen={false} />}>
-        <Globe3D markers={markers} activeLayers={['ads']} scrollZoom={false} />
-      </Suspense>
+      <ErrorBoundary variant="section">
+        <Suspense fallback={<MatrixLoader label="ATLAS" fullscreen={false} />}>
+          <Globe3D markers={markers} activeLayers={['ads']} scrollZoom={false} />
+        </Suspense>
+      </ErrorBoundary>
 
       {/* hover scan sweep */}
       <div className="pointer-events-none absolute inset-0 z-[1000] overflow-hidden opacity-0 transition-opacity duration-500 group-hover:opacity-100">
