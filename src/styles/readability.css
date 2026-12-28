@@ -1,6 +1,6 @@
 /*
  * Size floors skip dense instrument areas (header, map frame and HUD, floating nudge), marked
- * header / data-map-room / data-dense: larger text there made controls collide. Colour and edge
+ * data-map-room / data-dense (the site header carries data-dense): larger text there made controls collide. Colour and edge
  * rules apply everywhere.
  *
  * Shared readability floor for Light, Dark and Matrix (and Beta, which uses the same classes).
@@ -25,7 +25,7 @@
   .text-\[0\.5625rem\],
   .text-\[0\.625rem\],
   .text-\[0\.6875rem\]
-):not(:is(header, [data-map-room], [data-dense]) *) {
+):not(:is([data-map-room], [data-dense]) *) {
   font-size: 0.75rem;
 }
 
@@ -35,7 +35,7 @@
     .font-semibold,
     .font-black,
     .font-extrabold
-  ):not(:is(header, [data-map-room], [data-dense]) *) {
+  ):not(:is([data-map-room], [data-dense]) *) {
   font-weight: 500;
 }
 
@@ -48,7 +48,7 @@ html
     .py-2,
     .py-2\.5,
     .py-3
-  ):not(:is(header, [data-map-room], [data-dense]) *) {
+  ):not(:is([data-map-room], [data-dense]) *) {
   font-size: 0.875rem;
 }
 html main :is(p, li):is(.text-xs, .text-\[12px\], .text-\[12\.5px\]) {
@@ -60,7 +60,14 @@ html main :is(p, li):is(.text-sm, .text-\[13px\], .text-\[13\.5px\], .text-\[14p
 }
 /* 16px also stops mobile Safari zooming the page when a field is focused. */
 /* :not(#_) lifts this above the size floor, which also matches fields with a small text class. */
-html :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):not(#_) {
+html
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):not(
+    .text-lg,
+    .text-xl,
+    .text-2xl,
+    .text-3xl,
+    #_
+  ) {
   font-size: 1rem;
 }
 
@@ -105,10 +112,23 @@ html
     button[class~='border'],
     a[href][class~='border'],
     label[class~='border']
-  ):is([class*='border-slate2'], [class*='border-border'], [class*='border-input']):not(
+  ):is(
+    [class~='border-slate2'],
+    [class~='border-slate2/20'],
+    [class~='border-slate2/30'],
+    [class~='border-slate2/40'],
+    [class~='border-slate2/50'],
+    [class~='border-slate2/60'],
+    [class~='border-slate2/70'],
+    [class~='lg:border-slate2'],
+    [class~='border-border'],
+    [class~='border-border/50'],
+    [class~='border-input']
+  ):not(
     :hover,
     :focus,
     :focus-visible,
+    :focus-within,
     [aria-pressed='true'],
     [aria-selected='true']
   ) {

@@ -1254,7 +1254,7 @@ export default function Map() {
                   <button
                     onClick={() => setFollowViewport((v) => !v)}
                     title="Results feed follows the map view"
-                    className={`flex items-center gap-1 border px-1.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.2em] transition-colors ${followViewport ? 'border-ozone/60 bg-ozone/10 text-ozone' : 'border-slate2 text-darkgray hover:border-ozone/60 hover:text-ozone'}`}
+                    className={`flex items-center gap-1 border px-1.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.2em] transition-colors ${followViewport ? 'border-ozone bg-ozone/10 text-ozone' : 'border-slate2 text-darkgray hover:border-ozone/60 hover:text-ozone'}`}
                   >
                     <Crosshair className="h-3 w-3" /> Follow map
                   </button>

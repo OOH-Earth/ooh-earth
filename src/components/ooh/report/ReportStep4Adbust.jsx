@@ -141,7 +141,7 @@ export default function ReportStep4Adbust({ data, onChange }) {
                 key={f.value}
                 type="button"
                 onClick={() => toggleAction(f.value)}
-                className={`flex w-full items-center gap-3 border px-4 py-3 text-left transition-colors ${active ? 'border-ozone/40 bg-ozone/5' : 'border-slate2/60 bg-card hover:border-slate2'}`}
+                className={`flex w-full items-center gap-3 border px-4 py-3 text-left transition-colors ${active ? 'border-ozone bg-ozone/5 ring-1 ring-ozone' : 'border-slate2/60 bg-card hover:border-slate2'}`}
               >
                 <span
                   className={`h-3.5 w-3.5 shrink-0 border ${active ? 'border-ozone bg-ozone' : 'border-slate2'}`}

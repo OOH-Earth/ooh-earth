@@ -67,6 +67,9 @@ async function worstCaseContrast(page: Page, selector: string) {
     });
 }
 
+// The home page loads a 3D globe, which is slow on a busy or software-rendered runner.
+test.describe.configure({ timeout: 90_000 });
+
 for (const theme of THEMES) {
   test.describe(`photo chips and floating labels · ${theme}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -74,7 +77,7 @@ for (const theme of THEMES) {
       await page.setViewportSize({ width: 1280, height: 800 });
       await mockBase44(page, { locations, user: null });
       await page.goto('/');
-      await expect(page.getByTestId('field-log-card').first()).toBeAttached();
+      await expect(page.getByTestId('field-log-card').first()).toBeAttached({ timeout: 30_000 });
     });
 
     test('field-log type chip is at least 12px and has readable worst-case contrast', async ({

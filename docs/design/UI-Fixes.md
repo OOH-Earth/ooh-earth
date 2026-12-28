@@ -417,5 +417,5 @@ re-runs its checks. `MapAlertTicker.jsx` is deleted in a follow-up.
 | UI-051 | Field and outlined-control edges below 3:1; faded text utilities; Matrix green ramp too dim | Theme tokens in `index.css` and the same stylesheet |
 | UI-052 | Record cards cut titles and coordinates at the larger size; "No photo yet" was theme text on a fixed near-black tile | Two-line wrap; fixed light text |
 
-Open: the header, map frame/HUD and floating nudge keep their old sizes (marked `header`, `data-map-room`, `data-dense`)
+Open: the site header, map frame/HUD and floating nudge keep their old sizes (marked `data-map-room`, `data-dense`)
 because larger text made controls collide; they need a layout pass of their own.
