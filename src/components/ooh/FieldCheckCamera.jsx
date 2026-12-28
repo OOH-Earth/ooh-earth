@@ -17,6 +17,7 @@ import { submitFieldCheck } from '@/lib/offlineQueue';
 import { trackEvent } from '@/lib/trackEvent';
 import CameraViewfinder from '@/components/ooh/CameraViewfinder';
 import { useKeyboardFilePicker } from '@/hooks/useKeyboardFilePicker';
+import ContributionNotice from '@/components/ooh/ContributionNotice';
 
 const CONDITIONS = [
   { value: 'functional', label: 'Functional' },
@@ -402,6 +403,7 @@ Respond in JSON only.`,
               </p>
             )}
 
+            <ContributionNotice className="mt-4" />
             <button
               onClick={submit}
               disabled={submitting || uploading}

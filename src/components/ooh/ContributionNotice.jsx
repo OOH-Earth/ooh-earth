@@ -32,8 +32,9 @@ export default function ContributionNotice({ className = '' }) {
       data-notice-version={LEGAL_VERSION}
       className={`text-[12px] leading-relaxed text-darkgray ${className}`}
     >
-      Only send photographs you took or may share. Sending asks us to review and, if approved,
-      publish them on OOH Earth with the location you give, as set out in the{' '}
+      Contributions are for people aged 18 or over. Only send photographs you took or may share.
+      Sending asks us to review and, if approved, publish them on OOH Earth with the location you
+      give, as set out in the{' '}
       <a href="/contributor-agreement" target="_blank" rel="noopener" className={LINK}>
         contributor agreement
       </a>

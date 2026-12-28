@@ -34,7 +34,7 @@ export default function RequestRemoval() {
       path="/request-removal"
       title="Request removal"
       description="How to ask OOH Earth to remove a contribution, and what happens next."
-      summary="Use this page to ask us to remove or review one contribution. It is separate from deleting your whole account."
+      summary="Use this page to report a privacy, copyright, accuracy or safety problem, or to ask us to remove a contribution. You do not need an account. It is separate from deleting your account."
     >
       <h2 className={H2} id="how">
         How this works today
@@ -60,6 +60,15 @@ export default function RequestRemoval() {
         <li>
           If an account or contribution belongs to someone under 18, choose that option and tell us
           where to find it. Contributions are for people aged 18 or over.
+        </li>
+        <li>To have a photo file deleted as well as the record, say so.</li>
+        <li>
+          If someone is in immediate danger, contact local emergency services first. We are not an
+          emergency service.
+        </li>
+        <li>
+          After you send the email we read it, find the record, and may hide, correct or remove it,
+          or explain why not. You can reply and ask us to look again.
         </li>
         <li>
           We will review each request. We do not promise a time or an outcome on this draft, and we

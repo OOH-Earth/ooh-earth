@@ -22,6 +22,7 @@ import PlaceSearch from '@/components/ooh/lab/PlaceSearch';
 import { base44 } from '@/api/base44Client';
 import { submitCapture } from '@/lib/offlineQueue';
 import { useToast } from '@/components/ui/use-toast';
+import ContributionNotice from '@/components/ooh/ContributionNotice';
 
 const GRAFFITI_TYPES = [
   { value: 'painted', label: 'Painted' },
@@ -492,6 +493,7 @@ export default function GraffitiCam() {
                   </div>
                 )}
 
+                <ContributionNotice className="mt-4" />
                 <button
                   onClick={submit}
                   disabled={submitting || uploading}

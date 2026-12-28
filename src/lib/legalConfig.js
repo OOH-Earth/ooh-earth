@@ -17,8 +17,8 @@ export const DRAFT_LABEL = 'Draft for review — not effective terms';
 // src/App.jsx repeats this comparison literally so the draft chunks are left out of the bundle.
 export const LEGAL_ROUTES_ENABLED = LEGAL_STATUS === 'final' || env.VITE_LEGAL_PREVIEW === 'on';
 
-export const LEGAL_VERSION = '0.1';
-export const LEGAL_DATE = '24 December 2026';
+export const LEGAL_VERSION = '0.2';
+export const LEGAL_DATE = '28 December 2026';
 export const CONTACT_EMAIL = 'hello@ooh.earth';
 
 // Controller/operator identity, as confirmed by the owner on 2026-12-24: David Sidhom personally
@@ -37,6 +37,8 @@ export const OPERATOR = {
 export const LEGAL_DECISIONS = {
   contributorLicence: null, // 'A' (contributor keeps copyright, limited permission) | 'B' (CC BY-SA 4.0)
   retentionSet: false,
+  lawfulBasisSet: false,
+  operatorContactSet: false,
   handlingCommitmentsSet: false,
   professionalReviewDone: false,
 };
@@ -85,6 +87,10 @@ export function publicationBlockers(
   if (!['A', 'B'].includes(decisions?.contributorLicence))
     blockers.push('Contributor licence not chosen (A or B)');
   if (decisions?.retentionSet !== true) blockers.push('Retention by data category not decided');
+  if (decisions?.lawfulBasisSet !== true)
+    blockers.push('Lawful basis for each purpose not decided');
+  if (decisions?.operatorContactSet !== true)
+    blockers.push('Operator contact details not confirmed');
   if (decisions?.handlingCommitmentsSet !== true)
     blockers.push('Handling and response commitments not decided');
   if (decisions?.professionalReviewDone !== true)
@@ -112,6 +118,7 @@ export const REMOVAL_TYPES = [
   { value: 'own', label: 'Remove one of my contributions' },
   { value: 'privacy', label: 'A contribution shows me or my private information' },
   { value: 'rights', label: 'A contribution infringes my copyright or other rights' },
+  { value: 'correction', label: 'A record is factually wrong' },
   { value: 'safety', label: 'A contribution shows a sensitive or unsafe location' },
   { value: 'underage', label: 'An account or contribution belongs to someone under 18' },
   { value: 'other', label: 'Something else' },

@@ -20,6 +20,8 @@ const GOOD_OP = { name: 'David Sidhom', country: 'TH', countryConfirmed: true };
 const GOOD_DECISIONS = {
   contributorLicence: 'A',
   retentionSet: true,
+  lawfulBasisSet: true,
+  operatorContactSet: true,
   handlingCommitmentsSet: true,
   professionalReviewDone: true,
 };

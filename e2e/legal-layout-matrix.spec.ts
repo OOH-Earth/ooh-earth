@@ -22,6 +22,7 @@ const ROUTES = ['/privacy', '/terms', '/contributor-agreement', '/request-remova
 for (const theme of THEMES)
   for (const [w, h] of VIEWPORTS)
     test(`legal pages fit at ${w}x${h} in ${theme}`, async ({ page }) => {
+      test.setTimeout(90_000); // four full-page loads and screenshots
       await page.setViewportSize({ width: w, height: h });
       await mockBase44(page, { user: null, locations: {} });
       await page.addInitScript(([k, t]) => localStorage.setItem(k, t), [THEME_KEY, theme]);
@@ -52,7 +53,7 @@ for (const theme of THEMES)
         ).toBeLessThanOrEqual(0);
         expect(m.wideEl, `${route} element past viewport`).toEqual([]);
         await page.screenshot({
-          path: `/tmp/claude-1000/s/291195217608/scratchpad/shots/${theme}-${w}x${h}${route.replace('/', '-')}.png`,
+          path: test.info().outputPath(`${theme}-${w}x${h}${route.replace('/', '-')}.png`),
           fullPage: true,
         });
       }

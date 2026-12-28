@@ -3,123 +3,173 @@ import LegalPage, { BODY, H2, H3, LIST, LINK } from './LegalPage';
 import Pending from './Pending';
 import { CONTACT_EMAIL, OPERATOR, countryName } from '@/lib/legalConfig';
 
+const EXT = { target: '_blank', rel: 'noopener noreferrer' };
+
 export default function Privacy() {
   return (
     <LegalPage
       path="/privacy"
       title="Privacy"
       description="What personal information OOH Earth handles, why, who can see it, and how to ask about it."
-      summary="This page explains what information OOH Earth handles when you browse, sign in and contribute, who can see it, and what you can do about it. It describes how the service works now. It is not legal advice, and it does not promise that every system behaves perfectly."
+      summary="This page explains what information OOH Earth handles when you browse, contact us and contribute, who can see it, and what you can do about it. It describes how the service works now. It does not promise that every system behaves perfectly."
     >
+      <h2 className={H2} id="short">
+        The short version
+      </h2>
+      <ul className={LIST}>
+        <li>Photo files are not private. Anyone who has a photo’s link can open it.</li>
+        <li>
+          A photo can be uploaded as soon as you choose it, before you send your report and even if
+          you never send it.
+        </li>
+        <li>
+          Reports are listed publicly only if a moderator verifies them. You can send one without an
+          account.
+        </li>
+        <li>
+          Our host says data held in this app, including what you submit, can be used to train AI
+          models.
+        </li>
+        <li>The host sets cookies recording which site or referral link brought you here.</li>
+      </ul>
+
       <h2 className={H2} id="who">
         Who is responsible
       </h2>
       <p className={`mt-3 ${BODY}`}>
         OOH Earth is an early-stage open-source project run by {OPERATOR.name}, its {OPERATOR.role},
-        who decides how personal information is used. OOH Earth is not a company or charity.{' '}
+        who decides how personal information is used (the “controller”). OOH Earth is not a company
+        or a charity and has no fiscal host.{' '}
         {OPERATOR.countryConfirmed
           ? `The project is run from ${countryName(OPERATOR.country)}. `
           : ''}
-        Questions about your information go to{' '}
+        Contact:{' '}
         <a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>
-        , which the operator handles personally.
+        , which the controller handles personally.
       </p>
       <Pending>
-        the owner has confirmed he is the controller. Earlier facts place the operation in{' '}
-        {countryName(OPERATOR.country)}; confirm that public description before this goes final. No
-        home address, visa detail or incorporation claim is made.
+        confirm the country to state ({countryName(OPERATOR.country)} is on record) and whether
+        email alone is enough contact detail where you operate. No home address is published.
       </Pending>
 
       <h2 className={H2} id="what">
         What we handle
       </h2>
-      <h3 className={H3}>Account</h3>
+
+      <h3 className={H3}>Accounts</h3>
       <p className={`mt-2 ${BODY}`}>
-        Sign-in and account creation run on the Base44 platform, using email or Google sign-in. You
-        can browse the maps without an account. Filing a report needs one.
+        You can sign in with an email address and password, or with Google. Accounts run on our
+        host’s platform. We hold your email address, name, role and any profile details you add. You
+        do not need an account to browse or to send a report.
       </p>
-      <h3 className={H3}>Age declaration</h3>
-      <p className={`mt-2 ${BODY}`}>
-        Accounts and contributions are for people aged 18 or over. Before your first contribution
-        you tick a box to say you are 18 or over. We keep only that you made the declaration and the
-        wording version. We do not ask for a date of birth, identity documents or a photo of you,
-        and we do not use an age-checking service. It is your own declaration and we do not verify
-        it. Browsing does not need one.
-      </p>
-      <h3 className={H3}>What you contribute</h3>
+
+      <h3 className={H3}>Reports, checks and photographs</h3>
       <ul className={LIST}>
-        <li>Photographs you upload, and the notes, title, address and place type you enter.</li>
+        <li>The photographs you upload.</li>
         <li>
-          The coordinates you pick or that your device supplies when you allow location access.
+          What you type: title, address, place type, notes, access notes, brand, operator and
+          campaign details.
         </li>
-        <li>Time of submission, and the account that submitted it if you were signed in.</li>
+        <li>
+          The coordinates you pick, or your device’s position if you allow location access, and the
+          time you sent it.
+        </li>
+        <li>
+          An internal account number if you were signed in, or a marker saying the sender was
+          anonymous.
+        </li>
       </ul>
       <p className={`mt-3 ${BODY}`}>
-        Our upload code redraws a photo in your browser before it is sent. That drops embedded
-        camera data such as GPS. We have tested this for the main upload paths, but we do not
-        promise it for every file type or every route, and a photo may still show a place, a person
-        or a vehicle plate. The coordinates and address you enter are saved on purpose and may be
-        shown publicly once a record is approved.
+        Our upload code redraws a photo in your browser before sending it, which removes camera data
+        embedded in the file, including GPS. It cannot remove what the picture shows, and it cannot
+        protect files sent to the platform by other means. We have not checked every upload made
+        before this was in place.
       </p>
-      <h3 className={H3}>Scanner and other AI features</h3>
+
+      <h3 className={H3}>Messages and contact forms</h3>
       <p className={`mt-2 ${BODY}`}>
-        If you use the ad scanner, the photo you choose is sent for analysis through the Base44
-        integration. Results are suggestions only. We have not yet confirmed which model provider
-        handles the photo or how long it keeps it, so we cannot tell you here.
+        If you use a contact or sign-up form, we store your name, email address, message and any
+        amount you mention, and send a copy to {CONTACT_EMAIL}. If you email us, we receive what you
+        send.
       </p>
-      <Pending>confirm the AI provider, its location and retention with the platform.</Pending>
-      <h3 className={H3}>On your device</h3>
-      <ul className={LIST}>
-        <li>
-          Unsent drafts and a queue of submissions waiting for a connection are saved in your
-          browser storage. They are tied to the account that made them, so another account on the
-          same device is not offered them.
-        </li>
-        <li>
-          Your sign-in session is kept by the platform so you stay signed in. A setting for
-          analytics consent is stored in your browser if you set one.
-        </li>
-      </ul>
-      <h3 className={H3}>Hosting and visitor tracking</h3>
+
+      <h3 className={H3}>Payments</h3>
       <p className={`mt-2 ${BODY}`}>
-        The site is hosted by Base44, which keeps operational logs. The platform can also add its
-        own visitor cookies and, depending on its settings, session recording. Those are configured
-        in the hosting dashboard, not in our code. We are checking the current setting and will
-        state it here only once confirmed. Our own analytics code sends nothing unless you have
-        granted it in your browser, and the site does not currently offer that choice.
+        If you use a checkout, you enter your payment details on the payment provider’s page
+        (Stripe), under its privacy policy. We keep records of purchases and subscriptions.
+      </p>
+
+      <h3 className={H3}>AI features</h3>
+      <p className={`mt-2 ${BODY}`}>
+        Some tools send your photo or the text you type to an AI model through our host: the ad
+        scanner, identification helpers, field-check suggestions, area search and image generation.
+        The ad scanner is set to use an Anthropic model and area search a Google model; other tools
+        use the host’s default. Results are suggestions and can be wrong. Separately, our host’s
+        documentation says that on plans like ours, data held in the app, including what you submit,
+        can be used to train AI models, and that there is no setting to opt out.
       </p>
       <Pending>
-        recheck whether session recording and visitor tracking are on in the hosting dashboard
-        today, and decide whether to turn them off.
+        the training statement comes from the host’s documentation for every plan below Enterprise.
+        Confirm with the host what it covers, and decide whether to accept it, change plan or change
+        host.
       </Pending>
+
+      <h3 className={H3}>Stored in your browser</h3>
+      <ul className={LIST}>
+        <li>
+          Unsent drafts and a queue of reports waiting for a connection, kept apart for each account
+          on a shared device. They stay until sent or removed, including after you sign out.
+        </li>
+        <li>Your sign-in token, display preferences and a random session identifier.</li>
+      </ul>
+
+      <h3 className={H3}>Cookies and visitor tracking</h3>
+      <p className={`mt-2 ${BODY}`}>
+        Our host adds code that, without asking first, sets cookies recording the website that sent
+        you here and any referral code in the link. They last 30 days. If your browser sends the
+        Global Privacy Control signal, they are not set. You can also delete or block cookies in
+        your browser. Our own usage analytics are switched off unless a visitor agrees, and the site
+        does not currently ask, so none are collected by our code. Session recording was switched
+        off when we last checked, on 27 December 2026. The host keeps technical logs to run the
+        service.
+      </p>
+      <Pending>
+        decide whether to turn the host’s visitor tracking off. If it stays on, a consent choice may
+        be legally required before these cookies are set.
+      </Pending>
+
       <h3 className={H3}>Other services your browser contacts</h3>
       <p className={`mt-2 ${BODY}`}>
-        Pages load fonts from Google Fonts and an air-quality reading from Open-Meteo for fixed
-        example places, not your location. Those requests reveal your IP address and browser details
-        to those providers. Map tiles and further providers are still being listed, so this is not a
-        complete inventory.
+        Loading pages also contacts other services, which see your IP address and browser details:
+        Google Fonts; Open-Meteo (air quality for fixed example places, not your location); CARTO
+        (map tiles); Wikimedia (some images; it sets its own cookie); and Google Firebase storage
+        (some images). This list was observed on 28 December 2026 and may not cover every page.
       </p>
 
       <h2 className={H2} id="public">
-        What is public and what is private
+        What is public
       </h2>
       <ul className={LIST}>
         <li>
-          New records are pending. By the way the database is set up, only the person who made a
-          record and administrators can read a pending one. A moderator can mark it verified or
-          rejected, and verified records can be shown to anyone with the location entered. We last
-          confirmed this behaviour on production in August 2026 and have not retested it for this
-          page.
+          A verified record is public: its photo, position, details, dates and internal account
+          number. Your email address is not shown on records.
         </li>
         <li>
-          Your email address is not shown on records. Whether a display name or profile appears next
-          to a contribution depends on the profile fields you fill in.
+          A record waiting for review is not listed. It can be read by moderators and
+          administrators, and by you if you were signed in when you sent it. If you were signed out,
+          you cannot open it afterwards.
         </li>
         <li>
-          Please do not submit private homes, faces or sensitive locations. If you see one, ask us
-          to remove it (see below).
+          <strong>The photo file is different:</strong> anyone who has its link can open it, whether
+          or not the record has been reviewed, and even after the record is removed if the file has
+          not been deleted.
+        </li>
+        <li>Public profiles show the handle, description and other details entered for them.</li>
+        <li>
+          On-chain items show a wallet address and transaction details. Blockchain entries cannot be
+          erased.
         </li>
       </ul>
 
@@ -127,84 +177,115 @@ export default function Privacy() {
         Why we use it
       </h2>
       <p className={`mt-3 ${BODY}`}>
-        To run your account, to show reviewed documentation on the maps, to moderate and correct
-        records, to keep the service secure, and to answer your messages.
+        To run accounts, show reviewed records on the maps, review and correct submissions, keep the
+        service secure, and answer messages.
       </p>
       <Pending>
-        the lawful basis for each purpose depends on who the controller is and where; it is for
-        professional review, not for us to invent.
+        lawful basis for each purpose, for review by an adviser. Starting proposal: accounts —
+        performing our agreement with you; publishing and reviewing contributions, security and
+        abuse — legitimate interests; answering messages — legitimate interests; optional analytics
+        and non-essential cookies — consent.
       </Pending>
 
       <h2 className={H2} id="recipients">
-        Who receives it
+        Who receives it, and where
       </h2>
-      <ul className={LIST}>
-        <li>Base44, our hosting and database platform.</li>
-        <li>Google, if you choose Google sign-in, and Google Fonts when pages load.</li>
-        <li>Open-Meteo, for air-quality readings loaded by pages.</li>
-        <li>The analysis provider behind the scanner, if you use it (not yet confirmed).</li>
-        <li>Anyone who can see a verified record, which is the public.</li>
-      </ul>
       <p className={`mt-3 ${BODY}`}>
-        These providers may handle data outside your country. We have not yet listed where.
+        Our host is Base44, a service run by Wix.com Ltd, a company in Israel. For your information
+        in this app it acts as our processor. It says app data and public files are stored in the
+        United States by default, and that it uses other companies (sub-processors) to run the
+        service. Where transfers need safeguards, it says it relies on measures such as adequacy
+        decisions and standard contractual clauses. See its{' '}
+        <a className={LINK} href="https://base44.com/privacy-policy" {...EXT}>
+          privacy policy
+        </a>
+        ,{' '}
+        <a className={LINK} href="https://base44.com/about-us/legal/dpa" {...EXT}>
+          data processing agreement
+        </a>{' '}
+        and{' '}
+        <a className={LINK} href="https://trust.base44.com/" {...EXT}>
+          trust centre
+        </a>
+        . Verified records are visible to anyone, anywhere.
       </p>
 
       <h2 className={H2} id="keeping">
         How long we keep it
       </h2>
       <p className={`mt-3 ${BODY}`}>
-        We have not set fixed retention periods. We keep a contribution while it is useful as public
-        documentation or until it is removed. Account details are kept while the account exists.
-        Payment, subscription and on-chain records are kept after account deletion because they
-        exist for financial and technical reasons. Backups and caches may hold copies for a time
-        after removal.
+        There are no automatic deletion periods yet. Records stay while they are useful as public
+        documentation or until removed. Account details stay while the account exists. Records of
+        payments, entitlements and on-chain items are kept after account deletion. The host keeps
+        earlier versions of records for 7 days, and deleted items and backups may persist for longer
+        under its own schedule.
       </p>
-      <Pending>choose retention criteria for each data type.</Pending>
+      <Pending>
+        decide how long to keep rejected and never-reviewed reports, unused uploads, contact-form
+        messages and removal requests.
+      </Pending>
 
       <h2 className={H2} id="removal">
         Removing things
       </h2>
       <ul className={LIST}>
         <li>
-          <strong>Remove one contribution:</strong> use the{' '}
+          <strong>One contribution:</strong> use the{' '}
           <Link to="/request-removal" className={LINK}>
             removal request page
           </Link>
-          . Today this opens an email to us. It is not an automatic form.
+          . It opens an email to us; it is not an automatic form. Ask for the photo files to be
+          deleted too.
         </li>
         <li>
-          <strong>Delete your account:</strong> use Delete account on your Account page. It removes
-          the reports, checks, photos and similar records linked to your account, up to 500 of each
-          type in one run, and tells you if something could not be removed. It keeps payment,
-          subscription, funding and on-chain records. It cannot be undone. Uploaded image files may
-          remain in storage until removed on request. Submissions that were not linked to an account
-          cannot be matched to you and are not removed by this.
+          <strong>Your account:</strong> Delete account on your Account page asks the platform to
+          remove your location reports, adbust entries, quest and claim records, and your account,
+          or to blank your profile if the account cannot be removed. It may not remove field checks,
+          extra gallery photos, brand links or uploaded image files: ask us to remove those. It
+          cannot be undone. Reports sent while signed out cannot be matched to you this way.
         </li>
       </ul>
       <p className={`mt-3 ${BODY}`}>
-        Removal here does not recall copies already made by other people, search-engine caches or
-        backups. Open-licence permissions already granted by a contributor are not undone by
-        removal, but they do not take away your privacy rights.
+        Removal here does not recall copies other people already made, search-engine caches or
+        backups. A licence already given for copies that have been shared may not be withdrawable,
+        but that does not take away your privacy rights.
       </p>
 
       <h2 className={H2} id="rights">
-        Your choices and rights
+        Your rights and complaints
       </h2>
       <p className={`mt-3 ${BODY}`}>
-        You can ask us to give you a copy of your information, correct it, delete it, or stop using
-        it, by emailing{' '}
+        You can ask for a copy of your information, to have it corrected or deleted, to limit or
+        object to its use, or to withdraw consent where we rely on it. Email{' '}
         <a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>
-        . Which laws give you enforceable rights depends on where you live and who is responsible
-        for the data. If you are in the UK, the Information Commissioner’s Office is the regulator;
-        in Thailand it is the Personal Data Protection Committee. Other places have their own
-        authorities. We do not promise a response time on this draft.
+        . Which rights can be enforced depends on where you are and which law applies. Please tell
+        us first if something is wrong. You can also complain to a data protection regulator: in the
+        United Kingdom the{' '}
+        <a className={LINK} href="https://ico.org.uk/make-a-complaint/" {...EXT}>
+          Information Commissioner’s Office
+        </a>
+        ; in Thailand the Office of the Personal Data Protection Committee; elsewhere, your local
+        authority.
       </p>
-      <Pending>
-        decide the response time you can honestly keep, the age scope of the service, and whether UK
-        or Thai rules apply to the operator. These need professional review.
-      </Pending>
+      <Pending>the response time you can honestly keep.</Pending>
+
+      <h2 className={H2} id="age">
+        Age
+      </h2>
+      <p className={`mt-3 ${BODY}`}>
+        Contributions are meant for people aged 18 or over. The site does not ask for or check your
+        age.
+      </p>
+
+      <h2 className={H2} id="changes">
+        Changes
+      </h2>
+      <p className={`mt-3 ${BODY}`}>
+        The version and date are shown at the top. We will change them when the text changes, and
+        will say what changed for anything significant. No effective version has been published yet.
+      </p>
       <p className={`mt-6 ${BODY}`}>
         See also the{' '}
         <Link to="/terms" className={LINK}>

@@ -11,7 +11,7 @@ for (const path of ['/privacy', '/terms', '/contributor-agreement', '/request-re
   test(`${path} is not published`, async ({ page }) => {
     await mockBase44(page, { user: null, locations: {} });
     await page.goto(path);
-    await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /404|Page not found/ })).toBeVisible();
     await expect(page.getByText(/Draft for review/i)).toHaveCount(0);
   });
 }

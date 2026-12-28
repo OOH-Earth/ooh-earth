@@ -28,6 +28,17 @@ export default function Terms() {
           experimental.
         </li>
         <li>
+          The features today are public maps and records, photo reports and field checks,
+          AI-assisted identification tools and community pages. Wildlife and pollution reporting is
+          not an available service. The Plans page offers a paid subscription through Stripe
+          checkout; these draft terms do not yet set out its price, renewal, cancellation or refund
+          terms.
+        </li>
+        <li>
+          Some map records are reference points imported from other sources rather than reports by
+          contributors.
+        </li>
+        <li>
           Nothing here is endorsed by, or connected to, any public body, institution or advertiser
           unless a page says so.
         </li>
@@ -37,14 +48,23 @@ export default function Terms() {
         Who may contribute
       </h2>
       <p className={`mt-3 ${BODY}`}>
-        Accounts and contributions are limited to people aged 18 or over, based on your own
-        declaration. We do not verify age. Anyone can browse the maps. If you think an account or
-        contribution belongs to someone under 18, tell us at{' '}
+        Contributions are for people aged 18 or over. The site does not ask for or check your age:
+        by sending something you are saying you are old enough. Anyone can browse the maps. If you
+        think an account or contribution belongs to someone under 18, tell us at{' '}
         <a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>{' '}
         and we will look into it.
       </p>
+      <Pending>
+        a tick-box declaration with a stored version would need an approved backend change. Decide
+        whether to add it. A rule alone does not stop children using the site.
+      </Pending>
+
+      <Pending>
+        confirm whether paid plans are really on sale. If so, payment terms are required before
+        these terms can be final; if not, the checkout should be switched off.
+      </Pending>
 
       <h2 className={H2} id="use">
         Using it responsibly
@@ -56,9 +76,11 @@ export default function Terms() {
           OOH Earth is never permission to enter or change a site.
         </li>
         <li>
-          Do not identify or target private people, publish faces, plates or private addresses, or
-          submit anything unlawful, abusive or misleading.
+          Do not harass, identify or target people, publish personal details, faces, number plates
+          or private addresses, fabricate evidence, make accusations you cannot support, or submit
+          anything unlawful, abusive or misleading.
         </li>
+        <li>Do not disturb wildlife or approach hazards to record them.</li>
         <li>Do not attack the service, scrape it in bulk, or try to access other people’s data.</li>
         <li>
           AI suggestions, such as scanner results, can be wrong. Check them before you rely on or
@@ -87,7 +109,9 @@ export default function Terms() {
         <Link to="/request-removal" className={LINK}>
           request removal
         </Link>
-        . We may suspend access that breaks these rules.
+        . We may suspend access that breaks these rules. If you disagree with a decision about your
+        contribution or account, reply to the email about it, or write to us, and ask us to look
+        again. This is a small project: the same person may review it.
       </p>
 
       <h2 className={H2} id="liability">

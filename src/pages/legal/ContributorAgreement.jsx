@@ -14,7 +14,7 @@ export default function ContributorAgreement() {
         What you confirm
       </h2>
       <ul className={LIST}>
-        <li>You are 18 or over (your own declaration, which we do not verify).</li>
+        <li>You are 18 or over. The site does not check this.</li>
         <li>You took the photograph, or you have permission from whoever did.</li>
         <li>
           To the best of your knowledge it shows no faces, vehicle plates, private interiors or
@@ -25,8 +25,9 @@ export default function ContributorAgreement() {
           or damage anything to take it.
         </li>
         <li>
-          You understand it is intended to be published on OOH Earth once reviewed, and that you can
-          ask for removal.
+          You understand that the record is intended to be published once reviewed, that the photo
+          file can be opened by anyone who has its link from the moment it is uploaded, and that you
+          can ask for removal.
         </li>
       </ul>
       <p className={`mt-3 ${BODY}`}>
@@ -66,10 +67,12 @@ export default function ContributorAgreement() {
         Code and data are separate
       </h2>
       <p className={`mt-3 ${BODY}`}>
-        The software is open source under the GNU AGPL-3.0 licence. That licence covers code, not
-        every photograph or record. The repository also carries a general statement that project
-        content is CC BY-SA 4.0; it was written before this agreement existed and does not by itself
-        describe what a contributor agreed to.
+        This agreement is about what you contribute. Four things are licensed separately. The
+        software is open source under the GNU AGPL-3.0 licence. That licence covers code, not every
+        photograph or record. The repository also carries a general statement that project content
+        is CC BY-SA 4.0; it was written before this agreement existed and does not by itself
+        describe what a contributor agreed to. Text and artwork made by the project follow that
+        content notice. Records imported from other sources stay under their sources’ terms.
       </p>
       <Pending>
         reconcile the repository content notice and the footer with the licence the owner chooses.
