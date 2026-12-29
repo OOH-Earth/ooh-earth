@@ -45,7 +45,7 @@ export default function FieldTallyWidget({ markers = [], clusters = 0 }) {
     { k: 'Spots', v: spots, c: '#EDFF00' },
     { k: 'Clusters', v: clusters, c: '#FF5C00' },
     { k: 'Leads', v: leads, c: '#FF5C00' },
-    { k: 'Verified', v: verified, c: '#39FF14' },
+    { k: 'Public', v: verified, c: '#39FF14' },
   ];
 
   if (!open) {

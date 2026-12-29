@@ -183,7 +183,7 @@ export default function CapitalLead() {
               <p>
                 Capital pathway · {lead.tag}
                 <br />
-                Community-funded · copyleft
+                Open source · copyleft
                 <br />
                 hello@ooh.earth
               </p>

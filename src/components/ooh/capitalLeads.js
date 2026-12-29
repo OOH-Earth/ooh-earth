@@ -42,7 +42,7 @@ export const CAPITAL_LEADS = {
     angle: [
       'The hard part is done: a working platform worth £70k–150k to replace, built for low thousands.',
       'Copyleft, community-governed — mission integrity is structural, not promised.',
-      'Every pound moves reach: waitlist activation, ambassador network, Global South chapters.',
+      'Proposed use of support: waitlist activation, ambassador network, Global South chapters.',
     ],
     unlocks: [
       {

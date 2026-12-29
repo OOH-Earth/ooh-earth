@@ -147,8 +147,8 @@ export default function Console() {
             Public space isn't <em>blank space.</em>
           </h1>
           <p className="ic-lede">
-            OOH Earth is an open-source, community-funded platform for documenting outdoor
-            advertising and supporting community-led adbusting.
+            OOH Earth is an open-source platform for documenting outdoor advertising and supporting
+            community-led adbusting.
           </p>
 
           <div className="ic-askrow">
@@ -463,7 +463,7 @@ export default function Console() {
               <p>
                 Capital &amp; Ops Console · Orbital Perspective v1
                 <br />
-                Community-funded · copyleft
+                Open source · copyleft
                 <br />
                 hello@ooh.earth
               </p>

@@ -6,7 +6,7 @@ export default function LicenseMark({ className = '', prefix = true }) {
     <div className={`font-mono uppercase ${className}`}>
       <div className="text-[9px] leading-[1.5] tracking-[0.22em] text-silver/60">
         {prefix && <span className="text-ozone/70">// </span>}
-        Open source · Copyleft · Community-funded
+        Open source · Copyleft
       </div>
       <div className="mt-1 text-[8px] leading-none tracking-[0.2em] text-flare/75">
         AGPL-3.0 · CC BY-SA 4.0

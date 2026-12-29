@@ -1,7 +1,7 @@
 {
   "name": "OOH Street Art & Adbusting Maps",
   "short_name": "OOH Earth",
-  "description": "Open-source, community-funded app mapping corporate advertising offenses and coordinating creative resistance worldwide. The Orbital Perspective.",
+  "description": "Open-source app mapping corporate advertising offenses and coordinating creative resistance worldwide. The Orbital Perspective.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

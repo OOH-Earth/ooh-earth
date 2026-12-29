@@ -137,7 +137,7 @@ test.describe('positioning alignment', () => {
       ).toBeVisible();
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
         'content',
-        /community-funded work.*outdoor advertising.*creative adbusting/i,
+        /work documenting outdoor advertising.*creative adbusting/i,
       );
     });
   }

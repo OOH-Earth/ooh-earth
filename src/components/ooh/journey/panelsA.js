@@ -31,7 +31,7 @@ export const PANELS_A = {
           <li><span class="k">02</span><b style="color:var(--jm-ink)">Scout</b> &mdash; signed up. Logs the billboard they just walked past.</li>
           <li><span class="k">03</span><b style="color:var(--jm-ink)">Field Reporter</b> &mdash; regular. Stops documenting and starts responding.</li>
           <li><span class="k">04</span><b style="color:var(--jm-ink)">City Ambassador</b> &mdash; coordinates a city. Runs people, not just pins.</li>
-          <li><span class="k">05</span><b style="color:var(--jm-ink)">Supporter</b> &mdash; funds it. Every pound to the movement.</li>
+          <li><span class="k">05</span><b style="color:var(--jm-ink)">Supporter</b> &mdash; would fund it. Contributions are currently paused.</li>
           <li><span class="k">06</span><b style="color:var(--jm-ink)">Movement Partner</b> &mdash; Brandalism, Adfree Cities, Adbusters. Plugs in at the org level.</li>
         </ul>
       </div>
