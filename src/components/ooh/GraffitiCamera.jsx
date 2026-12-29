@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { compressImage } from '@/lib/imageCompress';
-import { validateImageFile } from '@/lib/validateUpload';
+import { validateImageFile, uploadErrorMessage } from '@/lib/validateUpload';
 import { SprayCan, Crosshair, Loader2, Check, X, MapPin, CloudOff, Camera } from 'lucide-react';
 import { submitCapture } from '@/lib/offlineQueue';
 import { QUEUED_HEADING, queuedMessage } from '@/lib/captureFeedback';
@@ -137,8 +137,8 @@ export default function GraffitiCamera({ open, onClose }) {
     try {
       const res = await base44.integrations.Core.UploadFile({ file: await compressImage(file) });
       setImageUrl(res.file_url);
-    } catch {
-      setError('Photo upload failed.');
+    } catch (err) {
+      setError(uploadErrorMessage(err, 'Photo upload failed.'));
     } finally {
       setUploading(false);
     }
@@ -224,7 +224,7 @@ export default function GraffitiCamera({ open, onClose }) {
             <p className="mt-2 font-display text-sm leading-[1.4] text-darkgray">
               {done.queued
                 ? `${queuedMessage(done.offline)} Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
-                : `Graffiti documented at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. It is saved as pending and is not public unless a moderator verifies it.`}
+                : `Graffiti documented at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. It is saved as pending and is not listed publicly unless a moderator verifies it. Anyone who has the photo’s link can open the photo.`}
             </p>
             <div className="mt-5 flex gap-3">
               <button

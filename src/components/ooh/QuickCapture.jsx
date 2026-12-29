@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { compressImage } from '@/lib/imageCompress';
-import { validateImageFile } from '@/lib/validateUpload';
+import { validateImageFile, uploadErrorMessage } from '@/lib/validateUpload';
 import { Camera, Crosshair, Loader2, Check, X, MapPin, CloudOff } from 'lucide-react';
 import { submitCapture } from '@/lib/offlineQueue';
 import { QUEUED_HEADING, queuedMessage } from '@/lib/captureFeedback';
@@ -12,6 +12,7 @@ import CameraViewfinder from '@/components/ooh/CameraViewfinder';
 import MultiPhotoUpload, {
   PhotoSyncStatus,
   uploadLocationPhotos,
+  describeFailures,
 } from '@/components/ooh/gallery/MultiPhotoUpload';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { useKeyboardFilePicker } from '@/hooks/useKeyboardFilePicker';
@@ -118,8 +119,8 @@ export default function QuickCapture({ open, onClose }) {
     try {
       const res = await base44.integrations.Core.UploadFile({ file: await compressImage(file) });
       setImageUrl(res.file_url);
-    } catch {
-      setError('Photo upload failed.');
+    } catch (err) {
+      setError(uploadErrorMessage(err, 'Photo upload failed.'));
     } finally {
       setUploading(false);
     }
@@ -184,6 +185,7 @@ export default function QuickCapture({ open, onClose }) {
       status: result.failed.length ? 'partial' : 'complete',
       completed: result.uploaded.length,
       total: files.length,
+      reasons: describeFailures(result.failed, files, indexes),
       failed: result.failed.map((failure) => indexes[failure.index]),
     });
   }
@@ -233,7 +235,7 @@ export default function QuickCapture({ open, onClose }) {
             <p className="mt-2 font-display text-sm leading-[1.4] text-darkgray">
               {done.queued
                 ? `${queuedMessage(done.offline)} Position ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}.`
-                : `Anonymous field report logged at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. It is saved as pending and is not public unless a moderator verifies it.`}
+                : `Anonymous field report logged at ${done.lat?.toFixed(4)}, ${done.lng?.toFixed(4)}. It is saved as pending and is not listed publicly unless a moderator verifies it. Anyone who has the photo’s link can open the photo.`}
             </p>
             <PhotoSyncStatus state={photoSync} onRetry={retryFailedPhotos} />
             <div className="mt-5 flex gap-3">

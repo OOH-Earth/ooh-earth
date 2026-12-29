@@ -21,6 +21,8 @@ async function openScanner(page: Page, user: unknown) {
   // Registered first: Playwright runs the most recently added route first, so the
   // LabPrototype handler below must come after the generic mock to take precedence.
   await mockBase44(page, { user } as never);
+  // The app only treats someone as signed in when a token is present.
+  if (user) await page.addInitScript(() => localStorage.setItem('base44_access_token', 'mock'));
   await page.route('**/entities/LabPrototype*', (route) => {
     const q = new URL(route.request().url()).searchParams.get('q') || '';
     return route.fulfill({
@@ -224,10 +226,13 @@ test.describe('signed-out guidance', () => {
     await openScanner(page, null);
     await runToResults(page, [IMG1]);
     await catalog(page);
-    await expect(page.getByTestId('signed-out-notice')).toContainText('sign in');
-    await expect(
-      page.getByTestId('signed-out-notice').getByRole('link', { name: 'Sign in' }),
-    ).toHaveAttribute('href', /^\/login\?returnTo=%2Flocation%2F/);
+    await expect(page.getByTestId('signed-out-notice')).toContainText('not listed publicly yet');
+    await expect(page.getByTestId('signed-out-notice').getByRole('link')).toHaveCount(0);
+    await expect(page.locator('a[href^="/location/"]:not([href="/location/new"])')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Open the map' })).toHaveAttribute('href', '/map');
+    await page.getByRole('button', { name: /Scan another/i }).click();
+    await expect(page.getByTestId('last-cataloged')).toBeVisible();
+    await expect(page.locator('a[href^="/location/"]:not([href="/location/new"])')).toHaveCount(0);
   });
 });
 
@@ -259,4 +264,14 @@ test.describe('scanner location follows the cover photo', () => {
     await expect(page.getByText(/Detection results/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Set location to catalog/i })).toBeVisible();
   });
+});
+
+test('a refused scanner upload says uploads are unavailable', async ({ page }) => {
+  await openScanner(page, null);
+  await page.route('**/Core/UploadFile', (route) =>
+    route.fulfill({ status: 402, json: { message: 'limit' } }),
+  );
+  await fileInput(page).setInputFiles([IMG1, IMG2]);
+  await expect(page.getByText(/Upload failed: test-image\.png/).first()).toBeVisible();
+  await expect(page.getByText(/Photo uploads are unavailable right now/).first()).toBeVisible();
 });

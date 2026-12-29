@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { compressImage } from '@/lib/imageCompress';
-import { validateImageFile } from '@/lib/validateUpload';
+import { validateImageFile, uploadErrorMessage } from '@/lib/validateUpload';
 import {
   Camera,
   Crosshair,
@@ -92,8 +92,8 @@ export default function FieldCheckCamera({ location, open, onClose }) {
     try {
       const res = await base44.integrations.Core.UploadFile({ file: await compressImage(file) });
       setImageUrl(res.file_url);
-    } catch {
-      setError('Photo upload failed.');
+    } catch (err) {
+      setError(uploadErrorMessage(err, 'Photo upload failed.'));
       // Coarse stage only, no error detail -- distinguishes "started but
       // failed before reaching the server" from silence with no submission
       // at all, which recheck_submitted alone can't tell apart.

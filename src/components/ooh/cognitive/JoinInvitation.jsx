@@ -134,7 +134,7 @@ export default function JoinInvitation() {
         </p>
         {/* Benefits are hidden on short screens so the card stays small there. */}
         <ul className="mt-2 space-y-1 text-[12px] leading-snug text-silver/80 [@media(max-height:700px)]:hidden">
-          <li>– See your own pending reports (private until moderated).</li>
+          <li>– See your own pending reports (not listed publicly until moderated).</li>
           <li>– Edit your profile and export your captures.</li>
           <li>– Optional Founding Profile, off by default.</li>
         </ul>

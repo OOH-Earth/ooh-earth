@@ -119,3 +119,13 @@ export async function validateImageFile(file) {
 
   return { ok: true, error: null };
 }
+
+// The host refuses uploads with HTTP 402 when its monthly allowance is used up. Trying again does
+// not help, and its message ("upgrade your plan") is meant for the site owner, not a visitor.
+export const UPLOADS_UNAVAILABLE =
+  'Photo uploads are unavailable right now. Trying again immediately will not help. Please try later.';
+
+export function uploadErrorMessage(err, fallback) {
+  const status = err?.status ?? err?.response?.status;
+  return status === 402 ? UPLOADS_UNAVAILABLE : fallback;
+}

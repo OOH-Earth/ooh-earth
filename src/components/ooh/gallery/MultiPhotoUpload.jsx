@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Images, Plus, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { validateImageFile } from '@/lib/validateUpload';
+import { validateImageFile, uploadErrorMessage } from '@/lib/validateUpload';
 import { compressImage } from '@/lib/imageCompress';
 
 // The cover photograph is collected separately. Eleven additional photos lets
@@ -88,9 +88,20 @@ export async function uploadLocationPhotos(
   return {
     uploaded: results.filter((r) => r.status === 'fulfilled').map((r) => r.value),
     failed: results.flatMap((r, index) =>
-      r.status === 'rejected' ? [{ index, error: r.reason?.message || 'Upload failed.' }] : [],
+      r.status === 'rejected'
+        ? [{ index, error: uploadErrorMessage(r.reason, r.reason?.message || 'Upload failed.') }]
+        : [],
     ),
   };
+}
+
+// Which photo failed and why, numbered as the person picked them.
+export function describeFailures(failed, files, indexes) {
+  return failed.map((failure) => ({
+    photo: indexes[failure.index] + 1,
+    name: files[failure.index]?.name || '',
+    error: failure.error,
+  }));
 }
 
 export function PhotoSyncStatus({ state, onRetry }) {
@@ -111,6 +122,17 @@ export function PhotoSyncStatus({ state, onRetry }) {
         {state.failed.length} additional photo{state.failed.length === 1 ? '' : 's'} failed. The
         successful photos remain attached to this Location.
       </p>
+      <ul
+        className="mt-1 space-y-0.5 font-display text-xs text-silver"
+        data-testid="photo-failures"
+      >
+        {(state.reasons || []).map((r) => (
+          <li key={r.photo}>
+            Additional photo {r.photo}
+            {r.name ? ` (${r.name})` : ''}: {r.error}
+          </li>
+        ))}
+      </ul>
       <button
         type="button"
         onClick={onRetry}
