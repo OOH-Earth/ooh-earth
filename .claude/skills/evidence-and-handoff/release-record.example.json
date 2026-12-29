@@ -1,0 +1,11 @@
+{
+  "status": "local",
+  "candidate": { "sha": "0000000", "tree": "0000000", "author": "session-a" },
+  "review": null,
+  "ci": null,
+  "findings": [],
+  "tests": [],
+  "backup": null,
+  "serving": null,
+  "gaps": ["example record: nothing has been run"]
+}

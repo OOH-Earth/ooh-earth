@@ -4,9 +4,17 @@
 
 <!-- What does this change, and why? Link any related issue (e.g. Closes #12). -->
 
+## Scope and source
+
+<!-- Excluded work · base branch and SHA · head SHA · PRs this depends on. See docs/REVIEW_CONTRACT.md. -->
+
+## Behaviour and impact
+
+<!-- What changes for whom. Security, privacy and data implications, or "none". -->
+
 ## How I tested it
 
-<!-- How do you know it works? -->
+<!-- Commands actually run, with results. Name failures, reruns and skips. Link long logs. -->
 
 ## Checklist
 
@@ -23,5 +31,6 @@ CI also runs Playwright smoke + accessibility tests, a Prettier check, a bundle-
 ## Production / data impact
 
 <!-- Anything a maintainer needs to know to sequence the deploy safely?
+     Deploy scope (frontend / functions / config / schema / data), order, older clients, and how to roll back each.
      Migrations, data changes, env vars, connected services touched, etc.
      Write "none" if there's no production impact. -->
