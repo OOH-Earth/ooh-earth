@@ -53,6 +53,7 @@ export default function Nav() {
   const { openCommand } = useCommandCenter();
   return (
     <header
+      data-dense
       className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background shadow-[0_1px_0_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >

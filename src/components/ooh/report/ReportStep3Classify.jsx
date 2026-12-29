@@ -63,7 +63,7 @@ export default function ReportStep3Classify({ data, onChange }) {
                 key={h.value}
                 type="button"
                 onClick={() => toggleHarm(h.value)}
-                className={`flex items-start gap-2.5 border p-3 text-left transition-colors ${active ? 'border-flare/50 bg-flare/5' : 'border-slate2/60 bg-card hover:border-slate2'}`}
+                className={`flex items-start gap-2.5 border p-3 text-left transition-colors ${active ? 'border-flare bg-flare/5 ring-1 ring-flare' : 'border-slate2/60 bg-card hover:border-slate2'}`}
               >
                 <span
                   className={`mt-0.5 h-3.5 w-3.5 shrink-0 border ${active ? 'border-flare bg-flare' : 'border-slate2'}`}

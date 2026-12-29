@@ -408,3 +408,14 @@ re-runs its checks. `MapAlertTicker.jsx` is deleted in a follow-up.
   above it, no nudge, all controls topmost); earlier on 6f25eab: Expand/Collapse focus handoff by mouse and keyboard
   (Enter), 320px Home (nav pill 8-312, 7 buttons inside the viewport, nudge 447-552 vs nav 564, live feed above the
   nudge: #371 intact).
+
+## Readability pass across Light, Dark and Matrix (2026-12-28)
+
+| ID | Finding | Fix |
+| --- | --- | --- |
+| UI-050 | Most text under 12px (arbitrary 5-11px classes), inputs as small as 11px | `src/styles/readability.css`: 12px floor, 14px tall controls, 16px reading text and fields |
+| UI-051 | Field and outlined-control edges below 3:1; faded text utilities; Matrix green ramp too dim | Theme tokens in `index.css` and the same stylesheet |
+| UI-052 | Record cards cut titles and coordinates at the larger size; "No photo yet" was theme text on a fixed near-black tile | Two-line wrap; fixed light text |
+
+Open: the site header, map frame/HUD and floating nudge keep their old sizes (marked `data-map-room`, `data-dense`)
+because larger text made controls collide; they need a layout pass of their own.

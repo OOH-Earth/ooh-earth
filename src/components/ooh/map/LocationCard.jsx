@@ -140,14 +140,14 @@ export default function LocationCard({
         {/* Title — brand logo + title */}
         <div className="mt-0.5 flex items-center gap-1.5">
           {m.brand_name && <BrandIcon name={m.brand_name} size={14} />}
-          <span className="truncate font-mono text-[13px] font-bold leading-tight text-silver">
+          <span className="line-clamp-2 min-w-0 break-words font-mono text-[13px] font-bold leading-tight text-silver">
             {m.title}
           </span>
         </div>
 
         {/* Brand / campaign sub-line */}
         {m.brand_name && (
-          <div className="mt-0.5 truncate font-mono text-[9px] uppercase tracking-[0.1em] text-dim">
+          <div className="mt-0.5 line-clamp-2 break-words font-mono text-[9px] uppercase tracking-[0.1em] text-dim">
             {m.brand_name}
             {m.campaign_name ? ` · ${m.campaign_name}` : ''}
           </div>
@@ -156,7 +156,7 @@ export default function LocationCard({
         {/* Address */}
         <div className="mt-0.5 flex items-center gap-1 font-mono text-[10px] text-dim">
           <MapPin className="h-3 w-3 shrink-0" />
-          <span className="truncate">
+          <span className="line-clamp-2 min-w-0 break-words">
             {m.address || `${m.lat?.toFixed(3)}, ${m.lng?.toFixed(3)}`}
           </span>
         </div>

@@ -1,0 +1,142 @@
+/*
+ * Size floors skip dense instrument areas (header, map frame and HUD, floating nudge), marked
+ * data-map-room / data-dense (the site header carries data-dense): larger text there made controls collide. Colour and edge
+ * rules apply everywhere.
+ *
+ * Shared readability floor for Light, Dark and Matrix (and Beta, which uses the same classes).
+ * Imported after the Tailwind utilities, so these rules win over the arbitrary size classes
+ * scattered through components without editing each one. Sizes are in rem, so browser text
+ * size settings and zoom still apply.
+ */
+
+/* 1. Nothing smaller than 12px. */
+:is(
+  .text-\[5px\],
+  .text-\[6px\],
+  .text-\[7px\],
+  .text-\[8px\],
+  .text-\[8\.5px\],
+  .text-\[9px\],
+  .text-\[9\.5px\],
+  .text-\[10px\],
+  .text-\[10\.5px\],
+  .text-\[11px\],
+  .text-\[11\.5px\],
+  .text-\[0\.5625rem\],
+  .text-\[0\.625rem\],
+  .text-\[0\.6875rem\]
+):not(:is([data-map-room], [data-dense]) *) {
+  font-size: 0.75rem;
+}
+
+/* Small monospace reads thin at regular weight. */
+:is(.text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\]).font-mono:not(
+    .font-bold,
+    .font-semibold,
+    .font-black,
+    .font-extrabold
+  ):not(:is([data-map-room], [data-dense]) *) {
+  font-weight: 500;
+}
+
+/* 2. Ordinary controls and labels at 14px; reading text at 16px. */
+html
+  :is(button, label, a[href]):is(.text-\[10px\], .text-\[11px\], .text-xs, .text-\[12px\]):is(
+    .min-h-10,
+    .min-h-11,
+    .min-h-\[44px\],
+    .py-2,
+    .py-2\.5,
+    .py-3
+  ):not(:is([data-map-room], [data-dense]) *) {
+  font-size: 0.875rem;
+}
+html main :is(p, li):is(.text-xs, .text-\[12px\], .text-\[12\.5px\]) {
+  font-size: 0.875rem;
+}
+html main :is(p, li):is(.text-sm, .text-\[13px\], .text-\[13\.5px\], .text-\[14px\]) {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+/* 16px also stops mobile Safari zooming the page when a field is focused. */
+/* :not(#_) lifts this above the size floor, which also matches fields with a small text class. */
+html
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):not(
+    .text-lg,
+    .text-xl,
+    .text-2xl,
+    .text-3xl,
+    #_
+  ) {
+  font-size: 1rem;
+}
+
+/* 3. Wide letter spacing makes small capitals hard to read. */
+.tracking-\[0\.2em\],
+.tracking-\[0\.22em\] {
+  letter-spacing: 0.1em;
+}
+.tracking-\[0\.25em\],
+.tracking-\[0\.3em\] {
+  letter-spacing: 0.12em;
+}
+
+/* 4. Faded text utilities: keep the colour, drop the fade. */
+[class~='text-dim/35'],
+[class~='text-dim/40'],
+[class~='text-dim/45'],
+[class~='text-dim/50'],
+[class~='text-dim/60'],
+[class~='text-dim/70'],
+[class~='text-silver/30'],
+[class~='text-silver/40'],
+[class~='text-silver/45'] {
+  color: rgb(var(--c-dim));
+}
+[class~='text-silver/50'],
+[class~='text-silver/55'],
+[class~='text-silver/60'] {
+  color: rgb(var(--c-darkgray));
+}
+::placeholder {
+  opacity: 1;
+}
+
+/* 5. Form fields and outlined controls need an edge you can see (3:1). Decorative borders
+      keep their quieter colour. Hover and focus colours are left alone. */
+html
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range']),
+    textarea,
+    select,
+    button[class~='border'],
+    a[href][class~='border'],
+    label[class~='border']
+  ):is(
+    [class~='border-slate2'],
+    [class~='border-slate2/20'],
+    [class~='border-slate2/30'],
+    [class~='border-slate2/40'],
+    [class~='border-slate2/50'],
+    [class~='border-slate2/60'],
+    [class~='border-slate2/70'],
+    [class~='lg:border-slate2'],
+    [class~='border-border'],
+    [class~='border-border/50'],
+    [class~='border-input']
+  ):not(
+    :hover,
+    :focus,
+    :focus-visible,
+    :focus-within,
+    [aria-pressed='true'],
+    [aria-selected='true']
+  ) {
+  border-color: rgb(var(--c-dim));
+}
+html
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):is(
+    [class~='border']
+  ) {
+  border-width: 1.5px;
+}

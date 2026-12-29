@@ -213,7 +213,7 @@ function Row({
     return (
       <Link
         to={`/location/${n.id}`}
-        className={`flex items-center gap-3 border bg-card p-3 transition-colors hover:border-ozone/40 ${selected ? 'border-ozone/60' : 'border-slate2/50'}`}
+        className={`flex items-center gap-3 border bg-card p-3 transition-colors hover:border-ozone/40 ${selected ? 'border-ozone' : 'border-slate2/50'}`}
       >
         {content}
       </Link>

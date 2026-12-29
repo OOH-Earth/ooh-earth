@@ -82,6 +82,8 @@ export default defineConfig({
         'seo-delivery.spec.ts',
         'submission-recovery.spec.ts',
         'retry-containment.spec.ts',
+        'readability-floor.spec.ts',
+        'readability-overlays.spec.ts',
       ],
     },
   ],

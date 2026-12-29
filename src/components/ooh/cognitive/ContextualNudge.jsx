@@ -86,6 +86,7 @@ export default function ContextualNudge() {
     >
       <div
         ref={boxRef}
+        data-dense
         className="relative w-[min(92vw,380px)] border border-ozone/40 bg-[#0d0d0d] shadow-[0_0_0_1px_rgba(237,255,0,0.06),0_8px_32px_rgba(0,0,0,0.7),0_0_24px_rgba(237,255,0,0.08)] backdrop-blur-xl"
       >
         {/* Scanline overlay */}
