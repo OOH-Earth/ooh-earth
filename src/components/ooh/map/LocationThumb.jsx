@@ -105,31 +105,27 @@ export default function LocationThumb({ m, className = '', imgClassName = '' }) 
       </div>
     );
   }
+  // These boxes are as small as 48px, too small for readable labels. Show the
+  // category icon (and Lead badge) only, and keep the words for screen readers.
   return (
     <div
-      className={`relative flex shrink-0 flex-col items-center justify-center gap-1 grid-bg ${className}`}
+      data-testid="thumb-placeholder"
+      title={`No photo yet · ${metaFor(m.type).label}`}
+      className={`relative flex shrink-0 flex-col items-center justify-center gap-0.5 overflow-hidden grid-bg ${className}`}
       style={{ backgroundColor: '#0a0a0a' }}
     >
       {m.status !== 'verified' && (
-        <span className="absolute left-1 top-1 border border-flare/50 bg-void/70 px-1 py-0.5 font-mono text-[6px] font-bold uppercase tracking-[0.2em] text-flare">
+        <span className="border border-flare/50 bg-void/70 px-1 font-mono text-[12px] font-bold uppercase leading-none text-flare">
           Lead
         </span>
       )}
       <span
-        className="flex h-9 w-9 items-center justify-center rounded-full border"
+        className="flex h-7 w-7 items-center justify-center rounded-full border"
         style={{ borderColor: `${accent}55` }}
       >
-        <Icon className="h-5 w-5" style={{ color: accent }} strokeWidth={1.5} />
+        <Icon className="h-4 w-4" style={{ color: accent }} strokeWidth={1.5} />
       </span>
-      <span className="px-1 text-center font-mono text-[12px] font-semibold uppercase leading-tight text-[#c4c4c4]">
-        No photo yet
-      </span>
-      <span
-        className="absolute bottom-1 font-mono text-[7px] font-bold uppercase tracking-[0.2em]"
-        style={{ color: accent, opacity: 0.8 }}
-      >
-        {metaFor(m.type).label}
-      </span>
+      <span className="sr-only">No photo yet · {metaFor(m.type).label}</span>
     </div>
   );
 }
